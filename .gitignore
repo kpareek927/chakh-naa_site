@@ -1,0 +1,18 @@
+node_modules/
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# written by `npm run pictures`
+public/pictures/
+
+# browser checks
+test-results/
+playwright-report/
+tests/browser/shots/
+
+# local
+.env*.local
+.DS_Store
+__pycache__/
