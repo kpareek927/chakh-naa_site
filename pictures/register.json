@@ -1,0 +1,142 @@
+{
+  "tiger": {
+    "kind": "drawing",
+    "standIn": "Cut from the current label art. The artist is reworking the drawings."
+  },
+  "moustache-man": {
+    "kind": "drawing",
+    "standIn": "Cut from the current label art. The artist is reworking the drawings. The top of the turban, which the label cuts off, is drawn in by tools/standins/make_pieces.py. The turban still carries the old lettering."
+  },
+  "rain-city": {
+    "kind": "drawing",
+    "standIn": "Cut from the current label art. The artist is reworking the drawings. The man, the peacock and the city are one flat picture, not separate pieces."
+  },
+  "umbrella-man": {
+    "kind": "drawing",
+    "standIn": "Cut from the current label art. The artist is reworking the drawings. A rough cut-out from the flat picture."
+  },
+  "cloud-big": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "cloud-small": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "crane": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "flowers-three": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "flowers-two": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "sun": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "camel": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "kadhai": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "dune-ridge": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "dune-front": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "buti": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "kite-yellow": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "kite-green": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "cloud-band": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "bolt": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "rain": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "shelf": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "falling": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "arrow": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "fish": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "thali": {
+    "kind": "drawing",
+    "standIn": "A drawing. A photograph of bhujia on a steel thali, shot from above on black cloth, replaces it."
+  },
+  "banner-pour": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "banner-bikaner": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "banner-road": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "banner-rain": {
+    "kind": "drawing",
+    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
+  },
+  "can-peri-peri-200g": {
+    "kind": "real",
+    "standIn": "A render of the can. A photograph replaces it once real cans exist."
+  },
+  "can-peri-peri-100g": {
+    "kind": "real",
+    "standIn": "A render of the can. A photograph replaces it once real cans exist."
+  },
+  "can-pudina-200g": {
+    "kind": "real",
+    "standIn": "A render of the can. A photograph replaces it once real cans exist."
+  },
+  "can-pudina-100g": {
+    "kind": "real",
+    "standIn": "A render of the can. A photograph replaces it once real cans exist."
+  },
+  "can-classic-200g": {
+    "kind": "real",
+    "standIn": "A render of the can. A photograph replaces it once real cans exist."
+  },
+  "can-classic-100g": {
+    "kind": "real",
+    "standIn": "A render of the can. A photograph replaces it once real cans exist."
+  }
+}
