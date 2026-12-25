@@ -1,0 +1,340 @@
+/*
+ * What frames every page: the border, which is the only navigation, and the hem.
+ * The border is the strip of fish from the foot of every label.
+ */
+@layer components {
+  .border {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    box-sizing: border-box;
+    height: calc(var(--border-h) + env(safe-area-inset-bottom, 0px));
+    background: var(--color-syahi);
+    color: var(--color-kagaz);
+  }
+
+  /* ------------------------------------------------------------ compact form, below 1280 px: 72 px tall */
+  .border-compact {
+    display: flex;
+    gap: 8px;
+    padding: 9px 12px 0;
+    border-top: 3px solid var(--color-kagaz);
+  }
+  .border-compact .btn {
+    height: 52px;
+  }
+  .border-compact .btn.main {
+    flex: 3;
+  }
+  .border-compact .btn.map {
+    flex: 2;
+  }
+  /* the fish rides the top edge and keeps pace with the scroll */
+  .border-compact .fish {
+    position: absolute;
+    top: 0;
+    left: calc(34px + (100% - 68px) * var(--t, 0));
+    width: 52px;
+    translate: -50% -50%;
+    rotate: -3deg;
+    pointer-events: none;
+    /* above the map, which opens over the border's top edge */
+    z-index: 51;
+  }
+  .border-compact .wm {
+    display: none;
+  }
+  /* on a window too narrow for the flags but wider than a phone, the buttons keep their own width and the
+     wordmark takes the left */
+  @media (min-width: 700px) {
+    .border-compact {
+      align-items: flex-start;
+      justify-content: flex-end;
+      gap: 16px;
+      padding-inline: 24px;
+    }
+    .border-compact .wm {
+      display: block;
+      margin: 13px auto 0 0;
+    }
+    .border-compact .btn.main,
+    .border-compact .btn.map {
+      flex: none;
+      min-width: 200px;
+    }
+  }
+  .border-roomy {
+    display: none;
+  }
+
+  /* ------------------------------------------------------------ wide form, from 1280 px: 92 px tall */
+  @media (min-width: 1280px) {
+    .border-compact,
+    .map-sheet,
+    .map-veil {
+      display: none;
+    }
+    .border-roomy {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      height: 92px;
+      padding: 0 34px;
+      /* a kagaz line with a rani wave under it, as on the label */
+      background:
+        linear-gradient(var(--color-kagaz), var(--color-kagaz)) 0 7px / 100% 2.6px no-repeat,
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14' viewBox='0 0 40 14'%3E%3Cpath d='M0 7 Q10 2 20 7 T40 7' fill='none' stroke='%23D43D70' stroke-width='2'/%3E%3C/svg%3E")
+          0 17px repeat-x;
+    }
+    .border-roomy .wm {
+      margin-top: 22px;
+    }
+    .border-roomy .btn {
+      margin-top: 14px;
+    }
+    /* the line the flags stand on and the fish swims along */
+    .border-roomy .line {
+      position: relative;
+      flex: 1;
+      align-self: stretch;
+      margin: 0 24px 0 42px;
+    }
+    .flag {
+      position: absolute;
+      top: 8px;
+      left: calc(var(--at, 0) * 100%);
+      display: block;
+      height: 80px;
+      color: var(--color-kagaz);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    /* the flag's words hang outside its own small box, so the focus ring is drawn round the words */
+    .flag:focus-visible {
+      outline: none;
+      box-shadow: none;
+    }
+    .flag:focus-visible .words {
+      outline: 3px solid var(--color-neel);
+      outline-offset: 7px;
+      box-shadow: 0 0 0 7px var(--color-syahi), 0 0 0 10px var(--color-kagaz);
+      border-radius: 2px;
+    }
+    .flag svg {
+      display: block;
+      width: 26px;
+      height: 32px;
+      overflow: visible;
+    }
+    .flag .words {
+      position: absolute;
+      left: 12px;
+      top: 47px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .flag .h {
+      font: 400 24px/1 var(--font-fat);
+    }
+    .flag .e {
+      font: 700 20px/1 var(--font-pen);
+      font-variant-ligatures: none;
+    }
+    /* on the sideways painting the last flag stands near the buttons, so its words are set to the left of its pole */
+    html.wide .flag[data-flag="rain"] .words {
+      left: auto;
+      right: calc(100% - 12px);
+    }
+    .border-roomy .fish {
+      position: absolute;
+      top: 25px;
+      left: calc(var(--t, 0) * 100%);
+      width: 55px;
+      translate: -50% -50%;
+      rotate: -3deg;
+      pointer-events: none;
+    }
+  }
+
+  /* a pennant is kagaz, and bhujia yellow at the flag you are at; it flutters between two shapes on hover */
+  .pennant {
+    fill: var(--color-kagaz);
+    stroke: var(--color-syahi);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+  }
+  .pennant.b {
+    visibility: hidden;
+  }
+  .pole {
+    stroke: var(--color-kagaz);
+    stroke-width: 2.6;
+    stroke-linecap: round;
+  }
+  html[data-scene="pour"] [data-flag="pour"] .pennant,
+  html[data-scene="bikaner"] [data-flag="bikaner"] .pennant,
+  html[data-scene="rain"] [data-flag="rain"] .pennant {
+    fill: var(--color-bhujia);
+  }
+  @keyframes flutter-a {
+    0%, 100% { visibility: visible; }
+    50% { visibility: hidden; }
+  }
+  @keyframes flutter-b {
+    0%, 100% { visibility: hidden; }
+    50% { visibility: visible; }
+  }
+  .flag:hover .pennant.a,
+  .map-row:hover .pennant.a {
+    animation: flutter-a calc(var(--tick) * 4) steps(1) 3;
+  }
+  .flag:hover .pennant.b,
+  .map-row:hover .pennant.b {
+    animation: flutter-b calc(var(--tick) * 4) steps(1) 3;
+  }
+
+  /* while a ticket is on screen the border's main button drops away: the ticket's own button is then the one
+     yellow button on the screen */
+  .border .btn.main {
+    transition: translate var(--beat) steps(3);
+  }
+  html[data-ticket="on"] .border .btn.main {
+    translate: 0 140%;
+    visibility: hidden;
+    transition: translate var(--beat) steps(3), visibility 0s var(--beat);
+  }
+
+  /* ------------------------------------------------------------ the map: a kagaz sheet over the compact border */
+  .map-veil {
+    position: fixed;
+    inset: 0;
+    z-index: 48;
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+  @keyframes rise {
+    from { translate: 0 100%; }
+    to { translate: 0 0; }
+  }
+  .map-sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(var(--border-h) + env(safe-area-inset-bottom, 0px));
+    z-index: 49;
+    box-sizing: border-box;
+    max-height: calc(100vh - var(--border-h) - 24px);
+    overflow: auto;
+    padding: 20px;
+    background: var(--color-kagaz);
+    color: var(--color-syahi);
+    border-top: 3px solid var(--color-syahi);
+    border-radius: 10px 10px 0 0;
+    animation: rise var(--beat) steps(3);
+  }
+  .map-sheet .wm {
+    display: block;
+    margin-bottom: 16px;
+  }
+  .map-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 56px;
+    border-top: 1.5px solid var(--color-syahi);
+    color: var(--color-syahi);
+    text-decoration: none;
+  }
+  .map-row svg {
+    flex: none;
+    width: 44px;
+    height: 40px;
+  }
+  .map-row .pole {
+    stroke: var(--color-syahi);
+  }
+  .map-row .pennant {
+    stroke-width: 2.6;
+  }
+  .map-row .h {
+    position: relative;
+    top: 2px;
+    font: 400 24px/1 var(--font-fat);
+  }
+  .map-row .e {
+    position: relative;
+    top: 2px;
+    font: 700 20px/1 var(--font-pen);
+    font-variant-ligatures: none;
+  }
+  .map-row .fish {
+    display: none;
+    width: 56px;
+    margin-left: auto;
+    rotate: -3deg;
+  }
+  html[data-scene="pour"] .map-row[data-flag="pour"] .fish,
+  html[data-scene="bikaner"] .map-row[data-flag="bikaner"] .fish,
+  html[data-scene="rain"] .map-row[data-flag="rain"] .fish {
+    display: block;
+  }
+  .map-foot {
+    border-top: 1.5px solid var(--color-syahi);
+    padding-top: 20px;
+  }
+  .map-foot .btn {
+    width: 100%;
+  }
+
+  /* ------------------------------------------------------------ the hem */
+  .hem {
+    position: relative;
+    z-index: 2;
+    /* the border sits over the foot of the page, so the hem runs on under it */
+    padding: 64px 20px calc(64px + var(--border-h) + env(safe-area-inset-bottom, 0px));
+    background: var(--color-syahi);
+    color: var(--color-kagaz);
+  }
+  /* a scalloped top edge */
+  .hem::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 14px;
+    background: radial-gradient(circle at 50% 100%, var(--color-syahi) 13px, transparent 13.6px) 50% 0 / 34px 14px repeat-x;
+  }
+  .hem-fish {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 1200px;
+    margin: 0 auto 48px;
+    overflow: hidden;
+  }
+  .hem-fish .pic {
+    flex: none;
+    width: 58px;
+  }
+  .hem-fish .pic:nth-child(even) {
+    scale: -1 1;
+  }
+  .hem-body {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .hem-body p {
+    margin: 12px 0 0;
+    font: 400 var(--t-body) / 1.5 var(--font-book);
+  }
+  @media (min-width: 900px) {
+    .hem {
+      padding-inline: 40px;
+    }
+  }
+}
