@@ -73,9 +73,11 @@ for (const [name, size] of Object.entries(SIZES)) {
     await scrollTo(stops.end)
     await shot('8-hem')
     if (states) {
-      await scrollTo(stops.scenes.find((s) => s.id === 'rain').y)
+      const rain = stops.scenes.find((s) => s.id === 'rain').y
+      await scrollTo(rain)
       await page.locator('#rain button.can').nth(1).click()
-      await settle()
+      // the click can nudge the page while it brings the can under the pointer: stand at the scene's start again
+      await scrollTo(rain)
       await shot('state-can-tapped')
       await scrollTo(stops.travel)
       await page.locator('#me-first button[type=submit]').click()
@@ -96,7 +98,10 @@ for (const [name, size] of Object.entries(SIZES)) {
     }
     await page.mouse.wheel(0, -1e6)
     await settle(600)
+    // the border is fixed to the window, so in a picture of the whole page it would sit across the middle
+    const hidden = scripted ? await page.addStyleTag({ content: '.border{visibility:hidden}' }) : null
     await shot('', { fullPage: true })
+    await hidden?.evaluate((style) => style.remove())
     await shot('first-screen')
     if (states && scripted && width < 700) {
       await page.locator('.border-compact button.map').click()
