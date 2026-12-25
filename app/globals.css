@@ -1,0 +1,231 @@
+@import "tailwindcss";
+@import "../painting/painting.css";
+@import "../carriers/carriers.css";
+@import "../chrome/chrome.css";
+
+/*
+ * The Sawari design system's numbers, and nothing else. Tailwind's own palette, fonts and breakpoints are
+ * switched off, so a colour or a face that is not in the design system cannot be reached by accident.
+ */
+@theme {
+  --color-*: initial;
+  --color-kagaz: #f6e3be;
+  --color-syahi: #6e1820;
+  --color-halki-syahi: #904b48;
+  --color-halka-kagaz: #d4b096;
+  --color-purana-kagaz: #e8cfae;
+  --color-bhujia: #eba41e;
+  --color-rani: #d43d70;
+  --color-gehri-rani: #b92c5c;
+  --color-neel: #2a2f58;
+  --color-pudina: #bcca32;
+  --color-ret: #ebd3a6;
+  --color-barsaat: #90b988;
+
+  --font-*: initial;
+  --font-fat: "Rozha One", "Tiro Devanagari Hindi", Georgia, serif;
+  --font-book: "Tiro Devanagari Hindi", Georgia, "Times New Roman", serif;
+  --font-pen: "Kalam", "Tiro Devanagari Hindi", "Segoe Print", "Bradley Hand", cursive;
+  --font-can: "Anton", Impact, "Arial Narrow", sans-serif;
+
+  --breakpoint-*: initial;
+  --breakpoint-roomy: 1280px; /* the border's wide form */
+}
+
+/* The four faces, cut to the scripts the site uses by tools/subset-fonts.py. A browser fetches a file only
+   when a page uses that script in that face. */
+@font-face {
+  font-family: "Rozha One";
+  src: url("/fonts/rozha-one-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2018-201D, U+2026, U+20B9;
+}
+@font-face {
+  font-family: "Rozha One";
+  src: url("/fonts/rozha-one-devanagari.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: "Tiro Devanagari Hindi";
+  src: url("/fonts/tiro-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2018-201D, U+2026, U+20B9;
+}
+@font-face {
+  font-family: "Tiro Devanagari Hindi";
+  src: url("/fonts/tiro-devanagari.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+200C-200D, U+25CC;
+}
+@font-face {
+  font-family: "Kalam";
+  src: url("/fonts/kalam-400-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2018-201D, U+2026, U+20B9;
+}
+@font-face {
+  font-family: "Kalam";
+  src: url("/fonts/kalam-700-latin.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2018-201D, U+2026, U+20B9;
+}
+@font-face {
+  font-family: "Anton";
+  src: url("/fonts/anton-caps.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-005F;
+}
+
+:root {
+  /* the three timings: everything that moves, moves in steps of these */
+  --tick: 80ms;
+  --beat: 240ms;
+  --hold: 900ms;
+
+  /* the ink line: 3.5 px, 3 px on a phone */
+  --line: 3px;
+
+  /* the border is 72 px tall in its compact form, 92 px in its wide form */
+  --border-h: 72px;
+
+  /* Downward layout: one scene unit is the picture's width divided by 1000. A picture fills the window's width
+     up to 1024 px, which covers every phone and upright tablet. Past that the page is a 1024 px strip on syahi. */
+  --pic: min(100vw, 1024px);
+  --u: calc(var(--pic) / 1000);
+
+  /* reading sizes run in a straight line from a 390 px window to a 1440 px one */
+  --t-page-title: clamp(44px, calc(44px + (100vw - 390px) * 0.026667), 72px);
+  --t-slip-title: clamp(30px, calc(30px + (100vw - 390px) * 0.009524), 40px);
+  --t-lead: clamp(22px, calc(22px + (100vw - 390px) * 0.00381), 26px);
+  --t-body: clamp(19px, calc(19px + (100vw - 390px) * 0.000952), 20px);
+  --t-tag: clamp(20px, calc(20px + (100vw - 390px) * 0.001905), 22px);
+  --t-button: clamp(24px, calc(24px + (100vw - 390px) * 0.001905), 26px);
+  --t-write: clamp(22px, calc(22px + (100vw - 390px) * 0.001905), 24px);
+}
+@media (min-width: 900px) {
+  :root {
+    --line: 3.5px;
+  }
+}
+@media (min-width: 1280px) {
+  :root {
+    --border-h: 92px;
+  }
+}
+
+/* Wide layout. The class is set by the script in app/layout.tsx when the window is at least 900 px wide,
+   at least 640 px tall, landscape, and motion is allowed. One unit is the stage height divided by 1000. */
+html.wide {
+  --stage-h: calc(100vh - var(--border-h));
+  --u: min(calc(var(--stage-h) / 1000), 1.2px);
+}
+@supports (height: 100dvh) {
+  html.wide {
+    --stage-h: calc(100dvh - var(--border-h));
+  }
+}
+
+* {
+  font-synthesis: none; /* a browser may not fake a bold or a slant */
+}
+
+html {
+  background: var(--color-syahi);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  /* syahi, like the border and the hem: on a very wide window with the downward layout it frames the strip */
+  background: var(--color-syahi);
+  color: var(--color-syahi);
+  font-family: var(--font-book);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* nothing on the painting may push the page sideways */
+main {
+  overflow-x: clip;
+  max-width: var(--pic);
+  margin-inline: auto;
+}
+html.wide main {
+  max-width: none;
+}
+
+/* a thing that only works with script is not shown where script is off */
+html:not(.js) .needs-script {
+  display: none !important;
+}
+
+/* no italic anywhere */
+em,
+i,
+cite,
+address,
+dfn,
+var {
+  font-style: normal;
+}
+
+/* The focus ring is always two rings, 3 px of kagaz inside 3 px of neel, so it shows on every ground. It is
+   in the base layer so that a carrier can draw its own version of it. */
+@layer base {
+  :focus-visible {
+    outline: 3px solid var(--color-neel);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--color-kagaz);
+  }
+}
+
+.fat {
+  font-family: var(--font-fat);
+  font-weight: 400;
+}
+.pen {
+  font-family: var(--font-pen);
+  font-variant-ligatures: none;
+}
+.can {
+  font-family: var(--font-can);
+  letter-spacing: 0.05em;
+}
+
+/* the first thing a keyboard reaches: a link that skips to the first slip */
+.skip {
+  position: fixed;
+  left: 12px;
+  top: 12px;
+  z-index: 100;
+  translate: 0 -200%;
+}
+.skip:focus-visible {
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,498 @@
+/*
+ * The carriers: the things words sit on. Each is defined once, here, and sized only by the tokens.
+ * A carrier never knows where it is. The scene that uses it places it.
+ */
+@layer components {
+  /* ------------------------------------------------------------ slip: paper pinned to the painting */
+  .slip {
+    position: relative;
+    box-sizing: border-box;
+    width: min(100%, 448px);
+    padding: 20px;
+    background: var(--color-kagaz);
+    border: var(--line) solid var(--color-syahi);
+    border-radius: 10px;
+    box-shadow: 6px 8px 0 rgb(110 24 32 / 0.28);
+    rotate: var(--r, 0deg);
+  }
+  /* on a wide screen a slip is 352 px across, and a little narrower on a short stage so it never crowds
+     the picture it is pinned to */
+  html.wide .slip {
+    width: clamp(288px, calc(436 * var(--u)), 352px);
+    padding: 24px;
+  }
+  .slip .pin {
+    position: absolute;
+    left: 50%;
+    top: -12px;
+    width: 20px;
+    height: 20px;
+    margin-left: -10px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: var(--color-rani);
+    border: var(--line) solid var(--color-syahi);
+  }
+  .slip-title {
+    margin: 0 0 12px;
+    font: 400 var(--t-slip-title) / 1.15 var(--font-fat);
+    letter-spacing: -0.01em;
+  }
+  .slip p {
+    margin: 0;
+    font: 400 var(--t-body) / 1.5 var(--font-book);
+  }
+  .slip p + p {
+    margin-top: 8px;
+  }
+  .slip a,
+  .prose a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--color-rani);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.18em;
+  }
+  .slip a:hover,
+  .prose a:hover {
+    text-decoration-thickness: 4px;
+    text-decoration-color: var(--color-syahi);
+  }
+
+  /* ------------------------------------------------------------ tag: a label tied to a thing */
+  .tag {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 8px 12px 6px 32px;
+    background: var(--color-kagaz);
+    color: var(--color-syahi);
+    border: var(--line) solid var(--color-syahi);
+    border-radius: 4px;
+    box-shadow: 3px 4px 0 rgb(110 24 32 / 0.28);
+    font: 400 var(--t-tag) / 1.35 var(--font-pen);
+    font-variant-ligatures: none;
+    white-space: nowrap;
+    text-decoration: none;
+    rotate: var(--r, 0deg);
+  }
+  .tag::before {
+    content: "";
+    position: absolute;
+    left: 11px;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    margin-top: -7px;
+    box-sizing: content-box;
+    border-radius: 50%;
+    border: 2.5px solid var(--color-syahi);
+  }
+  .tag b {
+    font-weight: 700;
+  }
+  .tag .h {
+    font: 400 24px/1 var(--font-fat);
+  }
+  .tag .e {
+    font: 700 20px/1 var(--font-pen);
+  }
+  /* a tag pinned on the picture is placed by its top left corner, in units */
+  .pins > .tag {
+    position: absolute;
+    left: calc(var(--x) * var(--u));
+    top: calc(var(--y) * var(--u));
+  }
+
+  /* the pointer: a tag with a drawn arrow beside it, that travels to the next scene */
+  .pointer {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    rotate: var(--r, -2deg);
+  }
+  .pointer .pic {
+    flex: none;
+    width: 58px;
+    margin-top: -22px;
+  }
+  /* the painting runs downward on a phone, so the arrow points down */
+  html:not(.wide) .pointer .pic {
+    margin: 10px 0 0 6px;
+    rotate: 82deg;
+  }
+  .pointer:hover .tag {
+    background: var(--color-purana-kagaz);
+  }
+
+  /* a slip with whatever hangs under it */
+  .stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+  }
+  html.wide .stack {
+    width: auto;
+    align-items: flex-end;
+    gap: 20px;
+  }
+
+  /* ------------------------------------------------------------ buttons: one main button to a screen */
+  .btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-sizing: border-box;
+    height: 56px;
+    min-width: 0;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: var(--line) solid var(--color-syahi);
+    background: var(--color-bhujia);
+    color: var(--color-syahi);
+    box-shadow: 4px 4px 0 var(--color-syahi);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (min-width: 900px) {
+    .btn {
+      height: 52px;
+      min-width: 160px;
+      padding: 0 28px;
+    }
+  }
+  .btn .h {
+    position: relative;
+    top: 2px;
+    font: 400 var(--t-button) / 1 var(--font-fat);
+  }
+  .btn .e {
+    position: relative;
+    top: 2px;
+    font: 700 calc(var(--t-button) * 0.82) / 1 var(--font-pen);
+    font-variant-ligatures: none;
+  }
+  .btn.second {
+    background: var(--color-kagaz);
+  }
+  .on-syahi .btn {
+    box-shadow: 4px 4px 0 var(--color-rani);
+  }
+  /* lifts 2 px on hover, drops 4 px when pressed: one tick, no easing */
+  .btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0 var(--color-syahi);
+  }
+  .on-syahi .btn:hover {
+    box-shadow: 6px 6px 0 var(--color-rani);
+  }
+  .btn:active,
+  .btn[aria-expanded="true"] {
+    transform: translate(4px, 4px);
+    box-shadow: none;
+  }
+  .btn.second:active,
+  .btn.second[aria-expanded="true"] {
+    background: var(--color-purana-kagaz);
+  }
+  .btn:focus-visible {
+    outline: 3px solid var(--color-neel);
+    outline-offset: 3px;
+    box-shadow: 0 0 0 3px var(--color-kagaz), 4px 4px 0 var(--color-syahi);
+  }
+  .on-syahi .btn:focus-visible {
+    outline-color: var(--color-kagaz);
+    box-shadow: 0 0 0 3px var(--color-neel), 4px 4px 0 var(--color-rani);
+  }
+  .btn.disabled,
+  .btn:disabled {
+    background: var(--color-purana-kagaz);
+    border-style: dashed;
+    box-shadow: none;
+    color: var(--color-halki-syahi);
+    transform: none;
+    cursor: default;
+  }
+
+  /* ------------------------------------------------------------ ticket: a form */
+  .ticket {
+    position: relative;
+    box-sizing: border-box;
+    width: min(100%, 448px);
+    padding: 34px 20px 20px;
+    background: var(--color-kagaz);
+    border: var(--line) solid var(--color-syahi);
+    border-radius: 10px;
+    box-shadow: 6px 8px 0 rgb(110 24 32 / 0.28);
+    rotate: var(--r, 0deg);
+  }
+  html.wide .ticket {
+    width: 352px;
+    padding: 34px 24px 24px;
+  }
+  /* A short stage, such as a small laptop: the ticket is set tighter and a little wider, so that all of it,
+     with every correction showing, still fits between the top of the window and the border. */
+  @media (max-height: 760px) {
+    html.wide .ticket {
+      width: 372px;
+      padding: 30px 22px 18px;
+    }
+    html.wide .ticket p {
+      margin-top: 6px;
+      font-size: 16px;
+      line-height: 1.4;
+    }
+    html.wide .ticket .field {
+      margin-top: 10px;
+    }
+    html.wide .ticket .field .l {
+      height: 20px;
+      line-height: 20px;
+    }
+    html.wide .ticket .field input {
+      height: 32px;
+      line-height: 30px;
+    }
+    html.wide .ticket .note-err {
+      margin-top: 2px;
+      font-size: 16px;
+      line-height: 1.25;
+    }
+    html.wide .ticket .small {
+      margin-top: 8px;
+      line-height: 1.35;
+    }
+    html.wide .ticket .send {
+      margin-top: 14px;
+    }
+    html.wide .ticket .receipt {
+      margin-top: 12px;
+    }
+  }
+  /* a row of punched dots along the top */
+  .ticket::before {
+    content: "";
+    position: absolute;
+    left: 16px;
+    right: 16px;
+    top: 13px;
+    height: 8px;
+    background: radial-gradient(circle at 5px 4px, var(--color-syahi) 2.6px, transparent 3.1px) 0 0 / 16px 8px repeat-x;
+    opacity: 0.6;
+  }
+  .ticket-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+    margin: 0;
+    font: 400 var(--t-slip-title) / 1.15 var(--font-fat);
+  }
+  .ticket-title .e {
+    font: 700 calc(var(--t-slip-title) * 0.82) / 1 var(--font-pen);
+    font-variant-ligatures: none;
+  }
+  .ticket p {
+    margin: 8px 0 0;
+    font: 400 17px/1.45 var(--font-book);
+  }
+  .field {
+    position: relative;
+    display: block;
+    margin-top: 16px;
+  }
+  .field .l {
+    display: block;
+    height: 24px;
+    font: 400 16px/24px var(--font-book);
+    color: var(--color-halki-syahi);
+    white-space: nowrap;
+  }
+  /* what the visitor writes: in pen, in a different ink from the print, on a dotted line */
+  .field input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 34px;
+    margin: 0;
+    padding: 0 2px;
+    border: 0;
+    border-bottom: 2px dotted var(--color-syahi);
+    border-radius: 0;
+    background: transparent;
+    color: var(--color-neel);
+    font: 400 var(--t-write) / 32px var(--font-pen);
+    font-variant-ligatures: none;
+    appearance: none;
+  }
+  .field input:hover {
+    border-bottom-style: solid;
+  }
+  .field input:focus-visible {
+    outline: 3px solid var(--color-neel);
+    outline-offset: 2px;
+    border-bottom: 3px solid var(--color-neel);
+    box-shadow: none;
+  }
+  .field input[aria-invalid="true"] {
+    border-bottom: 2.5px solid var(--color-gehri-rani);
+  }
+  .field input:disabled {
+    border-bottom-color: var(--color-halki-syahi);
+  }
+  .note-err {
+    display: block;
+    margin-top: 4px;
+    font: 400 18px/1.35 var(--font-pen);
+    font-variant-ligatures: none;
+    color: var(--color-gehri-rani);
+  }
+  .ticket .small {
+    margin-top: 12px;
+    font: 400 16px/1.45 var(--font-book);
+    color: var(--color-halki-syahi);
+  }
+  .ticket .send {
+    margin-top: 24px;
+  }
+  .ticket .number {
+    font: 400 28px/1 var(--font-can);
+    letter-spacing: 0.05em;
+    color: var(--color-rani);
+  }
+
+  /* ------------------------------------------------------------ wordmark and stamp */
+  .wm {
+    font: 400 28px/1 var(--font-can);
+    letter-spacing: 0.05em;
+    color: var(--color-kagaz);
+    text-shadow: 0.065em 0.065em 0 var(--color-rani);
+    white-space: nowrap;
+    text-decoration: none;
+  }
+  .wm.on-kagaz {
+    color: var(--color-syahi);
+  }
+
+  .stamp {
+    display: block;
+    overflow: visible;
+    rotate: var(--r, 0deg);
+  }
+  .stamp text {
+    fill: currentColor;
+  }
+  .stamp .top {
+    font: 400 var(--top-size, 22px) var(--font-can);
+    letter-spacing: var(--top-spacing, 1.6px);
+  }
+  .stamp .mid {
+    font: 400 var(--mid-size, 42px) var(--font-fat);
+  }
+  /* a stamp pinned on the painting is placed and sized in units */
+  .pins > .stamp {
+    position: absolute;
+    left: calc(var(--x) * var(--u));
+    top: calc(var(--y) * var(--u));
+    width: calc(var(--size, 208) * var(--u));
+    height: auto;
+  }
+
+  /* ------------------------------------------------------------ banner: blank cloth, live type on its curve */
+  .banner .cloth,
+  .banner svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .banner text {
+    font-family: var(--font-fat);
+    fill: var(--color-syahi);
+  }
+}
+
+@layer components {
+  /* a tag that is also a button */
+  button.tag {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button.tag:hover,
+  button.tag[aria-pressed="true"] {
+    background: var(--color-purana-kagaz);
+  }
+  button.tag[aria-pressed="true"]::before {
+    background: var(--color-syahi);
+  }
+
+  /* a small tag, for names that stand in a row with little room: no eyelet, 16 px */
+  .tag.small {
+    padding: 5px 9px 3px;
+    font-size: 16px;
+    border-width: 2.5px;
+    box-shadow: 2px 3px 0 rgb(110 24 32 / 0.28);
+  }
+  .tag.small::before {
+    content: none;
+  }
+
+  /* a can's slip: the small can stands beside its words */
+  .can-slip {
+    display: grid;
+    grid-template-columns: 64px 1fr;
+    column-gap: 16px;
+    align-content: end;
+  }
+  .can-slip .small-can {
+    grid-row: 1 / span 2;
+    align-self: end;
+    width: 64px;
+    filter: drop-shadow(3px 4px 0 rgb(110 24 32 / 0.28));
+  }
+  .can-slip .slip-title {
+    align-self: end;
+    margin-bottom: 4px;
+  }
+}
+
+@layer components {
+  /* the receipt: the button goes and a neel stamp lands on the ticket */
+  .receipt {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  .receipt p {
+    max-width: 170px;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  @keyframes land {
+    0% { scale: 1.5; opacity: 0; }
+    34% { scale: 1.25; opacity: 1; }
+    67% { scale: 1.1; }
+    100% { scale: 1; }
+  }
+  .receipt .stamp {
+    flex: none;
+    width: 132px;
+    height: 132px;
+    margin: -24px -6px -8px 0;
+    --r: -11deg;
+    --top-size: 25px;
+    --top-spacing: 3px;
+    --mid-size: 52px;
+    animation: land var(--beat) steps(3);
+  }
+}
