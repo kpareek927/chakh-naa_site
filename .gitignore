@@ -12,6 +12,10 @@ test-results/
 playwright-report/
 tests/browser/shots/
 
+# written by `next dev` for coding agents. To keep it in the repository, delete this line; to stop Next.js
+# writing it, set agentRules: false in next.config.ts.
+AGENTS.md
+
 # local
 .env*.local
 .DS_Store
