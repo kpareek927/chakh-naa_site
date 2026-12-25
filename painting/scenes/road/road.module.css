@@ -1,0 +1,53 @@
+/* Scene 3, the road. */
+.scene {
+  --ground: var(--color-rani);
+  --ratio: 5 / 4;
+  background-image: url("/patterns/jeera-rani.svg");
+  background-size: calc(122 * var(--u)) calc(104 * var(--u));
+}
+
+/* on a phone: 1000 by 800. The face is set wider than the screen, so the moustache runs off both edges.
+   The banner sits over the lettering the stand-in art still carries on the turban. The name tag hangs on
+   the neck where the picture ends, and the slip comes after it. */
+.face { --x: -259; --y: 34; --s: 0.8; }
+.banner { --x: 501; --y: 296; --r: -1.5deg; }
+.kiteYellow { --x: 70; --y: 60; --r: -14deg; --s: 0.55; }
+.kiteGreen { --x: 940; --y: 56; --r: 12deg; --s: 0.6; }
+.cloud { display: none; }
+.rider { --s: 0.32; --shadow: 2; }
+.r1 { --x: 116; --y: 606; --r: -6deg; }
+.r2 { --x: 235; --y: 608; --r: 2deg; }
+.r3 { display: none; }
+.r4 { --x: 790; --y: 608; --r: -2deg; }
+.r5 { --x: 899; --y: 606; --r: 6deg; }
+.r6 { display: none; }
+.koustubh { --x: 500; --y: 730; --r: -2deg; translate: -50% 0; }
+.scene > :global(.below) { padding-top: 48px; }
+
+.slip { --r: 0.6deg; }
+
+/* on a wide screen: 2600 units. One face 1900 units wide; the slip hangs alone in the quiet at the far right. */
+:global(.wide) .face { --x: 120; --y: 80; --s: 1; }
+:global(.wide) .banner { --x: 1070; --y: 420; }
+:global(.wide) .kiteYellow { --x: 330; --y: 170; --s: 1; }
+:global(.wide) .kiteGreen { --x: 2240; --y: 150; --s: 1; }
+:global(.wide) .cloud { display: block; --x: 1900; --y: 120; }
+:global(.wide) .rider { --s: 0.319; }
+:global(.wide) .r1 { --x: 338; --y: 709; --r: -10deg; }
+:global(.wide) .r2 { --x: 528; --y: 771; --r: -4deg; }
+:global(.wide) .r3 { display: block; --x: 737; --y: 795; --r: 2deg; }
+:global(.wide) .r4 { --x: 1431; --y: 795; --r: -2deg; }
+:global(.wide) .r5 { --x: 1621; --y: 766; --r: 5deg; }
+:global(.wide) .r6 { display: block; --x: 1801; --y: 709; --r: 10deg; }
+:global(.wide) .scene > :global(.below) { padding-top: 0; }
+:global(.wide) .koustubh {
+  --x: 1070;
+  /* on the neck, and never off the foot of a short stage */
+  top: min(calc(934 * var(--u)), calc(1000 * var(--u) - 58px));
+}
+:global(.wide) .slip {
+  left: auto;
+  right: calc(84 * var(--u));
+  top: calc(330 * var(--u));
+  --r: 1.6deg;
+}

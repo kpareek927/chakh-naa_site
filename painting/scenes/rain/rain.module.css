@@ -1,0 +1,128 @@
+/* Scene 4, the rain. */
+.scene {
+  /* The stand-in for this scene is one flat picture, so until its pieces arrive separately the scene takes
+     its two grounds from that picture: the wall under the stall on a phone, the sky on a wide screen. */
+  --ground: #eb4072;
+  --ratio: 2 / 3;
+}
+
+/* on a phone: 1000 by 1500, the tallest picture on the site. Rain above, the stall on its own row below. */
+.wall {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(650 * var(--u));
+  bottom: 0;
+  /* the wall colour of the flat stand-in picture, carried down under the stall */
+  background: #eb4072;
+}
+.cloudBand { --x: -350; --y: 0; }
+.rain { --x: -350; --y: -10; }
+.boltA { --x: 290; --y: 96; --r: 8deg; }
+.boltB { --x: 800; --y: 84; --r: -10deg; --s: 0.8; }
+.city { --x: -95; --y: 83; --s: 0.7; }
+.banner { --x: 500; --y: 742; --r: -1.5deg; }
+.post {
+  position: absolute;
+  top: calc(712 * var(--u));
+  width: calc(11 * var(--u));
+  height: calc(690 * var(--u));
+  box-sizing: border-box;
+  background: var(--color-kagaz);
+  border: calc(3.5 * var(--u)) solid var(--color-syahi);
+  border-radius: calc(6 * var(--u));
+}
+.postA { left: calc(108 * var(--u)); }
+.postB { left: calc(881 * var(--u)); }
+.shelf { --x: 77; --y: 1392; --s: 1.42; }
+.can {
+  --s: 1.17;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.canA { --x: 240; --y: 1400; }
+.canB { --x: 500; --y: 1400; }
+.canC { --x: 760; --y: 1400; }
+
+/* Each can's name is pinned on the shelf under it. Three names have to stand in one row, so they are small
+   tags: 16 px and no eyelet. The middle one hangs lower, so no two touch on the narrowest phone. */
+.name { translate: -50% 0; }
+.nameA { --x: 240; --y: 1424; --r: -2deg; }
+.nameB { --x: 500; --y: 1452; --r: 1.5deg; }
+.nameC { --x: 760; --y: 1424; --r: -1deg; }
+
+/* a tag is as wide as its words, so on a phone this one is placed by its right edge */
+.deepanshu {
+  left: auto;
+  right: calc(24 * var(--u));
+  --y: 150;
+  --r: 2.5deg;
+}
+/* from inside the tag, wherever its words put its left edge, to the umbrella's handle */
+.scene .thread { --x1: calc(976 * var(--u) - 96px); --y: 150; --dy: 34px; --to-x: 440; --to-y: 318; }
+
+/* under the picture the stall's wall carries on, and the tapped can's slip is pinned to it */
+.scene > :global(.below) { padding-top: 48px; }
+.slip {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+}
+.hint { --r: 1deg; }
+
+/* on a wide screen: 1700 units. The stall on the left, the right third left to the rain. */
+:global(.wide) .scene { --ground: var(--color-barsaat); }
+:global(.wide) .wall { display: none; }
+:global(.wide) .cloudBand { --x: 0; }
+:global(.wide) .rain { --x: 0; --y: 0; }
+:global(.wide) .boltA { --x: 760; }
+:global(.wide) .boltB { --x: 1450; }
+:global(.wide) .city { --x: 0; --y: 176; --s: 1; }
+:global(.wide) .banner { --x: 326; --y: 268; }
+:global(.wide) .post { top: calc(280 * var(--u)); height: calc(600 * var(--u)); }
+:global(.wide) .postA { left: calc(44 * var(--u)); }
+:global(.wide) .postB { left: calc(598 * var(--u)); }
+:global(.wide) .shelf { --x: 28; --y: 872; --s: 1; }
+:global(.wide) .can { --s: 1; }
+:global(.wide) .canA { --x: 142; --y: 880; }
+:global(.wide) .canB { --x: 326; --y: 880; }
+:global(.wide) .canC { --x: 510; --y: 880; }
+:global(.wide) .name {
+  /* on the front of the shelf, and never off the foot of a short stage */
+  top: min(calc(912 * var(--u)), calc(1000 * var(--u) - 44px));
+}
+:global(.wide) .nameA { --x: 142; }
+:global(.wide) .nameB { --x: 326; }
+:global(.wide) .nameC { --x: 510; }
+/* where the stage is tall enough for three full tags in a row, the names are full tags */
+@media (min-height: 761px) {
+  :global(.wide) .name {
+    top: min(calc(912 * var(--u)), calc(1000 * var(--u) - 56px));
+    padding: 8px 12px 6px 32px;
+    font-size: var(--t-tag);
+    border-width: var(--line);
+    box-shadow: 3px 4px 0 rgb(110 24 32 / 0.28);
+  }
+  :global(.wide) .name::before { content: ""; }
+}
+:global(.wide) .deepanshu {
+  left: calc(735 * var(--u));
+  right: auto;
+  --y: 420;
+}
+:global(.wide) .scene .thread { --x1: calc(735 * var(--u) + 26px); --y: 420; --to-x: 700; --to-y: 532; }
+:global(.wide) .scene > :global(.below) { padding-top: 0; }
+:global(.wide) .slip {
+  display: block;
+  width: auto;
+  min-height: 0;
+  left: auto;
+  right: calc(60 * var(--u));
+  top: calc(196 * var(--u));
+  --r: 1.2deg;
+}

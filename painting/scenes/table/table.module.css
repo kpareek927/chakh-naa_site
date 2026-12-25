@@ -1,0 +1,23 @@
+/* Scene 5, the table. */
+.scene {
+  --ground: var(--color-neel);
+  --ratio: 1 / 1;
+}
+
+/* on a phone: a square. The thali is whole from top to bottom and cut only by the right edge of the screen,
+   and the ticket comes under it at full width. */
+.thali { --x: 720; --y: 540; --s: 0.86; }
+.falling { --x: -30; --y: -70; }
+.ticket { --r: -0.5deg; scroll-margin-top: 20px; }
+
+/* on a wide screen: 1800 units. The thali is cut by the bottom edge; the ticket stands alone on the right. */
+:global(.wide) .thali { --x: 660; --y: 800; --s: 1; }
+/* the rain of the fourth scene falls across the seam */
+:global(.wide) .falling { --x: -150; --y: 0; }
+:global(.wide) .ticket {
+  /* beside the thali; on a short stage it keeps a margin from the end of the painting instead */
+  left: min(calc(1180 * var(--u)), calc(100% - 372px - 40px));
+  top: 50%;
+  translate: 0 -50%;
+  --r: 1.4deg;
+}
