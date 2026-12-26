@@ -73,7 +73,22 @@ A review build differs from the real one (`npm run build`, in `out/`) in five wa
 
 Never put a review build where the real site goes.
 
-The copy under review is a review build kept as a private page on Claude: https://claude.ai/artifact/G9CSLH3NRbNdAP6gyGFzib. Only the people it has been shared with can open it.
+The review build is kept in two places:
+
+- At https://kpareek927.github.io/chakh-naa_site/, served by GitHub Pages from the `gh-pages` branch. Anyone who has the address can open it. The page asks search engines not to list it.
+- As a private page on Claude: https://claude.ai/artifact/G9CSLH3NRbNdAP6gyGFzib. Only the people it has been shared with can open it.
+
+The `gh-pages` branch holds only the built files and an empty `.nojekyll`, which tells GitHub Pages to serve them as they are. To renew the public copy after a change:
+
+```
+npm run review
+git worktree add ../chakh-naa-pages gh-pages     # the first time only
+rsync -a --delete --exclude .git --exclude .nojekyll review/ ../chakh-naa-pages/
+cd ../chakh-naa-pages
+git add -A && git commit -m "Review build of <commit on homepage>" && git push
+```
+
+GitHub puts the new copy up within a minute or two. To take the public copy down, delete the `gh-pages` branch or switch Pages off under the repository's Settings.
 
 While the site is one page, "paths that start at the page" is simply `./`. A second page in a folder of its own will need its paths counted from that folder: see `tools/review.mjs`.
 
