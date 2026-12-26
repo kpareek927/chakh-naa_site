@@ -7,7 +7,7 @@ The site follows one design direction, called Sawari: the world is drawn, in the
 - The Sawari design system: `docs/design/sawari-design-system.pdf` (live copy: https://claude.ai/artifact/TgtdfDMZ44pHeWh6vtiNye)
 - The build proposal: `docs/design/build-proposal.pdf` (live copy: https://claude.ai/artifact/TtbBCZsBFjt4ehgCAFzGVj)
 
-The live copies are the source of truth. The PDFs are snapshots: the design system's was taken on 26 December 2026, the build proposal's on 25 December 2026.
+The live copies are the source of truth. The PDFs are snapshots, both taken on 26 December 2026.
 
 The build proposal describes the first homepage, which was one painting that travelled sideways. That version was reviewed on 26 December 2026 and replaced: it read like a document and not like a site. It is kept, as it was, on the `homepage-v1` branch. What replaced it, and why, is at the head of the design system.
 
@@ -109,7 +109,7 @@ Never put a review build where the real site goes.
 The review build is kept in two places:
 
 - At https://kpareek927.github.io/chakh-naa_site/, served by GitHub Pages from the `gh-pages` branch. Anyone who has the address can open it. The pages ask search engines not to list them.
-- As a private page on Claude. Only the people it has been shared with can open it.
+- As a private page on Claude (https://claude.ai/artifact/EyHav8t3ZSp28d7oBmfTum). Only the people it has been shared with can open it.
 
 The first homepage is kept beside it, so the two can be compared: at https://kpareek927.github.io/chakh-naa_site/v1/, and as its own page on Claude (https://claude.ai/artifact/G9CSLH3NRbNdAP6gyGFzib).
 

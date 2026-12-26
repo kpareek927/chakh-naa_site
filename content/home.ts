@@ -46,7 +46,7 @@ export const theCan = {
     [
       'The can settles it with two rules. ',
       { hi: 'निकालो मत' },
-      ': do not take it out. Not into a bowl, not into a steel dabba, not into your palm. ',
+      ': do not take it out. Not into a bowl, and not into your palm on the way past. ',
       { hi: 'सीधा डालो' },
       ': pour it straight, from the can to wherever it is going. Between them the two rules retire the spoon and the bowl you would have had to wash. They also keep the oil off your phone.',
     ],
@@ -128,16 +128,13 @@ export const shops = {
     'A can stands up on the shelf and faces the customer, which is more than a packet has ever managed.',
     'Chakh-Naa comes in three flavours and two sizes, 200 g and 100 g. The first lot is not packed yet. Tell us where your shop is, and the price list will reach you as soon as there is one.',
   ],
-  picture: 'Six cans of Chakh-Naa stand in a row on a shelf: Peri Peri, Pudina and Classic, each in 200 g and 100 g.',
+  picture:
+    'Bhujia falls like rain from a band of dark cloud over a pink city, where a man holds his umbrella upside down to catch it, beside a peacock. In front of the city a stall holds three cans of Chakh-Naa.',
 } as const
 
 export const lastStop = {
   title: 'The last stop is your table.',
   body: 'The procession ends wherever a plate is put down. Put your name on the list and it will know where to find you.',
-  rain: {
-    picture:
-      'Bhujia falls like rain from a band of dark cloud over a pink city. A man holds his umbrella upside down to catch it, beside a peacock.',
-  },
   picture: 'Night. A large steel plate of bhujia, with the last strands of the rain falling onto it.',
   enquiries: {
     title: { hi: 'पूछताछ', en: 'Enquiries' } satisfies Both,
@@ -152,7 +149,7 @@ export const lastStop = {
       },
       {
         q: 'What will it cost?',
-        a: 'The price is not fixed yet. It will be on this page before the cans are on a shelf.',
+        a: 'The price is not fixed yet. When it is, it will be on this page.',
       },
       {
         q: 'Is the bhujia really from Bikaner?',
