@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { Fragment, useRef, useState, type KeyboardEvent } from 'react'
 import { ClothTitle } from '@/carriers/Banner'
 import { Pair, Said } from '@/carriers/Words'
 import { canWords, cans, type CanId } from '@/content/cans'
@@ -42,24 +42,35 @@ export function Flavours() {
 
   return (
     <section id={places.cans} className={`band grain ${s.section}`} data-flavour={at} aria-labelledby="cans-title">
-      {/* each flavour's own sky: only the chosen one's is shown */}
+      {/* each flavour's own sky, low down: only the chosen one's is shown */}
       <div className={s.sky} aria-hidden="true">
-        <Piece name="kite-yellow" sizes={drawn('kite-yellow', LOOSE)} className={`${s.loose} ${s.periA}`} puppet="sway" />
         <Piece name="kite-green" sizes={drawn('kite-green', LOOSE)} className={`${s.loose} ${s.periB}`} puppet="sway" />
-        <Piece name="crane" sizes={drawn('crane', LOOSE)} className={`${s.loose} ${s.pudinaA}`} puppet="sway" />
-        <Piece name="cloud-big" sizes={drawn('cloud-big', LOOSE)} className={`${s.loose} ${s.pudinaB}`} />
         <Piece name="flowers-two" sizes={drawn('flowers-two', LOOSE)} className={`${s.loose} ${s.pudinaC}`} puppet="sway" />
-        <Piece name="cloud-small" sizes={drawn('cloud-small', LOOSE)} className={`${s.loose} ${s.classicA}`} />
         <Piece name="bolt" sizes={drawn('bolt', LOOSE)} className={`${s.loose} ${s.classicB}`} />
-        <Piece name="cloud-big" sizes={drawn('cloud-big', LOOSE)} className={`${s.loose} ${s.classicC}`} />
       </div>
 
       <div className={`inner ${s.grid}`}>
         <header className={s.head}>
-          <ClothTitle cloth="rain" words={flavours.banner} />
+          <div className={s.top}>
+            <ClothTitle cloth="rain" words={flavours.banner} />
+            {/* and high up, beside the banner. What flies here is hung from the banner's own row and not from
+                the section, so however the row moves it cannot come down into the title under it. */}
+            <span className={s.perch} aria-hidden="true">
+              <Piece name="kite-yellow" sizes={drawn('kite-yellow', LOOSE)} className={`${s.loose} ${s.periA}`} puppet="sway" />
+              <Piece name="crane" sizes={drawn('crane', LOOSE)} className={`${s.loose} ${s.pudinaA}`} puppet="sway" />
+              <Piece name="cloud-big" sizes={drawn('cloud-big', LOOSE)} className={`${s.loose} ${s.pudinaB}`} />
+              <Piece name="cloud-small" sizes={drawn('cloud-small', LOOSE)} className={`${s.loose} ${s.classicA}`} />
+              <Piece name="cloud-big" sizes={drawn('cloud-big', LOOSE)} className={`${s.loose} ${s.classicC}`} />
+            </span>
+          </div>
           <h2 id="cans-title" className="title">
             <Said words={flavours.banner} />
-            {flavours.title}
+            {flavours.title.map((sentence, i) => (
+              <Fragment key={sentence}>
+                {i > 0 ? ' ' : null}
+                <span className={s.sentence}>{sentence}</span>
+              </Fragment>
+            ))}
           </h2>
         </header>
 

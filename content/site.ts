@@ -50,6 +50,8 @@ export const pages = {
   founders: REVIEW ? './founders.html' : '/founders/',
 } as const
 export type PageId = keyof typeof pages
+/** Where a link is drawn: on one of the pages, or on the page shown for an address that is not there. */
+export type Where = PageId | 'lost'
 
 /** The places on the homepage that a link can go to. */
 export const places = {
@@ -66,12 +68,12 @@ export const places = {
 export type PlaceId = (typeof places)[keyof typeof places]
 
 /** The address of a place on the homepage: a plain #id from the homepage itself, the homepage and the id from any other page. */
-export function place(id: PlaceId, from: PageId): string {
+export function place(id: PlaceId, from: Where): string {
   return from === 'home' ? `#${id}` : `${pages.home}#${id}`
 }
 
 /** The ticket, opened for a shop. From another page the choice rides in the address. */
-export function ticketForShop(from: PageId): string {
+export function ticketForShop(from: Where): string {
   return from === 'home' ? `#${places.ticket}` : `${pages.home}?for=shop#${places.ticket}`
 }
 
@@ -95,6 +97,13 @@ export const menu = [
   { id: 'founders', hi: 'हम तीन', en: 'Founders', page: 'founders' },
   { id: 'shops', hi: 'दुकान', en: 'For shops', place: places.shops },
 ] as const satisfies readonly ({ id: string } & Both & ({ place: PlaceId } | { page: PageId }))[]
+
+/** The page shown for an address that is not there. */
+export const lost = {
+  banner: { hi: 'गलत मोड़', en: 'a wrong turn' },
+  title: 'The procession did not come this way.',
+  body: 'There is no page at this address. The procession is back on the homepage, and so is everything else.',
+} as const
 
 export const chrome = {
   skip: 'Skip to the page',

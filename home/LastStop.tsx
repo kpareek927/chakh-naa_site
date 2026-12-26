@@ -9,6 +9,22 @@ import s from './last-stop.module.css'
 const UNIT = { desk: '0.0455vw', phone: '0.1vw' }
 
 /**
+ * The stars, each [across, down, size] in units. `head` is counted from the top of the section and has to stay
+ * inside its top padding, which is as little as 80 units deep on a phone and 96 on a very wide window. `foot`
+ * is counted from the top of the strip the plate stands in, the lowest 640 units of the section.
+ */
+const STARS = {
+  narrow: {
+    head: [[90, 34, 9], [330, 58, 7], [560, 26, 8], [790, 54, 9], [940, 22, 7]],
+    foot: [[600, 44, 7], [770, 128, 8], [900, 52, 9], [960, 236, 7], [470, 24, 6]],
+  },
+  wide: {
+    head: [[120, 52, 10], [520, 26, 8], [960, 64, 9], [1340, 30, 9], [1760, 58, 10], [2090, 24, 8]],
+    foot: [[1180, 96, 8], [1420, 310, 10], [1700, 150, 8], [1960, 430, 10], [2120, 230, 8], [1540, 530, 7], [1260, 440, 9], [1850, 580, 8]],
+  },
+} as const
+
+/**
  * The last stop: night, a steel plate, and the slip. There is no banner. The journey ends at the reader's own
  * table, so the loudest thing here is the ticket, and beside it the questions people ask before they fill it
  * in. The plate rises from the foot of the page, cut only by the page's edge, with the last strands of the rain
@@ -19,7 +35,12 @@ export function LastStop() {
   return (
     <section id={places.lastStop} className={`band grain on-neel ${s.section}`} aria-labelledby="last-stop-title">
       <div className={s.art} data-arrive aria-hidden="true">
-        <Stars className={s.stars} at={[[140, 120, 11], [520, 70, 8], [960, 160, 10], [1340, 90, 9], [1760, 190, 11], [2080, 420, 9], [1180, 520, 8], [90, 520, 9], [700, 300, 7], [1620, 700, 8], [2140, 880, 9], [380, 760, 7]]} />
+        {/* Stars only where no reading can come: in the strip above the title, and at the foot beside the plate.
+            A phone and a wide window count their units differently, so each has its own two handfuls. */}
+        <Stars className={`${s.stars} ${s.head} ${s.narrow}`} at={STARS.narrow.head} />
+        <Stars className={`${s.stars} ${s.foot} ${s.narrow}`} at={STARS.narrow.foot} />
+        <Stars className={`${s.stars} ${s.head} ${s.wide}`} at={STARS.wide.head} />
+        <Stars className={`${s.stars} ${s.foot} ${s.wide}`} at={STARS.wide.foot} />
         <Piece name="thali" sizes={drawn('thali', UNIT)} className={s.thali} />
         <Piece name="falling" sizes={drawn('falling', UNIT)} className={s.falling} puppet="fall" />
       </div>

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import sharp from 'sharp'
 import { DEV } from '../../playwright.config.ts'
 
 const phone = { deviceScaleFactor: 2, isMobile: true, hasTouch: true }
@@ -101,10 +102,12 @@ for (const [name, device] of EVERY) {
       // On a 320 by 640 phone the second button starts on the first screen and finishes under it. Everywhere
       // else it is whole.
       await expect(page.locator('#top .btn.second')).toBeInViewport({ ratio: device.viewport.width < 360 ? 0.3 : 1 })
-      await expect(page.locator('.masthead .cta')).toBeInViewport({ ratio: 1 })
+      // under 360 px the bar has room for the wordmark and the menu only
+      const barButton = device.viewport.width < 360 ? '.masthead .menu-toggle' : '.masthead .cta'
+      await expect(page.locator(barButton)).toBeInViewport({ ratio: 1 })
       await page.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' }))
       await expect(page.locator('.masthead .wm')).toBeInViewport({ ratio: 1 })
-      await expect(page.locator('.masthead .cta')).toBeInViewport({ ratio: 1 })
+      await expect(page.locator(barButton)).toBeInViewport({ ratio: 1 })
     })
 
     test('the three flavour names stand in a row without covering one another', async ({ page }) => {
@@ -172,7 +175,193 @@ for (const [name, device] of [['a phone', PHONE], ['a laptop', LAPTOP]] as const
   })
 }
 
+// ------------------------------------------------------------------------- pictures and the reading
+
+/**
+ * The loose things of a picture: pieces, stars and the strings of tags. A banner is a piece too, but it is the
+ * paper its own words are printed on, so it is not loose.
+ */
+const LOOSE = '.piece:not(.banner), .star, .string'
+/** Widths for the check below. A piece is placed in units of the window's width and the reading in ems, so
+ *  whether the two meet depends on the width, and a meeting can come and go between two of the usual sizes. */
+const WIDTHS = [320, 360, 390, 430, 480, 600, 768, 899, 900, 1024, 1120, 1180, 1280, 1366, 1440, 1600, 1920]
+/** The height of the window the check below looks through. */
+const TALL = 1600
+
+/** Every line of words a visitor can see, as a box on the whole page. A stamp is left out: it is printed over
+ *  its picture on purpose. So are a banner's words, which are drawn along a curve on their own cloth. */
+function linesOfReading(page: Page) {
+  return page.evaluate(() => {
+    const lines: { x: number; y: number; w: number; h: number; words: string }[] = []
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    const range = document.createRange()
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const words = node.nodeValue?.trim()
+      const parent = node.parentElement
+      if (!words || !parent || parent.closest('svg, script, style, noscript, .sr-only, .stamp, .skip, .masthead')) continue
+      // an answer that is folded away has a place on the page and nothing drawn in it
+      if (!parent.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) continue
+      range.selectNodeContents(node)
+      for (const box of range.getClientRects()) {
+        if (box.width < 2 || box.height < 2) continue
+        // The box of a line is taller than its letters, and the box of a tilted line is taller still. What is
+        // looked at is the band the letters stand in: the middle three fifths of the box.
+        const trim = box.height * 0.2
+        lines.push({ x: box.left + scrollX, y: box.top + scrollY + trim, w: box.width, h: box.height - 2 * trim, words: words.slice(0, 48) })
+      }
+    }
+    return lines
+  })
+}
+
+/** A photograph of the page as plain pixels: four numbers to each, red, green, blue and how solid. */
+async function pixels(png: Buffer) {
+  const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  return { data, width: info.width, height: info.height }
+}
+/** Whether one number of one pixel is plainly not the same in two photographs. */
+const apart = (a: Buffer, b: Buffer, i: number) => Math.abs((a[i] ?? 0) - (b[i] ?? 0)) > 32
+
+/**
+ * The lines of reading that a loose piece of a picture shares pixels with, on the whole page or in one part of
+ * it. The window is taken down the page a screen at a time, and each screen is photographed twice, the second
+ * time with every loose piece hidden. Wherever the two differ inside a line of words, something loose was drawn
+ * over the words or under them. Words on their own paper (a sheet, a tag, a button) do not differ, whatever is
+ * behind the paper. The menu's bar is left out: it is solid, and it marks the place you are at a moment after
+ * you arrive there, which would look like a difference.
+ *
+ * Each photograph is of the window as it stands. A photograph of the whole page at once asks the browser to
+ * pretend to a window as tall as the page, and now and then it never answers.
+ */
+async function meetings(page: Page, within?: string): Promise<string[]> {
+  const where = await page.evaluate((selector) => {
+    const bar = document.querySelector('.masthead')?.getBoundingClientRect().bottom ?? 0
+    const box = selector ? document.querySelector(selector)?.getBoundingClientRect() : undefined
+    return {
+      bar: Math.ceil(bar),
+      top: box ? Math.floor(box.top + scrollY) : 0,
+      bottom: box ? Math.ceil(box.bottom + scrollY) : document.documentElement.scrollHeight,
+      screen: innerHeight,
+      width: innerWidth,
+    }
+  }, within)
+  const lines = (await linesOfReading(page)).filter((line) => line.y >= where.top && line.y + line.h <= where.bottom && line.x < where.width && line.x + line.w > 0)
+  const photograph = async () => {
+    // with a limit and a second try, so that a photograph that cannot be taken is reported and not waited for
+    const take = () => page.screenshot({ animations: 'disabled', timeout: 15_000 })
+    return pixels(await take().catch(take))
+  }
+  const found = new Map<string, string>()
+  const looked = new Set<number>()
+  // each screen starts a little above where the last one ended, so that a line cut by one is whole in the next
+  const step = where.screen - where.bar - 160
+  for (let to = Math.max(0, where.top - where.bar); to < where.bottom; to += step) {
+    const at = await page.evaluate(async (y) => {
+      window.scrollTo({ top: y, behavior: 'instant' })
+      await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+      return scrollY
+    }, to)
+    const whole = lines.map((line, i) => ({ line, i })).filter(({ line }) => line.y >= at + where.bar && line.y + line.h <= at + where.screen)
+    if (whole.every(({ i }) => looked.has(i))) continue
+    const a = await photograph()
+    const hide = await page.addStyleTag({ content: `${LOOSE} { visibility: hidden !important }` })
+    const b = await photograph()
+    await hide.evaluate((el) => (el as HTMLStyleElement).remove())
+    expect([b.width, b.height], 'the two photographs are the same size').toEqual([a.width, a.height])
+    for (const { line, i } of whole) {
+      looked.add(i)
+      const x0 = Math.max(0, Math.ceil(line.x)), x1 = Math.min(a.width, Math.floor(line.x + line.w))
+      const y0 = Math.max(0, Math.ceil(line.y - at)), y1 = Math.min(a.height, Math.floor(line.y + line.h - at))
+      let changed = 0
+      for (let y = y0; y < y1; y += 1) {
+        for (let x = x0; x < x1; x += 1) {
+          const p = (y * a.width + x) * 4
+          if (apart(a.data, b.data, p) || apart(a.data, b.data, p + 1) || apart(a.data, b.data, p + 2)) changed += 1
+        }
+      }
+      // a handful of pixels is the soft edge of something that stops short of the line
+      if (changed > 5 && !found.has(line.words)) found.set(line.words, `"${line.words}" at ${Math.round(line.x)}, ${Math.round(line.y)} (${changed} px)`)
+    }
+  }
+  // every line was in some photograph whole, or the check has looked at less than it says
+  const missed = lines.filter((_, i) => !looked.has(i))
+  expect(missed.map((line) => `${line.words} at ${Math.round(line.x)}, ${Math.round(line.y)}`), 'lines of reading that no photograph took in').toEqual([])
+  return [...found.values()]
+}
+
+/** Every picture that has arrived is drawn before the page is photographed. */
+async function settle(page: Page) {
+  await page.evaluate(async () => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    // a picture that is kept back until it is near, and never came near, would be waited for for ever
+    const arrived = [...document.images].filter((img) => img.complete && img.naturalWidth > 0)
+    await Promise.all(arrived.map((img) => img.decode().catch(() => undefined)))
+  })
+}
+
+for (const [name, path] of [...PAGES, ['the page for a wrong address', '/404.html']] as const) {
+  test(`no loose piece of a picture shares a pixel with a line of reading on ${name}, at ${WIDTHS.length} widths`, async ({ browser }) => {
+    test.setTimeout(300_000)
+    // Still, so that the two photographs differ only in what was hidden between them. And a tall window, so
+    // that there are fewer screens to photograph: nothing on the site is laid out by the window's height.
+    const context = await browser.newContext({ viewport: { width: 320, height: TALL }, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await open(page, path)
+    const faults: string[] = []
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: TALL })
+      await travelToTheEnd(page)
+      await settle(page)
+      for (const fault of await meetings(page)) faults.push(`${width} px: ${fault}`)
+      if (path !== HOME) continue
+      // the shop window has a sky for each flavour, and only the chosen one's is shown
+      for (const flavour of ['pudina', 'classic', 'peri-peri']) {
+        await page.locator(`#tab-${flavour}`).click()
+        if (flavour === 'peri-peri') break
+        await settle(page)
+        for (const fault of await meetings(page, '#cans')) faults.push(`${width} px, ${flavour}: ${fault}`)
+      }
+    }
+    await context.close()
+    expect(faults).toEqual([])
+  })
+}
+
 // ------------------------------------------------------------------------------------------- the menu
+
+for (const [name, path] of PAGES) {
+  test(`at every width from 320 to 1920 px the menu's bar on ${name} holds its own things whole, side by side`, async ({ page }) => {
+    test.setTimeout(180_000)
+    await page.setViewportSize({ width: 320, height: 700 })
+    await open(page, path)
+    const faults: string[] = []
+    // one pixel at a time: the bar is tightest just above each width where it changes, and those widths move
+    // whenever a word in it does
+    for (let width = 320; width <= 1920; width += 1) {
+      await page.setViewportSize({ width, height: 700 })
+      const found = await page.evaluate(() => {
+        const bar = document.querySelector('.masthead')!
+        const style = getComputedStyle(bar)
+        const left = bar.getBoundingClientRect().left + Number.parseFloat(style.paddingLeft)
+        const right = bar.getBoundingClientRect().right - Number.parseFloat(style.paddingRight)
+        const things = [...bar.children].filter((el) => getComputedStyle(el).display !== 'none' && !el.classList.contains('seam')) as HTMLElement[]
+        const found: string[] = []
+        if (things.length < 2) found.push('the bar has lost its menu')
+        things.forEach((el, i) => {
+          const box = el.getBoundingClientRect()
+          if (el.scrollWidth > el.clientWidth + 1) found.push(`${el.className} is squeezed`)
+          if (box.left < left - 1 || box.right > right + 1) found.push(`${el.className} is outside the bar`)
+          const next = things[i + 1]?.getBoundingClientRect()
+          if (next && box.right > next.left + 1) found.push(`${el.className} overlaps the next thing`)
+        })
+        if (document.documentElement.scrollWidth > window.innerWidth) found.push('the page scrolls sideways')
+        return found
+      })
+      for (const fault of found) faults.push(`${width} px: ${fault}`)
+    }
+    expect(faults.slice(0, 20)).toEqual([])
+  })
+}
 
 test.describe('the menu on a laptop', () => {
   test.use(LAPTOP)
@@ -453,3 +642,19 @@ for (const [name, device] of [['a phone', PHONE], ['a laptop', LAPTOP]] as const
     })
   })
 }
+
+// ------------------------------------------------------------------------------------------- an address that is not there
+
+test.describe('an address that is not there', () => {
+  test.use(LAPTOP)
+  test('gets a page with the menu, one plain sentence and the way home', async ({ page }) => {
+    const response = await page.goto('/no-such-page/')
+    expect(response?.status()).toBe(404)
+    await expect(page.locator('h1')).toHaveText(/The procession did not come this way\./)
+    await expect(page.locator('.masthead .menu a')).toHaveCount(5)
+    await expect(page.locator('.masthead .menu a', { hasText: 'The cans' })).toHaveAttribute('href', '/#cans')
+    await page.locator('main .btn', { hasText: 'Home' }).click()
+    await expect(page.locator('#hero-title')).toBeVisible()
+    expect(new URL(page.url()).pathname).toBe('/')
+  })
+})

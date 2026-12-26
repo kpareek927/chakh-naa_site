@@ -30,7 +30,7 @@
 
   --breakpoint-*: initial;
   --breakpoint-desk: 900px; /* two columns, and the art beside the words */
-  --breakpoint-roomy: 1120px; /* the menu written out in the header */
+  --breakpoint-roomy: 1180px; /* the menu written out in the header */
 }
 
 /* The four faces, cut to the scripts the site uses by tools/subset-fonts.py. A browser fetches a file only

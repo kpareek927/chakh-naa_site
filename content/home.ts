@@ -41,7 +41,7 @@ export const theCan = {
   title: 'Two rules, printed on every can.',
   body: [
     [
-      "Bhujia has left Bikaner in a packet for decades, and at every table the packet becomes somebody's problem: torn at one corner, folded over twice, held shut with a rubber band from the kitchen drawer.",
+      "Bhujia has left Bikaner in a packet for decades, and at every table the packet becomes somebody's problem: torn at one corner, folded over twice, held shut with whatever rubber band the kitchen can spare.",
     ],
     [
       'The can settles it with two rules. ',
@@ -75,7 +75,8 @@ export const theCan = {
 
 export const flavours = {
   banner: { hi: 'तीन स्वाद', en: 'three flavours' } satisfies Banner,
-  title: 'Three flavours. Each has its rider.',
+  /** Two sentences, kept apart because each stands on a line of its own. */
+  title: ['Three flavours.', 'Each has its rider.'],
   choose: 'Choose a flavour',
   rider: 'Its rider',
   poursOn: 'Pours best on',

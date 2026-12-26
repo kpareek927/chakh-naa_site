@@ -17,6 +17,10 @@
     background: var(--color-syahi);
     color: var(--color-kagaz);
   }
+  /* nothing in the bar is ever squeezed: if it does not fit, the menu folds instead */
+  .masthead > * {
+    flex: none;
+  }
   .masthead .wm {
     margin-right: auto;
     padding: 6px 2px 2px;
@@ -28,16 +32,15 @@
     }
   }
 
-  /* the menu written out: only where there is room for it */
+  /* the menu written out: only where there is room for it, which is from 1180 px */
   .menu {
     display: none;
   }
-  @media (min-width: 1120px) {
+  @media (min-width: 1180px) {
     .menu {
       display: flex;
       align-items: center;
-      gap: 2px;
-      margin-right: 12px;
+      margin-right: 6px;
     }
     .menu-toggle {
       display: none !important;
@@ -46,19 +49,36 @@
   .menu a {
     display: inline-flex;
     align-items: baseline;
-    gap: 7px;
-    padding: 9px 13px 7px;
+    gap: 6px;
+    padding: 9px 9px 7px;
     border-radius: 999px;
     color: var(--color-kagaz);
     text-decoration: none;
     white-space: nowrap;
   }
   .menu a .h {
-    font: 400 21px/1 var(--font-fat);
+    font: 400 19px/1 var(--font-fat);
   }
   .menu a .e {
-    font: 700 17px/1 var(--font-pen);
+    font: 700 16px/1 var(--font-pen);
     font-variant-ligatures: none;
+  }
+  /* from 1400 px the rows have room to breathe */
+  @media (min-width: 1400px) {
+    .menu {
+      gap: 2px;
+      margin-right: 12px;
+    }
+    .menu a {
+      gap: 7px;
+      padding: 9px 13px 7px;
+    }
+    .menu a .h {
+      font-size: 21px;
+    }
+    .menu a .e {
+      font-size: 17px;
+    }
   }
   @media (hover: hover) and (pointer: fine) {
     .menu a:hover {
@@ -84,13 +104,30 @@
       --t-button: 22px;
     }
   }
-  /* on the narrowest phones the main button keeps its Hindi and drops its English, to leave room for the menu's */
-  @media (max-width: 400px) {
+  /* on a phone the main button keeps its Hindi and drops its English, to leave room for the menu's */
+  @media (max-width: 559px) {
     .masthead .cta .e {
       display: none;
     }
+  }
+  /* and on a narrow one the bar draws itself in */
+  @media (max-width: 479px) {
+    .masthead {
+      gap: 8px;
+      padding-inline: 14px;
+    }
+    .masthead .btn {
+      padding: 0 11px;
+    }
     .masthead .wm {
       font-size: 23px;
+    }
+  }
+  /* on the narrowest there is room for the wordmark and the menu only. The main button is the first thing on
+     the page under the bar, and the first thing in the menu's sheet. */
+  @media (max-width: 359px) {
+    .masthead .cta {
+      display: none;
     }
   }
 
@@ -150,14 +187,16 @@
     border-bottom-style: solid;
     border-bottom-color: var(--color-rani);
   }
+  /* the two things the site is for, one under the other: side by side they do not fit a phone */
   .menu-sheet .sheet-foot {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
     gap: 14px;
     margin-top: 28px;
   }
-  .menu-sheet .sheet-foot .btn {
-    flex: 1 1 160px;
+  @media (min-width: 600px) {
+    .menu-sheet .sheet-foot {
+      grid-template-columns: repeat(2, minmax(0, 260px));
+    }
   }
 
   /* ------------------------------------------------------------ the hem */

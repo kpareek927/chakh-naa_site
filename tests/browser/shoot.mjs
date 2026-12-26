@@ -1,33 +1,34 @@
-// Take screenshots of the homepage at set window sizes, into tests/browser/shots/.
+// Take screenshots of the site at set window sizes, into tests/browser/shots/.
 //
-//   node tests/browser/shoot.mjs [base url] [size ...] [--states]
+//   node tests/browser/shoot.mjs [base url] [size ...] [--states] [--review]
 //
-// On a wide window it shoots the stage at the start of each scene (what tapping a flag shows), at the end of
-// the painting, and at the founders. On any other window it shoots the whole page from top to bottom.
-// With --states it also shoots a tapped can, the map, and the ticket with corrections and with its receipt.
+// For each size it shoots both pages whole, from the menu to the hem, and the first screen on its own.
+// With --states it also shoots what a visitor can change: the phone's menu, the other two flavours, the
+// procession travelled along, the open enquiries, and the slip with corrections, turned to a shop, and with its
+// receipt. The slip only pretends on the development server and in a review build, so --states wants one of those.
+// With --review the Founders page is asked for as founders.html, which is how a review build keeps it.
 import { mkdir } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 
 const args = process.argv.slice(2)
 const states = args.includes('--states')
-const [base = 'http://localhost:3000', ...wanted] = args.filter((a) => !a.startsWith('--'))
+const review = args.includes('--review')
+const [given = 'http://localhost:3000/', ...wanted] = args.filter((a) => !a.startsWith('--'))
+const base = given.endsWith('/') ? given : `${given}/`
 const phone = { deviceScaleFactor: 2, isMobile: true, hasTouch: true }
 const SIZES = {
   'laptop-1440x900': { width: 1440, height: 900 },
   'laptop-1366x650': { width: 1366, height: 650 }, // a 1366 x 768 laptop, less the browser's own bars
   'laptop-1280x720': { width: 1280, height: 720 },
-  'short-1280x640': { width: 1280, height: 640 }, // below this the words start to come down in size with the picture
-  'short-1366x595': { width: 1366, height: 595 }, // a 1366 x 768 laptop with one more bar above the page
-  'shortest-1280x540': { width: 1280, height: 540 }, // the shortest window the wide layout takes
-  'smallest-700x540': { width: 700, height: 540 }, // and the smallest
-  'tablet-1024x768': { width: 1024, height: 768 },
+  'screen-1920x1080': { width: 1920, height: 1080 },
+  'window-1024x768': { width: 1024, height: 768 }, // the menu is folded from here down
+  'tablet-768x1024': { width: 768, height: 1024, ...phone },
   'phone-390x844': { width: 390, height: 844, ...phone },
   'phone-320x640': { width: 320, height: 640, ...phone },
-  'tablet-768x1024': { width: 768, height: 1024, ...phone }, // upright: the downward layout at its widest picture
-  'reduced-1440x900': { width: 1440, height: 900, reducedMotion: 'reduce' }, // motion switched off: downward layout on a desktop
+  'reduced-1440x900': { width: 1440, height: 900, reducedMotion: 'reduce' },
   'noscript-390x844': { width: 390, height: 844, ...phone, javaScriptEnabled: false },
-  'noscript-1440x900': { width: 1440, height: 900, javaScriptEnabled: false },
 }
+const PAGES = { home: '', founders: review ? 'founders.html' : 'founders/' }
 const dir = 'tests/browser/shots'
 await mkdir(dir, { recursive: true })
 const browser = await chromium.launch({ channel: 'chrome' })
@@ -36,101 +37,86 @@ for (const [name, size] of Object.entries(SIZES)) {
   if (wanted.length && !wanted.some((w) => name.includes(w))) continue
   const { width, height, ...rest } = size
   const context = await browser.newContext({ viewport: { width, height }, ...rest })
-  const page = await context.newPage()
-  const errors = []
-  page.on('pageerror', (e) => errors.push(String(e)))
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
-  page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`))
   const scripted = rest.javaScriptEnabled !== false
-  await page.goto(base, { waitUntil: scripted ? 'networkidle' : 'load' })
-  if (scripted) {
-    // Next.js's development badge is not part of the site
-    await page.addStyleTag({ content: 'nextjs-portal{display:none!important}' })
-    await page.evaluate(() => document.fonts.ready)
-  } else await page.waitForTimeout(1500)
-  const wide = scripted && (await page.evaluate(() => document.documentElement.classList.contains('wide')))
-  const shot = (label, options = {}) => page.screenshot({ path: `${dir}/${name}${label ? '-' + label : ''}.png`, ...options })
-  const settle = (ms = 500) => page.waitForTimeout(ms)
-  const scrollTo = async (y) => {
-    await page.evaluate((to) => window.scrollTo(0, to), y)
-    await settle(700)
+  const errors = []
+
+  /** Opens a page, and walks down it once so every picture that waits until it is near has loaded. */
+  async function open(path) {
+    const page = await context.newPage()
+    page.on('pageerror', (e) => errors.push(String(e)))
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+    page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`))
+    await page.goto(base + path, { waitUntil: scripted ? 'networkidle' : 'load' })
+    if (scripted) {
+      // the development badge is not part of the site, and a picture should not be taken half way through a
+      // glide. (With script off there is neither, and a style cannot be added to a page that runs no script.)
+      await page.addStyleTag({ content: 'nextjs-portal{display:none!important} html{scroll-behavior:auto!important}' })
+      await page.evaluate(() => document.fonts.ready)
+      const total = await page.evaluate(() => document.documentElement.scrollHeight)
+      for (let y = 0; y < total; y += Math.round(height * 0.8)) {
+        await page.evaluate((to) => window.scrollTo(0, to), y)
+        await page.waitForTimeout(150)
+      }
+      await page.evaluate(() => window.scrollTo(0, 0))
+    }
+    await page.waitForTimeout(scripted ? 2200 : 1500)
+    return page
+  }
+  const shot = (page, label, options = {}) => page.screenshot({ path: `${dir}/${name}-${label}.png`, ...options })
+  /** Brings a place to just under the menu. */
+  const goTo = async (page, selector) => {
+    await page.evaluate((sel) => {
+      const menu = document.querySelector('.masthead')?.getBoundingClientRect().height ?? 0
+      window.scrollTo(0, document.querySelector(sel).getBoundingClientRect().top + window.scrollY - menu)
+    }, selector)
+    await page.waitForTimeout(1900)
   }
 
-  if (wide) {
-    const stops = await page.evaluate(() => {
-      const strip = document.querySelector('.strip')
-      const stage = document.querySelector('.stage')
-      const travel = strip.scrollWidth - stage.clientWidth
-      const scenes = [...strip.querySelectorAll('[data-scene]')].map((s) => ({ id: s.id, y: Math.min(travel, s.offsetLeft) }))
-      const founders = document.querySelector('[aria-labelledby="founders-title"]')
-      return { scenes, travel, founders: founders.offsetTop, end: document.documentElement.scrollHeight }
-    })
-    for (const [i, stop] of stops.scenes.entries()) {
-      await scrollTo(stop.y)
-      await shot(`${i + 1}-${stop.id}`)
-    }
-    await scrollTo(stops.travel)
-    await shot('6-end-of-painting')
-    await scrollTo(stops.founders)
-    await shot('7-founders')
-    await scrollTo(stops.end)
-    await shot('8-hem')
-    if (states) {
-      const rain = stops.scenes.find((s) => s.id === 'rain').y
-      await scrollTo(rain)
-      await page.locator('#rain button.can').nth(1).click()
-      // the click can nudge the page while it brings the can under the pointer: stand at the scene's start again
-      await scrollTo(rain)
-      await shot('state-can-tapped')
-      await scrollTo(stops.travel)
-      await page.locator('#me-first button[type=submit]').click()
-      await settle()
-      await shot('state-ticket-corrections')
-      await page.locator('#me-first input[name=name]').fill('Asha Verma')
-      await page.locator('#me-first input[name=mobile]').fill('98765 43210')
-      await page.locator('#me-first input[name=pin]').fill('400076')
-      await page.locator('#me-first button[type=submit]').click()
-      await settle(900)
-      await shot('state-ticket-receipt')
-    }
-  } else {
-    // let every lazy picture load before the long shot
-    for (let i = 0; i < 40; i++) {
-      await page.mouse.wheel(0, height)
-      await page.waitForTimeout(120)
-    }
-    await page.mouse.wheel(0, -1e6)
-    await settle(600)
-    // the border is fixed to the window, so in a picture of the whole page it would sit across the middle
-    const hidden = scripted ? await page.addStyleTag({ content: '.border{visibility:hidden}' }) : null
-    await shot('', { fullPage: true })
-    await hidden?.evaluate((style) => style.remove())
-    await shot('first-screen')
-    if (states && scripted && width < 700) {
-      await page.locator('.border-compact button.map').click()
-      await settle()
-      await shot('state-map')
-      await page.keyboard.press('Escape')
-      await page.locator('#rain button.can').first().scrollIntoViewIfNeeded()
-      await page.locator('#rain button.can').first().click()
-      await settle()
-      await page.locator('#rain .can-slip').scrollIntoViewIfNeeded()
-      await settle()
-      await shot('state-can-tapped')
-      await page.locator('#me-first').scrollIntoViewIfNeeded()
-      await page.locator('#me-first button[type=submit]').click()
-      await settle()
-      await page.locator('#me-first').scrollIntoViewIfNeeded()
-      await shot('state-ticket-corrections')
-      await page.locator('#me-first input[name=name]').fill('Asha Verma')
-      await page.locator('#me-first input[name=mobile]').fill('98765 43210')
-      await page.locator('#me-first input[name=pin]').fill('400076')
-      await page.locator('#me-first button[type=submit]').click()
-      await settle(900)
-      await shot('state-ticket-receipt')
-    }
+  for (const [pageName, path] of Object.entries(PAGES)) {
+    const page = await open(path)
+    await shot(page, `${pageName}-first-screen`)
+    await shot(page, pageName, { fullPage: true })
+    await page.close()
   }
-  console.log(name, wide ? 'wide' : 'downward', errors.length ? `ERRORS: ${[...new Set(errors)].slice(0, 5).join(' | ')}` : 'no errors')
+
+  if (states && scripted) {
+    const page = await open('')
+    if (await page.locator('.menu-toggle').isVisible()) {
+      await page.locator('.menu-toggle').click()
+      await page.waitForTimeout(300)
+      await shot(page, 'state-menu')
+      await page.keyboard.press('Escape')
+    }
+    for (const flavour of ['pudina', 'classic']) {
+      await page.locator(`#tab-${flavour}`).click()
+      await goTo(page, '#cans')
+      await shot(page, `state-flavour-${flavour}`)
+    }
+    await page.locator('#sawari button', { hasText: 'On' }).click()
+    await goTo(page, '#sawari [role=region]')
+    await shot(page, 'state-procession-travelled')
+    await page.locator('#last-stop summary').first().click()
+    await page.locator('#shops .btn', { hasText: 'Stock it' }).click()
+    const ticket = page.locator('#me-first')
+    if ((await ticket.locator('button[type=submit]').count()) > 0) {
+      await ticket.locator('button[type=submit]').click()
+      await goTo(page, '#last-stop')
+      await shot(page, 'state-slip-for-a-shop-with-corrections')
+      await ticket.locator('input[name=name]').fill('Asha Verma')
+      await ticket.locator('input[name=shop]').fill('Verma Stores')
+      await ticket.locator('input[name=mobile]').fill('98765 43210')
+      await ticket.locator('input[name=pin]').fill('400076')
+      await ticket.locator('button[type=submit]').click()
+      await page.waitForTimeout(900)
+      await shot(page, 'state-slip-receipt')
+    } else {
+      await goTo(page, '#last-stop')
+      await shot(page, 'state-slip-closed')
+    }
+    await page.close()
+  }
+
+  console.log(`${name}${errors.length ? `\n  ERRORS:\n  ${[...new Set(errors)].join('\n  ')}` : ': no errors'}`)
   await context.close()
 }
 await browser.close()

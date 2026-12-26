@@ -40,6 +40,12 @@
 
 /* on a wide window: the upper sky is empty from edge to edge, and the reading sits in its left half */
 @media (min-width: 900px) {
+  /* The picture is drawn up under the last lines of the reading, and the nearest thing in it at that height is
+     the camel's note, which starts 52% of the way across the window. So the reading stops short of that, with
+     24 px to spare, however narrow that makes it. From about 1400 px the usual measure is the narrower. */
+  .words :global(.prose) {
+    max-width: min(var(--measure), calc(46.6vw - 24px));
+  }
   .art {
     --units: 2200;
     --art-h: 762;

@@ -71,8 +71,8 @@
 /* from 900 px the can stands beside the reading */
 @media (min-width: 900px) {
   .grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-    gap: 56px clamp(40px, 6vw, 96px);
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.9fr);
+    gap: 56px clamp(40px, 5.5vw, 88px);
     align-items: start;
   }
 }
@@ -101,6 +101,8 @@
     position: absolute;
     /* the can's left edge, its width, and the length of the line that ties the note to it */
     left: calc(9% + 180px + 58px);
+    max-width: none;
+    white-space: nowrap;
   }
   .lid { top: 58px; }
   .hand { top: 292px; }
@@ -164,6 +166,9 @@
 .ledger thead th {
   border-top: var(--line) solid var(--color-syahi);
   font-weight: 400;
+}
+.ledger thead :global(.h),
+.ledger thead :global(.e) {
   white-space: nowrap;
 }
 .ledger thead :global(.h) {

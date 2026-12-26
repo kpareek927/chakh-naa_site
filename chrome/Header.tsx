@@ -1,13 +1,13 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { buttons, chrome, menu, pages, place, places, site, ticketForShop, type PageId } from '@/content/site'
+import { buttons, chrome, menu, pages, place, places, site, ticketForShop, type Where } from '@/content/site'
 import { Pic } from '@/pictures/Piece'
 
 type Row = (typeof menu)[number]
 
 /** Where a row of the menu leads, from the page it is drawn on. */
-function hrefOf(row: Row, from: PageId): string {
+function hrefOf(row: Row, from: Where): string {
   return 'page' in row ? pages[row.page] : place(row.place, from)
 }
 
@@ -26,7 +26,7 @@ function Both({ hi, en }: { hi: string; en: string }) {
  * The menu across the top of every page. On a wide window it is written out; on a narrow one it folds into a
  * sheet. It marks the place you are at, and the fish on the seam under it keeps pace with the page.
  */
-export function Header({ page }: { page: PageId }) {
+export function Header({ page }: { page: Where }) {
   const [open, setOpen] = useState(false)
   const [current, setCurrent] = useState('')
   const bar = useRef<HTMLElement>(null)
@@ -92,7 +92,7 @@ export function Header({ page }: { page: PageId }) {
         toggle.current?.focus()
       }
     }
-    const roomy = window.matchMedia('(min-width: 1120px)')
+    const roomy = window.matchMedia('(min-width: 1180px)')
     const onRoomy = () => roomy.matches && setOpen(false)
     document.addEventListener('keydown', onKey)
     roomy.addEventListener('change', onRoomy)

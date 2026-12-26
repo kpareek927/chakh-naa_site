@@ -1,0 +1,29 @@
+/* The page for an address that is not there: sand, a banner, one sentence, the way home, and the camel. */
+.lost {
+  padding-block: clamp(48px, 8vw, 120px) clamp(72px, 10vw, 140px);
+  background: var(--color-ret);
+}
+.grid {
+  display: grid;
+  gap: 40px;
+  align-items: end;
+}
+.grid :global(.title) {
+  margin-top: 24px;
+  max-width: 12em;
+}
+.grid :global(.lead) {
+  margin-top: 18px;
+}
+.grid :global(.btn) {
+  margin-top: 28px;
+}
+.camel {
+  width: clamp(170px, 24vw, 300px);
+  justify-self: end;
+}
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}

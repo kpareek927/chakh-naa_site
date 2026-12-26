@@ -47,6 +47,10 @@ export function Pic({ name, sizes, alt = '', priority = false, className = '' }:
         alt={alt}
         width={Math.round(g.w)}
         height={Math.round(g.h)}
+        // The shape comes from the register and not from the file. The files of one picture are cut to whole
+        // pixels, so no two have quite the same shape, and the browser may swap one for another at any time:
+        // a picture that took its shape from its file would change height by a fraction when it did.
+        style={{ aspectRatio: `${g.w} / ${g.h}` }}
         loading={priority ? 'eager' : 'lazy'}
         fetchPriority={priority ? 'high' : undefined}
         decoding="async"

@@ -1,6 +1,6 @@
 import { Stamp } from '@/carriers/Stamp'
 import { bikaner } from '@/content/home'
-import { REVIEW, buttons, chrome, menu, pages, place, places, site, ticketForShop, type PageId } from '@/content/site'
+import { REVIEW, buttons, chrome, menu, pages, place, places, site, ticketForShop, type Where } from '@/content/site'
 import { Pic } from '@/pictures/Piece'
 
 /**
@@ -8,7 +8,7 @@ import { Pic } from '@/pictures/Piece'
  * page can be left from its foot as well as from its head. The company's name, address and food licence number
  * go under the last line once they exist. Nothing is written there until then.
  */
-export function Footer({ page }: { page: PageId }) {
+export function Footer({ page }: { page: Where }) {
   const main = site.selling ? buttons.getIt : buttons.meFirst
   const links = [
     ...menu.map((row) => ({ id: row.id, hi: row.hi, en: row.en, href: 'page' in row ? pages[row.page] : place(row.place, page), kind: undefined })),

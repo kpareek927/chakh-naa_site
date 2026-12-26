@@ -1,7 +1,8 @@
 /* The last stop: night, the plate, the slip. Numbers in the picture are units: 1000 to a phone's width,
    2200 to a wide window's. */
 .section {
-  padding-block: clamp(56px, 8vw, 112px) calc(54vw + 28px);
+  /* at the foot, room for the plate and for the strands that fall onto it: nothing is read down there */
+  padding-block: clamp(56px, 8vw, 112px) calc(68vw + 28px);
   background: var(--color-neel);
   color: var(--color-kagaz);
   overflow: clip;
@@ -9,11 +10,28 @@
   --u: calc(100vw / 1000);
 }
 
-/* the picture lies behind the whole section: stars over all of it, the plate at its foot */
+/* the picture lies behind the whole section: stars above the reading and beside the plate, the plate at its
+   foot. A star is small, but it is not to lie on a word, so each handful has a strip of its own to stay in. */
 .art {
   position: absolute;
   inset: 0;
   pointer-events: none;
+}
+.stars {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.head {
+  top: 0;
+  height: clamp(56px, 8vw, 112px);
+}
+.foot {
+  bottom: 0;
+  height: calc(640 * var(--u));
+}
+.wide {
+  display: none;
 }
 /* the plate rises from the foot of the page: a little more than half of it shows */
 .art .thali {
@@ -109,15 +127,22 @@
     padding-bottom: clamp(48px, 6vw, 88px);
     --u: calc(100vw / 2200);
   }
+  .narrow {
+    display: none;
+  }
+  .wide {
+    display: block;
+  }
   .art .thali {
     --s: 1;
     left: calc(40 * var(--u));
     bottom: calc(-400 * var(--u));
   }
+  /* the strands start below the last question: they are 488 units tall, and the questions end 690 above the foot */
   .art .falling {
     --s: 0.8;
-    left: calc(-40 * var(--u));
-    bottom: calc(470 * var(--u));
+    left: calc(-70 * var(--u));
+    bottom: calc(300 * var(--u));
   }
   .grid {
     grid-template-columns: minmax(0, 1fr) minmax(0, 448px);

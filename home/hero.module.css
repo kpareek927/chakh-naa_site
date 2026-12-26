@@ -73,7 +73,7 @@
   .can { --x: 914; --y: 596; --s: 0.82; }
   .cloudA { --x: 916; --y: 120; --s: 0.8; }
   .cloudB { --x: 430; --y: 150; --s: 0.9; }
-  .craneA { display: block; --x: 760; --y: 96; --r: -6deg; }
+  .craneA { display: block; --x: 770; --y: 206; --r: -6deg; }
   .craneB { display: none; }
   .flowersA { --x: 380; --y: 604; --s: 0.7; }
   .flowersB { display: none; }
@@ -91,6 +91,16 @@
   padding: 8px var(--gutter);
   background: var(--color-syahi);
   color: var(--color-kagaz);
+}
+/* On a phone the label stands over the flap. Side by side they fit for a short stop and not for a long one,
+   and a board that changed height every two seconds would shake the page under it. */
+@media (max-width: 599px) {
+  .board {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    padding-block: 11px 13px;
+  }
 }
 .label {
   display: inline-flex;
