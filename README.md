@@ -83,10 +83,14 @@ The `gh-pages` branch holds only the built files and an empty `.nojekyll`, which
 ```
 npm run review
 git worktree add ../chakh-naa-pages gh-pages     # the first time only
-rsync -a --delete --exclude .git --exclude .nojekyll review/ ../chakh-naa-pages/
-cd ../chakh-naa-pages
-git add -A && git commit -m "Review build of <commit on homepage>" && git push
+git -C ../chakh-naa-pages rm -rq .
+cp -r review/. ../chakh-naa-pages/ && touch ../chakh-naa-pages/.nojekyll
+git -C ../chakh-naa-pages add -A
+git -C ../chakh-naa-pages commit -m "Review build of <commit on homepage>"
+git -C ../chakh-naa-pages push
 ```
+
+On Windows, run these in Git Bash.
 
 GitHub puts the new copy up within a minute or two. To take the public copy down, delete the `gh-pages` branch or switch Pages off under the repository's Settings.
 
