@@ -5,12 +5,14 @@ import { FILES, REVIEW, site } from '@/content/site'
 import './globals.css'
 
 /**
- * The one rule that chooses the layout. A window at least 900 px wide and 640 px tall, landscape, with motion
- * allowed, gets the sideways travel. Everything else gets the downward layout, and so does every screen until
- * this line has run. It runs before the first paint, so the page never jumps from one layout to the other.
- * It also marks the page as scripted, so that the few things that only work with script can hide without it.
+ * The one rule that chooses the layout. A window at least 700 px wide and 540 px tall, landscape, with motion
+ * allowed, gets the sideways travel. That takes in every laptop window, down to a 1280 by 720 screen with the
+ * browser's own bars and one more bar above the page, and a window that shares the screen with another.
+ * Everything else gets the downward layout, and so does every screen until this line has run. It runs before
+ * the first paint, so the page never jumps from one layout to the other. It also marks the page as scripted,
+ * so that the few things that only work with script can hide without it.
  */
-const chooseLayout = `(function(){var m=matchMedia("(min-width:900px) and (min-height:640px) and (orientation:landscape) and (prefers-reduced-motion:no-preference)"),r=document.documentElement;r.classList.add("js");function s(){r.classList.toggle("wide",m.matches)}s();m.addEventListener("change",s)})()`
+const chooseLayout = `(function(){var m=matchMedia("(min-width:700px) and (min-height:540px) and (orientation:landscape) and (prefers-reduced-motion:no-preference)"),r=document.documentElement;r.classList.add("js");function s(){r.classList.toggle("wide",m.matches)}s();m.addEventListener("change",s)})()`
 
 export const metadata: Metadata = {
   // a review copy says what it is in the tab, so it is never taken for the real site

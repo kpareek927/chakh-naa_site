@@ -100,7 +100,7 @@
   /* the ink line: 3.5 px, 3 px on a phone */
   --line: 3px;
 
-  /* the border is 72 px tall in its compact form, 92 px in its wide form */
+  /* the border is 72 px tall in its compact form, 92 px in its roomy form */
   --border-h: 72px;
 
   /* Downward layout: one scene unit is the picture's width divided by 1000. A picture fills the window's width
@@ -109,30 +109,47 @@
   --u: calc(var(--pic) / 1000);
 
   /* reading sizes run in a straight line from a 390 px window to a 1440 px one */
-  --t-page-title: clamp(44px, calc(44px + (100vw - 390px) * 0.026667), 72px);
-  --t-slip-title: clamp(30px, calc(30px + (100vw - 390px) * 0.009524), 40px);
-  --t-lead: clamp(22px, calc(22px + (100vw - 390px) * 0.00381), 26px);
-  --t-body: clamp(19px, calc(19px + (100vw - 390px) * 0.000952), 20px);
-  --t-tag: clamp(20px, calc(20px + (100vw - 390px) * 0.001905), 22px);
-  --t-button: clamp(24px, calc(24px + (100vw - 390px) * 0.001905), 26px);
-  --t-write: clamp(22px, calc(22px + (100vw - 390px) * 0.001905), 24px);
+  --w-page-title: clamp(44px, calc(44px + (100vw - 390px) * 0.026667), 72px);
+  --w-slip-title: clamp(30px, calc(30px + (100vw - 390px) * 0.009524), 40px);
+  --w-lead: clamp(22px, calc(22px + (100vw - 390px) * 0.00381), 26px);
+  --w-body: clamp(19px, calc(19px + (100vw - 390px) * 0.000952), 20px);
+  --w-tag: clamp(20px, calc(20px + (100vw - 390px) * 0.001905), 22px);
+  --w-button: clamp(24px, calc(24px + (100vw - 390px) * 0.001905), 26px);
+  --w-write: clamp(22px, calc(22px + (100vw - 390px) * 0.001905), 24px);
+  --t-page-title: var(--w-page-title);
+  --t-slip-title: var(--w-slip-title);
+  --t-lead: var(--w-lead);
+  --t-body: var(--w-body);
+  --t-tag: var(--w-tag);
+  --t-button: var(--w-button);
+  --t-write: var(--w-write);
 }
 @media (min-width: 900px) {
   :root {
     --line: 3.5px;
   }
 }
-@media (min-width: 1280px) {
+/* the roomy border needs a window that can spare it the height */
+@media (min-width: 1280px) and (min-height: 600px) {
   :root {
     --border-h: 92px;
   }
 }
 
-/* Wide layout. The class is set by the script in app/layout.tsx when the window is at least 900 px wide,
-   at least 640 px tall, landscape, and motion is allowed. One unit is the stage height divided by 1000. */
+/* Wide layout. The class is set by the script in app/layout.tsx when the window is at least 700 px wide,
+   at least 540 px tall, landscape, and motion is allowed. One unit is the stage height divided by 1000. */
 html.wide {
   --stage-h: calc(100vh - var(--border-h));
   --u: min(calc(var(--stage-h) / 1000), 1.2px);
+
+  /* On a short stage, below about 550 px, the words come down in size with the picture, so that a slip never
+     outgrows the painting it is pinned to. Above that these are the sizes set by the window's width. The first
+     number in each line is the smallest the words may get. */
+  --t-slip-title: clamp(27px, calc(73 * var(--u)), var(--w-slip-title));
+  --t-lead: clamp(19px, calc(47.5 * var(--u)), var(--w-lead));
+  --t-body: clamp(16px, calc(36.5 * var(--u)), var(--w-body));
+  --t-tag: clamp(17px, calc(40.2 * var(--u)), var(--w-tag));
+  --t-write: clamp(19px, calc(43.8 * var(--u)), var(--w-write));
 }
 @supports (height: 100dvh) {
   html.wide {

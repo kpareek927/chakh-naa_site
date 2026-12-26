@@ -16,7 +16,10 @@ const SIZES = {
   'laptop-1440x900': { width: 1440, height: 900 },
   'laptop-1366x650': { width: 1366, height: 650 }, // a 1366 x 768 laptop, less the browser's own bars
   'laptop-1280x720': { width: 1280, height: 720 },
-  'short-1280x640': { width: 1280, height: 640 }, // the shortest stage the wide layout allows
+  'short-1280x640': { width: 1280, height: 640 }, // below this the words start to come down in size with the picture
+  'short-1366x595': { width: 1366, height: 595 }, // a 1366 x 768 laptop with one more bar above the page
+  'shortest-1280x540': { width: 1280, height: 540 }, // the shortest window the wide layout takes
+  'smallest-700x540': { width: 700, height: 540 }, // and the smallest
   'tablet-1024x768': { width: 1024, height: 768 },
   'phone-390x844': { width: 390, height: 844, ...phone },
   'phone-320x640': { width: 320, height: 640, ...phone },

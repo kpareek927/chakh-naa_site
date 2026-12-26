@@ -15,11 +15,11 @@
     box-shadow: 6px 8px 0 rgb(110 24 32 / 0.28);
     rotate: var(--r, 0deg);
   }
-  /* on a wide screen a slip is 352 px across, and a little narrower on a short stage so it never crowds
-     the picture it is pinned to */
+  /* On a wide screen a slip is 352 px across. On a shorter stage it narrows to 288 px, so it never crowds the
+     picture it is pinned to, and below a stage of about 550 px it shrinks in step with the picture. */
   html.wide .slip {
-    width: clamp(288px, calc(436 * var(--u)), 352px);
-    padding: 24px;
+    width: clamp(240px, min(calc(526 * var(--u)), max(288px, calc(436 * var(--u)))), 352px);
+    padding: clamp(18px, calc(44 * var(--u)), 24px);
   }
   .slip .pin {
     position: absolute;
@@ -98,6 +98,13 @@
   .tag .e {
     font: 700 20px/1 var(--font-pen);
   }
+  /* on a short stage these come down with the other words */
+  html.wide .tag .h {
+    font-size: clamp(19px, calc(43.8 * var(--u)), 24px);
+  }
+  html.wide .tag .e {
+    font-size: clamp(16px, calc(36.5 * var(--u)), 20px);
+  }
   /* a tag pinned on the picture is placed by its top left corner, in units */
   .pins > .tag {
     position: absolute;
@@ -117,6 +124,10 @@
     flex: none;
     width: 58px;
     margin-top: -22px;
+  }
+  html.wide .pointer .pic {
+    width: clamp(44px, calc(106 * var(--u)), 58px);
+    margin-top: clamp(-22px, calc(-40.2 * var(--u)), -16px);
   }
   /* the painting runs downward on a phone, so the arrow points down */
   html:not(.wide) .pointer .pic {
@@ -261,6 +272,10 @@
       height: 32px;
       line-height: 30px;
     }
+    /* the ring sits on the writing line's own edge here, so it does not run through the label above it */
+    html.wide .ticket .field input:focus-visible {
+      outline-offset: 0;
+    }
     html.wide .ticket .note-err {
       margin-top: 2px;
       font-size: 16px;
@@ -275,6 +290,49 @@
     }
     html.wide .ticket .receipt {
       margin-top: 12px;
+    }
+  }
+  /* The shortest stages the sideways painting takes, under 640 px of window: every gap in the ticket closes up
+     once more and its title drops a size. Nothing is left out, and three corrections still fit. */
+  @media (max-height: 639px) {
+    html.wide .ticket {
+      --t-slip-title: 28px;
+      padding: 26px 22px 14px;
+    }
+    html.wide .ticket p {
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+    html.wide .ticket .field {
+      margin-top: 6px;
+    }
+    html.wide .ticket .field .l {
+      height: 18px;
+      line-height: 18px;
+    }
+    html.wide .ticket .field input {
+      height: 28px;
+      line-height: 26px;
+    }
+    html.wide .ticket .field input:focus-visible {
+      outline-offset: -2px;
+    }
+    html.wide .ticket .note-err {
+      margin-top: 1px;
+      line-height: 1.2;
+    }
+    html.wide .ticket .small {
+      margin-top: 5px;
+      line-height: 1.3;
+    }
+    html.wide .ticket .send {
+      margin-top: 10px;
+    }
+    html.wide .ticket .btn {
+      height: 46px;
+    }
+    html.wide .ticket .receipt {
+      margin-top: 8px;
     }
   }
   /* a row of punched dots along the top */

@@ -7,7 +7,7 @@ The site follows one design direction, called Sawari: a single painted scroll th
 - The Sawari design system: `docs/design/sawari-design-system.pdf` (live copy: https://claude.ai/artifact/TgtdfDMZ44pHeWh6vtiNye)
 - The build proposal: `docs/design/build-proposal.pdf` (live copy: https://claude.ai/artifact/TtbBCZsBFjt4ehgCAFzGVj)
 
-The live copies are the source of truth. The PDFs are snapshots taken on 25 December 2026.
+The live copies are the source of truth. The PDFs are snapshots: the design system's was taken on 26 December 2026, the build proposal's on 25 December 2026.
 
 ## Running it
 
@@ -41,7 +41,9 @@ The homepage, on the `homepage` branch: five scenes, the founders, the hem and t
 
 ## Two layouts
 
-A window at least 900 px wide and 640 px tall, landscape, with motion allowed, gets the wide layout: the page still scrolls down, and the painting travels sideways. Every other window gets the downward layout, where the five scenes are stacked. The class `wide` on `<html>` says which one is in use. It is set by a short script in `app/layout.tsx` before the first paint.
+A window at least 700 px wide and 540 px tall, landscape, with motion allowed, gets the wide layout: the page still scrolls down, and the painting travels sideways. That covers every laptop window, including a small one with a bookmarks bar showing, and a window that shares the screen with another. Every other window gets the downward layout, where the five scenes are stacked: phones, upright tablets, and anyone who has asked for less motion. The class `wide` on `<html>` says which one is in use. It is set by a short script in `app/layout.tsx` before the first paint.
+
+The painting is drawn for a stage about 550 px tall or more. On a shorter stage the slips, the tags and their words shrink in step with the picture (`app/globals.css`, `carriers/carriers.css`), and the ticket has two tighter forms, below 760 px and below 640 px of window height. The border shows its flags only in a window at least 1280 px wide and 600 px tall. In any other it is the compact form, with the flags folded into the map.
 
 Everything on the painting is placed in scene units, read through the CSS variable `--u`. One scene is 1000 units tall on a wide screen and 1000 units across on a phone. A scene's stylesheet holds every placement for both layouts, so changing a composition means changing one file.
 

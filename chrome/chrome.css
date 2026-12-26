@@ -69,8 +69,9 @@
     display: none;
   }
 
-  /* ------------------------------------------------------------ wide form, from 1280 px: 92 px tall */
-  @media (min-width: 1280px) {
+  /* ------------------------------------------------------------ roomy form, from 1280 px across and
+     600 px down: 92 px tall. A shorter window keeps the compact form, to leave the painting the height. */
+  @media (min-width: 1280px) and (min-height: 600px) {
     .border-compact,
     .map-sheet,
     .map-veil {

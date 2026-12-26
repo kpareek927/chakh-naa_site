@@ -6,6 +6,12 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isM
 const SMALL_PHONE = { viewport: { width: 320, height: 640 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
 const LAPTOP = { viewport: { width: 1440, height: 900 } }
 const SMALL_LAPTOP = { viewport: { width: 1366, height: 650 } }
+// a 1366 by 768 screen with the browser's bars and one more bar above the page, the shortest window that still
+// gets the sideways painting, and the smallest one: all have the compact border, with the flags folded into the map
+const SHORT_LAPTOP = { viewport: { width: 1366, height: 595 } }
+const SHORTEST = { viewport: { width: 1280, height: 540 } }
+const SMALLEST = { viewport: { width: 700, height: 540 } }
+const SHORT = [['a 1366 by 595 window', SHORT_LAPTOP], ['a 1280 by 540 window', SHORTEST], ['a 700 by 540 window', SMALLEST]] as const
 
 async function open(page: Page, path = '/') {
   await page.goto(path, { waitUntil: 'networkidle' })
@@ -154,7 +160,94 @@ test.describe('the ticket, on the development server where it may pretend to sen
       })
     })
   }
+
+  for (const [name, device] of SHORT) {
+    test.describe(`in ${name}`, () => {
+      test.use(device)
+      test('it fits on the stage with every correction showing, and so does the receipt', async ({ page }) => {
+        await open(page, '/#me-first')
+        await expect(page.locator('html')).toHaveClass(/wide/)
+        const ticket = page.locator('#me-first')
+        const fits = async () => {
+          const box = (await ticket.boundingBox())!
+          const stage = (await page.locator('.stage').boundingBox())!
+          expect(box.y).toBeGreaterThanOrEqual(stage.y)
+          expect(box.y + box.height).toBeLessThanOrEqual(stage.y + stage.height)
+        }
+        await ticket.locator('button[type=submit]').click()
+        await expect(ticket.locator('.note-err')).toHaveCount(3)
+        await fits()
+        await ticket.locator('input[name=name]').fill('Asha Verma')
+        await ticket.locator('input[name=mobile]').fill('98765 43210')
+        await ticket.locator('input[name=pin]').fill('400076')
+        await ticket.locator('button[type=submit]').click()
+        await expect(ticket.locator('.receipt')).toContainText('Test only. Nothing was sent.')
+        await fits()
+      })
+    })
+  }
 })
+
+for (const [name, device] of SHORT) {
+  test.describe(`in ${name}`, () => {
+    test.use(device)
+
+    test('the painting still travels sideways, one pixel for one pixel', async ({ page }) => {
+      await open(page)
+      await expect(page.locator('html')).toHaveClass(/wide/)
+      const before = await page.locator('#bikaner').boundingBox()
+      await page.evaluate(() => window.scrollTo(0, 600))
+      await expect.poll(async () => Math.round((await page.locator('#bikaner').boundingBox())!.x - before!.x)).toBe(-600)
+      expect((await page.locator('#bikaner').boundingBox())!.y).toBe(before!.y)
+    })
+
+    test('no slip, tag or banner is cut off by the top or the foot of the stage', async ({ page }) => {
+      await open(page)
+      const stage = (await page.locator('.stage').boundingBox())!
+      const cut = await page.locator('.stage :is(.slip, .tag, .banner)').evaluateAll(
+        (els, [top, bottom]) =>
+          els
+            .filter((el) => (el as HTMLElement).offsetParent !== null)
+            .map((el) => ({ what: `${el.className}`.slice(0, 40), box: el.getBoundingClientRect() }))
+            .filter(({ box }) => box.height > 0 && (box.top < top! - 0.5 || box.bottom > bottom! + 0.5))
+            .map(({ what, box }) => `${what}: ${Math.round(box.top)} to ${Math.round(box.bottom)}`),
+        [stage.y, stage.y + stage.height] as const,
+      )
+      expect(cut).toEqual([])
+    })
+
+    test('the map carries you to a scene, and the main button brings the whole ticket onto the stage', async ({ page }) => {
+      await open(page)
+      await page.locator('.border-compact .btn.map').click()
+      await page.locator('.map-sheet .map-row').nth(2).click()
+      await expect.poll(async () => Math.round((await page.locator('#rain').boundingBox())!.x), { timeout: 4000 }).toBe(0)
+      await page.locator('.border-compact .btn.main').click()
+      await expect(page.locator('#me-first')).toBeInViewport({ ratio: 0.99, timeout: 4000 })
+      await expect(page.locator('.border-compact .btn.main')).toBeHidden()
+    })
+
+    test('nothing an accessibility scan can find is wrong', async ({ page }) => {
+      await open(page)
+      const results = await new AxeBuilder({ page }).analyze()
+      expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([])
+    })
+  })
+}
+
+for (const [name, viewport] of [
+  ['one pixel shorter than the shortest', { width: 1280, height: 539 }],
+  ['one pixel narrower than the narrowest', { width: 699, height: 540 }],
+  ['as tall as it is wide', { width: 800, height: 800 }],
+] as const) {
+  test.describe(`in a window ${name}`, () => {
+    test.use({ viewport })
+    test('the painting does not travel: the layout runs downward', async ({ page }) => {
+      await open(page)
+      await expect(page.locator('html')).not.toHaveClass(/wide/)
+      expect(await spills(page)).toEqual([])
+    })
+  })
+}
 
 for (const [name, device] of [['a 1440 by 900 laptop', LAPTOP], ['a 1366 by 650 laptop', SMALL_LAPTOP]] as const) {
   test.describe(`on ${name}`, () => {

@@ -33,7 +33,7 @@
 :global(.wide) .stamp { --x: 1880; --y: 772; --size: 208; }
 :global(.wide) .slip {
   left: calc(590 * var(--u));
-  /* never off the foot of a short stage */
-  top: min(calc(628 * var(--u)), calc(1000 * var(--u) - 240px));
+  /* never off the foot of a short stage: the slip is 240 px tall there, and less once it shrinks with the picture */
+  top: min(calc(628 * var(--u)), calc(1000 * var(--u) - min(240px, calc(438 * var(--u)))));
   --r: 1.4deg;
 }

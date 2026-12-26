@@ -18,8 +18,8 @@ function Pennant() {
 
 /**
  * The border: the strip of fish from the foot of every label, and the only navigation. Flags are places on the
- * painting. Buttons are the two things the site is for. From 1280 px it is 92 px tall and shows everything;
- * below that it is 72 px tall, with the flags folded into a map.
+ * painting. Buttons are the two things the site is for. In a window at least 1280 px wide and 600 px tall it is
+ * 92 px tall and shows everything; in any other it is 72 px tall, with the flags folded into a map.
  */
 export function Border() {
   const [mapOpen, setMapOpen] = useState(false)

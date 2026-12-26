@@ -10,7 +10,7 @@ function sources(name: PieceName, format: 'avif' | 'webp') {
 /** How wide a piece is drawn, for the browser to choose a file by: in units of the scene, in either layout. */
 function sceneSizes(name: PieceName) {
   const w = GEOMETRY[name].w
-  return `(min-width: 900px) and (orientation: landscape) calc(${w} * (100vh - 80px) / 1000), calc(${w} * min(100vw, 1024px) / 1000)`
+  return `(min-width: 700px) and (min-height: 540px) and (orientation: landscape) calc(${w} * (100vh - 80px) / 1000), calc(${w} * min(100vw, 1024px) / 1000)`
 }
 
 type PicProps = {
