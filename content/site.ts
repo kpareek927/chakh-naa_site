@@ -20,6 +20,16 @@ export const site = {
   built: { stockIt: false },
 } as const
 
+/**
+ * A review build (`npm run review`) is a copy of the site made to be looked at before launch. It can be put at
+ * any address and in any folder, so it reaches its own files by paths that start at the page, and its sign-up
+ * ticket only pretends. See "Looking at it before launch" in the README.
+ */
+export const REVIEW = process.env.NEXT_PUBLIC_REVIEW === '1'
+
+/** Where the site's own files are, seen from the page: the root of its address, except in a review build. */
+export const FILES = REVIEW ? '.' : ''
+
 /** The sign-up ticket's address on the page. The border's main button goes here. */
 export const TICKET_ID = 'me-first'
 

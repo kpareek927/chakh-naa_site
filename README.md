@@ -24,12 +24,13 @@ npm run dev
 | --- | --- |
 | `npm run dev` | Cut pictures, start the development server |
 | `npm run build` | Cut pictures, build the static site into `out/` |
-| `node tools/serve-out.mjs` | Serve the built site in `out/` on http://localhost:4173 |
+| `npm run review` | Cut pictures, build a review copy into `review/`. See "Looking at it before launch" |
+| `node tools/serve-out.mjs` | Serve the built site in `out/` on http://localhost:4173. `node tools/serve-out.mjs 4174 review` serves the review copy on http://localhost:4174 |
 | `npm run pictures` | Cut pictures only. Add `-- --stand-ins` to list every stand-in |
 | `npm run typecheck` | Type check |
 | `npm run lint` | Lint |
 | `npm test` | Unit tests for the scroll arithmetic and the form rules |
-| `npm run test:browser` | Build, then run the browser checks in Chrome, including an accessibility scan |
+| `npm run test:browser` | Build the site and the review copy, then run the browser checks in Chrome, including an accessibility scan |
 | `node tests/browser/shoot.mjs` | Screenshot the homepage at every size into `tests/browser/shots/`. Add `--states` for the map, a tapped can and the ticket |
 
 The browser checks and the screenshots need Google Chrome on the machine.
@@ -54,7 +55,25 @@ NEXT_PUBLIC_SIGNUP_URL=https://... npm run build
 
 It is sent `form`, `name`, `mobile` (ten digits), `pin`, `page` and `from` (the `?from=` tag on the link the visitor arrived by), and should answer with JSON such as `{ "number": "0417" }`.
 
-Until an address is set, the built site says "Sign-ups open soon." and its button is switched off. The development server pretends to send, and prints "Test only. Nothing was sent." on the receipt, so the ticket can be tried.
+Until an address is set, the built site's ticket offers no fields and says "The cans are not out yet. Sign-ups open soon." The development server and a review build pretend to send, and print "Test only. Nothing was sent." on the receipt, so the ticket can be tried.
+
+## Looking at it before launch
+
+`npm run review` makes a review build in `review/`: a copy of the site for showing to people before the real one is public. Put the folder anywhere that serves files, at any address and in any folder, and open it.
+
+A review build differs from the real one (`npm run build`, in `out/`) in five ways:
+
+- It reaches its own files by paths that start at the page. The real build starts them at the root of the site's address.
+- Its ticket pretends to send, as above.
+- It carries the WebP pictures only, not the AVIF ones.
+- Its scripts and stylesheets are in `next/`, not `_next/`. Some places that serve files leave out or refuse names that start with an underscore.
+- Its tab title ends in "(review build)".
+
+Never put a review build where the real site goes.
+
+The copy under review is a review build kept as a private page on Claude: https://claude.ai/artifact/G9CSLH3NRbNdAP6gyGFzib. Only the people it has been shared with can open it.
+
+While the site is one page, "paths that start at the page" is simply `./`. A second page in a folder of its own will need its paths counted from that folder: see `tools/review.mjs`.
 
 ## Before the site goes public
 
@@ -77,7 +96,7 @@ The folders are named after the design system's own words.
 | `forms/` | The form rules and sending |
 | `art/` | Originals. `label-art/`, `cut-outs/` and `fonts/` are as delivered and never edited by hand. `drawings/` is written by `tools/standins/make_pieces.py` |
 | `public/pictures/` | Sized pictures, written by `npm run pictures`. Not committed |
-| `tools/` | The scripts that cut pictures and typefaces, draw the stand-ins, and serve the built site |
+| `tools/` | The scripts that cut pictures and typefaces, draw the stand-ins, make the review build, and serve a built site |
 | `tests/` | Unit tests, browser checks and the screenshot script |
 | `docs/` | The design documents and the implementation plans |
 

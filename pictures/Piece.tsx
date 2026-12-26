@@ -1,15 +1,16 @@
 import type { CSSProperties } from 'react'
+import { FILES, REVIEW } from '@/content/site'
 import { GEOMETRY, REGISTER, type PieceName } from './register'
 
 /** A piece's sources at every size it was cut to. The browser takes the smallest one that is sharp enough. */
 function sources(name: PieceName, format: 'avif' | 'webp') {
-  return GEOMETRY[name].widths.map((w) => `/pictures/${name}-${w}.${format} ${w}w`).join(', ')
+  return GEOMETRY[name].widths.map((w) => `${FILES}/pictures/${name}-${w}.${format} ${w}w`).join(', ')
 }
 
 /** How wide a piece is drawn, for the browser to choose a file by: in units of the scene, in either layout. */
 function sceneSizes(name: PieceName) {
   const w = GEOMETRY[name].w
-  return `(min-width: 900px) and (orientation: landscape) calc(${w} * (100vh - 80px) / 1000), calc(${w} * min(100vw, 640px) / 1000)`
+  return `(min-width: 900px) and (orientation: landscape) calc(${w} * (100vh - 80px) / 1000), calc(${w} * min(100vw, 1024px) / 1000)`
 }
 
 type PicProps = {
@@ -29,9 +30,10 @@ export function Pic({ name, sizes, alt = '', priority = false, className = '' }:
   const middle = g.widths[Math.min(1, g.widths.length - 1)]
   return (
     <picture className={`pic ${className}`}>
-      <source type="image/avif" srcSet={sources(name, 'avif')} sizes={chosen} />
+      {/* a review build carries the WebP files only: not every place a review copy is put takes AVIF */}
+      {REVIEW ? null : <source type="image/avif" srcSet={sources(name, 'avif')} sizes={chosen} />}
       <img
-        src={`/pictures/${name}-${middle}.webp`}
+        src={`${FILES}/pictures/${name}-${middle}.webp`}
         srcSet={sources(name, 'webp')}
         sizes={chosen}
         alt={alt}

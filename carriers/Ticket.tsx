@@ -101,6 +101,7 @@ export function Ticket({ id, titleId, className = '' }: { id: string; titleId: s
               <span lang="hi">{label.hi}</span> / {label.en}
             </span>
             <input
+              id={`${fieldId}-${field.name}-field`}
               name={field.name}
               type={field.type}
               inputMode={field.inputMode}
