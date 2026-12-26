@@ -5,8 +5,8 @@ type Props = {
   top: string
   /** The Hindi in the middle. */
   mid: string
-  /** Syahi on the painting, neel on a ticket. */
-  ink: 'syahi' | 'neel'
+  /** Syahi on a picture, neel on a ticket, kagaz on the hem. */
+  ink: 'syahi' | 'neel' | 'kagaz'
   className?: string
 }
 

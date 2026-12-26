@@ -13,8 +13,9 @@
 //     names that start with an underscore.
 // Never put a review build where the real site goes. `npm run build` makes that one, in out/.
 //
-// While the site is one page, "paths that start at the page" is simply "./". A second page in a folder of its
-// own will need its paths counted from that folder.
+//   - Its pages are files side by side at the top of the folder (index.html, founders.html), and they name each
+//     other that way. So on every page "./" is the same folder, and one set of paths serves them all. The real
+//     build keeps each page in a folder of its own.
 import { spawnSync } from 'node:child_process'
 import { readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -81,7 +82,7 @@ rewrite(/\.css$/, (css, file) => {
   const up = file.split('/').slice(1).map(() => '..').join('/') || '.'
   return css.replace(new RegExp(`url\\((["']?)/(?=${FOLDERS})`, 'g'), `url($1${up}/`)
 })
-rewrite(/^index\.html$/, (page) => page.replace(new RegExp(`"/(?=${ICONS})`, 'g'), '"./'))
+rewrite(/^[^/]+\.html$/, (page) => page.replace(new RegExp(`"/(?=${ICONS})`, 'g'), '"./'))
 
 // 5. Check the result: nothing the page loads may still start at the root or sit in _next/, no name may start
 //    with an underscore or a full stop, and no empty folder is left behind.
@@ -90,6 +91,14 @@ const left = files()
   .filter((name) => /\.(html|css|js)$/.test(name))
   .flatMap((name) => (readFileSync(path.join(review, name), 'utf8').match(atRoot) ?? []).map((found) => `${name}: ${found}`))
 if (left.length > 0) stop('The review build still asks for files from the root of the address, or from _next/:', left)
+// Every page has to be at the top of the folder, or "./" would mean a different folder on it. And no link from
+// one page to another may start at the root of the address: the folder may not be at the root.
+const pagesBelow = files().filter((name) => name.endsWith('.html') && name.includes('/'))
+if (pagesBelow.length > 0) stop('These pages are not at the top of the review folder, so their paths would not hold:', pagesBelow)
+const rootLinks = files()
+  .filter((name) => name.endsWith('.html'))
+  .flatMap((name) => (readFileSync(path.join(review, name), 'utf8').match(/href="\/(?!\/)[^"]*"/g) ?? []).map((found) => `${name}: ${found}`))
+if (rootLinks.length > 0) stop('The review build has links that start at the root of the address:', rootLinks)
 const awkward = files().filter((file) => file.split('/').some((part) => /^[_.]/.test(part)))
 if (awkward.length > 0) stop('These names start with an underscore or a full stop, which some places refuse:', awkward)
 function prune(folder) {

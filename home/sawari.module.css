@@ -1,0 +1,213 @@
+/* The sawari: the reading on sand, the road, and the procession. */
+
+/* ---------------------------------------------------------------- the reading */
+.opening {
+  padding-block: clamp(40px, 5vw, 72px) clamp(44px, 6vw, 84px);
+  background: var(--color-ret);
+}
+.words {
+  display: grid;
+  gap: 22px;
+}
+.words :global(.title) {
+  margin-top: 24px;
+}
+@media (min-width: 900px) {
+  .words {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(32px, 5vw, 80px);
+  }
+}
+
+/* ---------------------------------------------------------------- the road: one face, the width of the page */
+/* Numbers are units: 1900 to the length of the moustache. The face is never under 900 px wide, so on a phone
+   the moustache still runs off both sides. */
+.road {
+  background: var(--color-rani) url("/patterns/jeera-rani.svg") 0 0 / 122px 104px;
+  overflow: clip;
+}
+.face {
+  --units: 1900;
+  --art-h: 1000;
+  --art-w: max(100vw, 900px);
+  margin-left: calc((100vw - var(--art-w)) / 2);
+}
+.man { --x: 0; --y: 50; }
+.kiteA { --x: 240; --y: 150; --r: -14deg; }
+.kiteB { --x: 1700; --y: 140; --r: 12deg; }
+.cloud { --x: 1500; --y: 96; }
+/* real things stand above the paper grain */
+.rider {
+  --s: 0.319;
+  --shadow: 2;
+  z-index: 3;
+}
+.r1 { --x: 218; --y: 679; --r: -10deg; }
+.r2 { --x: 408; --y: 741; --r: -4deg; }
+.r3 { --x: 617; --y: 765; --r: 2deg; }
+.r4 { --x: 1311; --y: 765; --r: -2deg; }
+.r5 { --x: 1501; --y: 736; --r: 5deg; }
+.r6 { --x: 1681; --y: 679; --r: 10deg; }
+
+/* who he is: a sheet pinned to the corner of the road, or under it on a phone */
+.leader {
+  z-index: 3;
+  margin: -34px var(--gutter) 0;
+  --r: -1deg;
+}
+.road {
+  padding-bottom: 36px;
+}
+@media (max-width: 899px) {
+  .kiteA,
+  .kiteB,
+  .cloud {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .road {
+    padding-bottom: 0;
+  }
+  .leader {
+    position: absolute;
+    left: var(--gutter);
+    top: clamp(28px, 3.4vw, 56px);
+    width: min(24vw, 350px);
+    margin: 0;
+    --r: -1.8deg;
+  }
+  /* the sheet has the corner where the yellow kite flew */
+  .kiteA {
+    display: none;
+  }
+}
+
+/* a member of the cast: the name printed, the English beside it, and what is known */
+.member {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin: 0;
+  font-weight: 400;
+}
+.member :global(.h) {
+  font: 400 clamp(28px, calc(24px + 0.9vw), 38px) / 1.1 var(--font-fat);
+}
+.member :global(.e) {
+  font: 700 clamp(20px, calc(18px + 0.4vw), 24px) / 1.1 var(--font-pen);
+  font-variant-ligatures: none;
+}
+.with {
+  margin: 12px 0 0;
+  --r: -1.2deg;
+}
+.about {
+  margin: 12px 0 0;
+  font: 400 var(--t-body) / 1.5 var(--font-book);
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------- the procession: travelled sideways */
+.rail {
+  padding-block: clamp(28px, 4vw, 48px) clamp(40px, 5vw, 72px);
+  background: var(--color-ret);
+}
+.railHead {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+/* on a phone there is room for the two arrows or for the hint, and a finger does not need telling to swipe */
+.hint {
+  display: none;
+  margin: 0;
+  --r: -1.5deg;
+}
+@media (min-width: 600px) {
+  .hint {
+    display: inline-flex;
+  }
+}
+.arrows {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+}
+.arrows :global(.btn) {
+  height: 48px;
+  padding: 0 18px;
+  --t-button: 21px;
+}
+
+.scroller {
+  position: relative;
+  z-index: 2;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-left: var(--gutter);
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-halki-syahi) transparent;
+}
+.scroller:focus-visible {
+  outline-offset: -5px;
+}
+/* One unit is half a pixel on a phone and six tenths on a wide window. The strip is 3400 units long. */
+.strip {
+  position: relative;
+  --u: 0.5px;
+  box-sizing: content-box;
+  width: calc(3400 * var(--u));
+  padding: 0 var(--gutter) 18px;
+}
+@media (min-width: 900px) {
+  .strip {
+    --u: 0.6px;
+  }
+}
+.canvas {
+  position: relative;
+  width: 100%;
+  height: calc(604 * var(--u));
+}
+/* the line they all travel along */
+.canvas::before {
+  content: "";
+  position: absolute;
+  left: calc(-1 * var(--gutter));
+  right: calc(-1 * var(--gutter));
+  top: calc(578 * var(--u));
+  border-top: 3px dotted var(--color-halki-syahi);
+}
+/* its tail runs off the left of the page, and its other end passes behind the man with the umbrella */
+.tiger { --x: -262; --y: -8; }
+.umbrella { --x: 930; --y: 36; --s: 0.95; }
+.camel { --x: 1591; --y: 410; --s: 2.1; }
+.fish { --s: 1.5; }
+.fishA { --x: 2104; --y: 486; }
+.fishB { --x: 2330; --y: 528; --r: -5deg; }
+.fishC { --x: 2548; --y: 470; --r: 6deg; }
+.sun { --x: 3026; --y: 298; --s: 0.85; }
+
+/* each entry stands under its own figure: the columns are the figures' places along the strip */
+.entries {
+  display: grid;
+  grid-template-columns:
+    calc(932 * var(--u)) calc(498 * var(--u)) calc(560 * var(--u)) calc(754 * var(--u))
+    calc(656 * var(--u));
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.entries li {
+  box-sizing: border-box;
+  max-width: 21em;
+  padding-right: 28px;
+  scroll-snap-align: start;
+}

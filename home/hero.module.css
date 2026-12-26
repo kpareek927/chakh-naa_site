@@ -1,0 +1,153 @@
+/* The first screen. Numbers in the picture are units: 1360 to the length of the tiger. */
+.hero {
+  background: var(--color-pudina) url("/patterns/jeera-pudina.svg") 0 0 / 122px 104px;
+  overflow: clip;
+}
+
+.words {
+  display: grid;
+  gap: 22px;
+  padding-top: clamp(28px, 3.6vw, 52px);
+}
+/* The title is sized so that it sets in two lines beside the pitch, never three: the screen it is on has to
+   leave room for the tiger. */
+.words :global(.display) {
+  font-size: clamp(52px, 7.2vw, 112px);
+}
+.cloth {
+  --r: -3deg;
+  margin-bottom: 14px;
+}
+.pitch {
+  max-width: 30em;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 16px;
+  margin-top: 26px;
+}
+/* from 900 px the title stands on the left and the pitch beside it, both resting on the same line */
+@media (min-width: 900px) {
+  .words {
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(32px, 5vw, 80px);
+  }
+  .pitch {
+    padding-bottom: 8px;
+  }
+}
+
+/* The tiger: as wide as the window and never under 820 px, so on a phone its tails still run off both sides
+   and its body fills the screen. The empty top of the picture tucks up under the words. */
+.art {
+  --units: 1360;
+  --art-h: 600;
+  --art-w: max(100vw, 820px);
+  margin-left: calc((100vw - var(--art-w)) / 2);
+  /* The top 170 units of the picture are empty but for the paw that holds the can, which rises between the
+     title and the pitch. Tucking that much of it under the words brings the tiger up onto the first screen. */
+  margin-top: calc(-150 * var(--u));
+}
+.tiger { --x: 0; --y: 12; }
+.cloudA { --x: 1262; --y: 262; }
+.cloudB { --x: 120; --y: 262; }
+.craneA { display: none; }
+.craneB { --x: 300; --y: 226; --r: 7deg; --s: 0.9; }
+.flowersA { --x: 236; --y: 604; }
+.flowersB { --x: 1204; --y: 604; }
+/* the can is real, so it stands above the paper grain that lies over the drawing */
+.can {
+  --x: 1096;
+  --y: 592;
+  --s: 0.93;
+  z-index: 3;
+}
+/* on a phone the window shows the middle of the picture: the far clouds and flowers fall outside it, and the
+   can comes in beside the tiger's feet */
+@media (max-width: 899px) {
+  .art {
+    margin-top: calc(-70 * var(--u));
+  }
+  .can { --x: 914; --y: 596; --s: 0.82; }
+  .cloudA { --x: 916; --y: 120; --s: 0.8; }
+  .cloudB { --x: 430; --y: 150; --s: 0.9; }
+  .craneA { display: block; --x: 760; --y: 96; --r: -6deg; }
+  .craneB { display: none; }
+  .flowersA { --x: 380; --y: 604; --s: 0.7; }
+  .flowersB { display: none; }
+}
+
+/* ---------------------------------------------------------------- the board at the foot */
+.board {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-sizing: border-box;
+  min-height: 60px;
+  padding: 8px var(--gutter);
+  background: var(--color-syahi);
+  color: var(--color-kagaz);
+}
+.label {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+  white-space: nowrap;
+}
+.label :global(.h) {
+  font: 400 24px/1 var(--font-fat);
+}
+.label :global(.e) {
+  font: 700 19px/1 var(--font-pen);
+  font-variant-ligatures: none;
+}
+/* the flap that turns: one stop at a time */
+.flap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+  padding: 7px 14px 4px;
+  background: var(--color-bhujia);
+  color: var(--color-syahi);
+  border-radius: 5px;
+  white-space: nowrap;
+  transform-origin: 50% 0;
+  animation: turn var(--beat) steps(3);
+}
+.flap :global(.h) {
+  font: 400 24px/1 var(--font-fat);
+}
+.flap :global(.e) {
+  font: 700 19px/1 var(--font-pen);
+  font-variant-ligatures: none;
+}
+@keyframes turn {
+  0% { scale: 1 0.1; }
+  50% { scale: 1 0.6; }
+  100% { scale: 1 1; }
+}
+/* the stops still to come, written small along the rest of the board where there is room */
+.rest {
+  display: none;
+}
+@media (min-width: 900px) {
+  .rest {
+    display: flex;
+    gap: 22px;
+    margin: 0 0 0 auto;
+    padding: 0;
+    list-style: none;
+    font: 400 18px/1 var(--font-pen);
+    font-variant-ligatures: none;
+    color: var(--color-halka-kagaz);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .rest li[data-now] {
+    color: var(--color-bhujia);
+  }
+}

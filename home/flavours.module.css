@@ -1,0 +1,261 @@
+/* The shop window. The whole section takes the chosen flavour's ground, in one step. */
+.section {
+  padding-block: clamp(56px, 7vw, 104px) clamp(64px, 8vw, 116px);
+  background: var(--color-rani) url("/patterns/jeera-rani.svg") 0 0 / 122px 104px;
+  color: var(--color-kagaz);
+  overflow: clip;
+}
+.section[data-flavour="pudina"] {
+  background: var(--color-pudina) url("/patterns/jeera-pudina.svg") 0 0 / 122px 104px;
+  color: var(--color-syahi);
+}
+.section[data-flavour="classic"] {
+  background: var(--color-barsaat) url("/patterns/dots-ret.svg") 0 0 / 80px 70px;
+  color: var(--color-syahi);
+}
+
+.grid {
+  display: grid;
+  gap: 26px;
+}
+.head :global(.title) {
+  margin-top: 24px;
+}
+
+/* ---------------------------------------------------------------- the three names */
+/* Three equal columns at every width, so the names stand in one row whatever their length. Where a column is
+   wide enough the Hindi and the English share a line; where it is not, the English drops under the Hindi, and
+   all three keep the same height. */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.tab {
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 2px 8px;
+  padding: 9px 6px 6px;
+  white-space: normal;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab::before {
+  content: none;
+}
+.tab :global(.h) {
+  font-size: 21px;
+  white-space: nowrap;
+}
+.tab :global(.e) {
+  font-size: 17px;
+  white-space: nowrap;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tab:hover {
+    background: var(--color-purana-kagaz);
+  }
+}
+/* the chosen one is pressed in, like a button held down */
+.tab[aria-selected="true"] {
+  background: var(--color-bhujia);
+  box-shadow: none;
+  translate: 3px 4px;
+}
+
+/* ---------------------------------------------------------------- the shelf */
+.stage {
+  position: relative;
+  justify-self: center;
+  box-sizing: border-box;
+  width: min(100%, 470px);
+  padding-inline: 7%;
+  --can-w: clamp(104px, 28vw, 150px);
+}
+.pairs {
+  display: grid;
+  justify-items: center;
+}
+.pair {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 9%;
+  width: 100%;
+  visibility: hidden;
+}
+.pair[data-shown] {
+  visibility: visible;
+}
+.big,
+.small {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: var(--can-w);
+}
+.big {
+  aspect-ratio: 157.81 / 470;
+}
+.small {
+  aspect-ratio: 157.81 / 253.19;
+}
+.big :global(.pic),
+.small :global(.pic) {
+  width: 100%;
+  height: 100%;
+}
+.shelf {
+  position: relative;
+  z-index: 1;
+  height: 22px;
+  margin: -4px -8% 0;
+  background: var(--color-kagaz);
+  border: var(--line) solid var(--color-syahi);
+  border-radius: 7px;
+  box-shadow: 5px 6px 0 rgb(110 24 32 / 0.28);
+}
+.weights {
+  display: flex;
+  justify-content: center;
+  gap: 9%;
+  margin-top: 14px;
+}
+.weights :global(.tag) {
+  box-sizing: border-box;
+  width: var(--can-w);
+  justify-content: center;
+  font-family: var(--font-can);
+  font-size: 19px;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+}
+
+/* ---------------------------------------------------------------- the sheet beside the shelf */
+.sheets {
+  display: grid;
+  gap: 20px;
+}
+.sheet {
+  max-width: 31em;
+  --r: 0.6deg;
+}
+/* only the chosen flavour's sheet shows; with script off the tabs are gone and every sheet shows */
+.sheet[data-off] {
+  display: none;
+}
+:global(html:not(.js)) .sheet[data-off] {
+  display: block;
+}
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  margin: 0;
+  font-weight: 400;
+}
+.name :global(.h) {
+  font: 400 clamp(38px, calc(30px + 2vw), 58px) / 1.05 var(--font-fat);
+}
+.name :global(.e) {
+  font: 700 clamp(25px, calc(21px + 1vw), 34px) / 1 var(--font-pen);
+  font-variant-ligatures: none;
+}
+.note {
+  margin: 14px 0 0;
+  font: 400 var(--t-lead) / 1.45 var(--font-book);
+  text-wrap: pretty;
+}
+.on {
+  margin: 14px 0 0;
+  font: 400 20px/1.4 var(--font-pen);
+  font-variant-ligatures: none;
+}
+.on b {
+  margin-right: 6px;
+  font: 400 19px/1 var(--font-fat);
+}
+.status {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 2px dotted var(--color-halki-syahi);
+  font: 400 var(--t-small) / 1.45 var(--font-book);
+  color: var(--color-halki-syahi);
+}
+.sheet :global(.btn) {
+  margin-top: 16px;
+}
+
+/* ---------------------------------------------------------------- each flavour's own sky */
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+  --u: 0.7px;
+}
+.sky .loose {
+  display: none;
+  left: auto;
+  top: auto;
+}
+.section[data-flavour="peri-peri"] .periA,
+.section[data-flavour="pudina"] .pudinaA,
+.section[data-flavour="pudina"] .pudinaC,
+.section[data-flavour="classic"] .classicA,
+.section[data-flavour="classic"] .classicB {
+  display: block;
+}
+.sky .periA { right: 4%; top: 34px; --r: 12deg; }
+.sky .pudinaA { right: 7%; top: 58px; --s: 1.25; --r: -6deg; }
+.sky .pudinaC { right: 2.5%; bottom: -6px; }
+.sky .classicA { right: 5%; top: 44px; --s: 1.2; }
+.sky .classicB { right: 3.5%; bottom: 9%; --r: 9deg; }
+
+/* from 900 px: the title and the names across the top, the shelf and the sheet side by side under them */
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    grid-template-areas: "head head" "stage tabs" "stage sheets";
+    grid-template-rows: auto auto 1fr;
+    gap: 22px clamp(40px, 6vw, 96px);
+    align-items: start;
+  }
+  .head {
+    grid-area: head;
+    margin-bottom: 22px;
+  }
+  .tabs {
+    grid-area: tabs;
+    gap: 12px;
+  }
+  .tab {
+    min-height: 52px;
+    padding: 10px 8px 7px;
+  }
+  .tab :global(.h) { font-size: 24px; }
+  .tab :global(.e) { font-size: 20px; }
+  .stage {
+    grid-area: stage;
+    align-self: end;
+    width: min(100%, 520px);
+    --can-w: clamp(130px, 12.6vw, 176px);
+  }
+  .sheets {
+    grid-area: sheets;
+  }
+  .sky {
+    --u: 1px;
+  }
+  .section[data-flavour="peri-peri"] .periB,
+  .section[data-flavour="pudina"] .pudinaB,
+  .section[data-flavour="classic"] .classicC {
+    display: block;
+  }
+  .sky .periB { left: 2.2%; top: 47%; --r: -10deg; }
+  .sky .pudinaB { left: 1.2%; top: 50%; }
+  .sky .classicC { left: 1.4%; top: 46%; }
+}

@@ -1,41 +1,39 @@
-import { Border } from '@/chrome/Border'
-import { Hem } from '@/chrome/Hem'
-import { Founders } from '@/painting/Founders'
-import { Painting } from '@/painting/Painting'
-import { Bikaner } from '@/painting/scenes/bikaner/Bikaner'
-import { Pour } from '@/painting/scenes/pour/Pour'
-import { Rain } from '@/painting/scenes/rain/Rain'
-import { Road } from '@/painting/scenes/road/Road'
-import { Table } from '@/painting/scenes/table/Table'
+import type { Metadata } from 'next'
+import { Footer } from '@/chrome/Footer'
+import { Header } from '@/chrome/Header'
+import { chrome, site } from '@/content/site'
+import { Bikaner } from '@/home/Bikaner'
+import { Flavours } from '@/home/Flavours'
+import { Hero } from '@/home/Hero'
+import { LastStop } from '@/home/LastStop'
+import { Sawari } from '@/home/Sawari'
+import { Shops } from '@/home/Shops'
+import { TheCan } from '@/home/TheCan'
+
+export const metadata: Metadata = site.url ? { alternates: { canonical: '/' } } : {}
 
 /**
- * The homepage: one painting of five scenes, then the founders, then the hem. The border is the navigation.
- * It is fixed to the foot of the window, and comes first in the page's order so that a keyboard or a screen
- * reader meets the flags before the painting.
+ * The homepage. It runs downward like any page: what it is, why a can, the three flavours, where it is made,
+ * the world it travels in, a word to shops, and the slip. Each section is its own composition, in its own
+ * folder under home/. The founders are not here: they have a page of their own.
  */
 export default function Home() {
   return (
     <>
-      <a className="tag skip" href="#pour-title">
-        Skip to the first slip
+      <a className="tag skip" href="#main">
+        {chrome.skip}
       </a>
-      <Border />
-      <main>
-        <Painting>
-          <Pour />
-          <i className="seam" />
-          <Bikaner />
-          <i className="seam" />
-          <Road />
-          <i className="seam" />
-          <Rain />
-          <i className="seam" />
-          <Table />
-        </Painting>
-        <i className="seam only-down" />
-        <Founders />
+      <Header page="home" />
+      <main id="main" tabIndex={-1}>
+        <Hero />
+        <TheCan />
+        <Flavours />
+        <Bikaner />
+        <Sawari />
+        <Shops />
+        <LastStop />
       </main>
-      <Hem />
+      <Footer page="home" />
     </>
   )
 }

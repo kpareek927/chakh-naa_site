@@ -30,8 +30,13 @@ createServer((request, response) => {
   let file = pathname.startsWith(under) ? path.join(root, pathname.slice(under.length)) : null
   // never outside the folder
   if (file && !file.startsWith(root)) return response.writeHead(403).end()
-  if (file && existsSync(file) && statSync(file).isDirectory()) file = path.join(file, 'index.html')
-  if (file && !existsSync(file) && existsSync(`${file}.html`)) file = `${file}.html`
+  // a folder is served by its index.html; a page kept as a file beside a folder of the same name is found too
+  if (file && existsSync(file) && statSync(file).isDirectory()) {
+    const index = path.join(file, 'index.html')
+    file = existsSync(index) ? index : file.replace(/[\\/]+$/, '')
+  }
+  if (file && (!existsSync(file) || statSync(file).isDirectory()) && existsSync(`${file}.html`)) file = `${file}.html`
+  if (file && existsSync(file) && statSync(file).isDirectory()) file = null
   if (!file || !existsSync(file)) {
     response.writeHead(404, { 'content-type': TYPES['.html'] })
     return createReadStream(path.join(root, '404.html')).on('error', () => response.end('Not found')).pipe(response)

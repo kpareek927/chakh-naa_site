@@ -1,0 +1,120 @@
+/* For shops: the stall in the rain city. Numbers are units: 1000 to a phone's width, 1700 to a wide window's. */
+.section {
+  /* The city is one flat picture for now, so the section takes its two grounds from that picture: the wall
+     under the stall on a phone, the sky on a wide window. */
+  padding-bottom: 44px;
+  background: #eb4072;
+  overflow: clip;
+}
+
+/* on a phone: 1000 by 1470. Rain above, the stall on its own row below. */
+.art {
+  --units: 1000;
+  --art-w: 100vw;
+  --art-h: 1470;
+}
+.wall {
+  position: absolute;
+  inset: calc(650 * var(--u)) 0 0 0;
+  background: #eb4072;
+}
+.cloudBand { --x: -350; --y: 0; }
+.rain { --x: -350; --y: -10; }
+.boltA { --x: 290; --y: 96; --r: 8deg; }
+.boltB { --x: 800; --y: 84; --r: -10deg; --s: 0.8; }
+.city { --x: -95; --y: 83; --s: 0.7; }
+.banner { --x: 500; --y: 752; --r: -1.5deg; --s: 0.82; }
+.post {
+  position: absolute;
+  top: calc(712 * var(--u));
+  width: calc(11 * var(--u));
+  height: calc(690 * var(--u));
+  box-sizing: border-box;
+  background: var(--color-kagaz);
+  border: max(2px, calc(3.5 * var(--u))) solid var(--color-syahi);
+  border-radius: calc(6 * var(--u));
+}
+.postA { left: calc(108 * var(--u)); }
+.postB { left: calc(881 * var(--u)); }
+.shelf { --x: 77; --y: 1392; --s: 1.42; }
+/* real things stand above the paper grain */
+.can {
+  --s: 1.17;
+  z-index: 3;
+  pointer-events: auto;
+}
+.can0 { --x: 240; --y: 1400; }
+.can1 { --x: 500; --y: 1400; }
+.can2 { --x: 760; --y: 1400; }
+
+/* the reading: a sheet on the city's wall, under the stall */
+.sheet {
+  z-index: 3;
+  margin: 28px var(--gutter) 0;
+  max-width: 34em;
+  --r: -0.5deg;
+}
+.title {
+  margin: 0;
+  font: 400 clamp(30px, calc(24px + 1.6vw), 46px) / 1.06 var(--font-fat);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.sheet :global(.prose) {
+  margin-top: 14px;
+}
+.sheet :global(.btn) {
+  margin-top: 20px;
+}
+
+/* on a wide window: 1700 by 924. The stall on the left, the man and the peacock in the middle. */
+@media (min-width: 900px) {
+  .section {
+    background: #eb4072;
+  }
+  .art {
+    --units: 1700;
+    --art-h: 924;
+  }
+  .wall { display: none; }
+  .cloudBand { --x: 0; }
+  .rain { --x: 0; --y: 0; }
+  .boltA { --x: 760; }
+  .boltB { --x: 1450; }
+  .city { --x: 0; --y: 100; --s: 1; }
+  .banner { --x: 321; --y: 196; --s: 0.6; }
+  .post { top: calc(204 * var(--u)); height: calc(600 * var(--u)); }
+  .postA { left: calc(44 * var(--u)); }
+  .postB { left: calc(598 * var(--u)); }
+  .shelf { --x: 28; --y: 796; --s: 1; }
+  .can { --s: 1; }
+  .can0 { --x: 142; --y: 804; }
+  .can1 { --x: 326; --y: 804; }
+  .can2 { --x: 510; --y: 804; }
+  .sheet {
+    margin-inline: auto;
+    width: min(100% - 2 * var(--gutter), 34em);
+  }
+}
+
+/* From 1200 px the sheet is pinned to the sky on the right, clear of the peacock, and the section is the
+   picture and nothing more. */
+@media (min-width: 1200px) {
+  /* The picture and the sheet share one cell. The section is as tall as the taller of the two, so a sheet that
+     runs longer than the picture is never cut off: the city's wall carries on under the picture instead. */
+  .section {
+    display: grid;
+    padding-bottom: 0;
+  }
+  .art,
+  .sheet {
+    grid-area: 1 / 1;
+  }
+  .sheet {
+    align-self: start;
+    justify-self: end;
+    width: min(26.4vw, 400px);
+    margin: clamp(96px, 11vw, 176px) var(--gutter) 32px 0;
+    --r: 1.2deg;
+  }
+}

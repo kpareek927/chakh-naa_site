@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "../painting/painting.css";
+@import "../pictures/pictures.css";
 @import "../carriers/carriers.css";
 @import "../chrome/chrome.css";
 
@@ -29,7 +29,8 @@
   --font-can: "Anton", Impact, "Arial Narrow", sans-serif;
 
   --breakpoint-*: initial;
-  --breakpoint-roomy: 1280px; /* the border's wide form */
+  --breakpoint-desk: 900px; /* two columns, and the art beside the words */
+  --breakpoint-roomy: 1120px; /* the menu written out in the header */
 }
 
 /* The four faces, cut to the scripts the site uses by tools/subset-fonts.py. A browser fetches a file only
@@ -92,7 +93,7 @@
 }
 
 :root {
-  /* the three timings: everything that moves, moves in steps of these */
+  /* the three timings: everything that moves by itself, moves in steps of these */
   --tick: 80ms;
   --beat: 240ms;
   --hold: 900ms;
@@ -100,60 +101,35 @@
   /* the ink line: 3.5 px, 3 px on a phone */
   --line: 3px;
 
-  /* the border is 72 px tall in its compact form, 92 px in its roomy form */
-  --border-h: 72px;
+  /* the menu across the top of every page */
+  --header-h: 60px;
+  /* the dotted seam under the menu, which the fish swims along */
+  --seam-h: 7px;
 
-  /* Downward layout: one scene unit is the picture's width divided by 1000. A picture fills the window's width
-     up to 1024 px, which covers every phone and upright tablet. Past that the page is a 1024 px strip on syahi. */
-  --pic: min(100vw, 1024px);
-  --u: calc(var(--pic) / 1000);
+  /* the page's margin, and the longest a line of reading may run */
+  --gutter: clamp(20px, 5.5vw, 88px);
+  --measure: 33em;
 
-  /* reading sizes run in a straight line from a 390 px window to a 1440 px one */
-  --w-page-title: clamp(44px, calc(44px + (100vw - 390px) * 0.026667), 72px);
-  --w-slip-title: clamp(30px, calc(30px + (100vw - 390px) * 0.009524), 40px);
-  --w-lead: clamp(22px, calc(22px + (100vw - 390px) * 0.00381), 26px);
-  --w-body: clamp(19px, calc(19px + (100vw - 390px) * 0.000952), 20px);
-  --w-tag: clamp(20px, calc(20px + (100vw - 390px) * 0.001905), 22px);
-  --w-button: clamp(24px, calc(24px + (100vw - 390px) * 0.001905), 26px);
-  --w-write: clamp(22px, calc(22px + (100vw - 390px) * 0.001905), 24px);
-  --t-page-title: var(--w-page-title);
-  --t-slip-title: var(--w-slip-title);
-  --t-lead: var(--w-lead);
-  --t-body: var(--w-body);
-  --t-tag: var(--w-tag);
-  --t-button: var(--w-button);
-  --t-write: var(--w-write);
+  /* A picture is placed in units. Whatever holds a picture says how long one unit is; this is only the
+     fallback, so that a piece outside any picture still has a size. */
+  --u: 1px;
+
+  /* Sizes run in a straight line from a 390 px window to a 1440 px one. Nothing is under 16 px. */
+  --t-display: clamp(52px, calc(20.8px + 8vw), 136px);
+  --t-title: clamp(34px, calc(19.1px + 3.81vw), 74px);
+  --t-sub: clamp(24px, calc(21px + 0.76vw), 32px);
+  --t-slip-title: clamp(28px, calc(25px + 0.76vw), 36px);
+  --t-lead: clamp(20px, calc(18.5px + 0.38vw), 24px);
+  --t-body: clamp(18px, calc(17.3px + 0.19vw), 20px);
+  --t-tag: clamp(19px, calc(18.3px + 0.19vw), 21px);
+  --t-button: clamp(22px, calc(21.3px + 0.19vw), 24px);
+  --t-write: clamp(22px, calc(21.3px + 0.19vw), 24px);
+  --t-small: 16px;
 }
 @media (min-width: 900px) {
   :root {
     --line: 3.5px;
-  }
-}
-/* the roomy border needs a window that can spare it the height */
-@media (min-width: 1280px) and (min-height: 600px) {
-  :root {
-    --border-h: 92px;
-  }
-}
-
-/* Wide layout. The class is set by the script in app/layout.tsx when the window is at least 700 px wide,
-   at least 540 px tall, landscape, and motion is allowed. One unit is the stage height divided by 1000. */
-html.wide {
-  --stage-h: calc(100vh - var(--border-h));
-  --u: min(calc(var(--stage-h) / 1000), 1.2px);
-
-  /* On a short stage, below about 550 px, the words come down in size with the picture, so that a slip never
-     outgrows the painting it is pinned to. Above that these are the sizes set by the window's width. The first
-     number in each line is the smallest the words may get. */
-  --t-slip-title: clamp(27px, calc(73 * var(--u)), var(--w-slip-title));
-  --t-lead: clamp(19px, calc(47.5 * var(--u)), var(--w-lead));
-  --t-body: clamp(16px, calc(36.5 * var(--u)), var(--w-body));
-  --t-tag: clamp(17px, calc(40.2 * var(--u)), var(--w-tag));
-  --t-write: clamp(19px, calc(43.8 * var(--u)), var(--w-write));
-}
-@supports (height: 100dvh) {
-  html.wide {
-    --stage-h: calc(100dvh - var(--border-h));
+    --header-h: 68px;
   }
 }
 
@@ -165,12 +141,23 @@ html {
   background: var(--color-syahi);
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* a link to a place on the page stops clear of the menu */
+  scroll-padding-top: calc(var(--header-h) + var(--seam-h) + 12px);
+  scroll-behavior: smooth;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+/* while the phone's menu is open the page behind it stays where it is */
+html[data-menu="open"] {
+  overflow: hidden;
 }
 
 body {
   margin: 0;
-  /* syahi, like the border and the hem: on a very wide window with the downward layout it frames the strip */
-  background: var(--color-syahi);
+  background: var(--color-kagaz);
   color: var(--color-syahi);
   font-family: var(--font-book);
   font-size: var(--t-body);
@@ -178,14 +165,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* nothing on the painting may push the page sideways */
+/* nothing in a picture may push the page sideways */
 main {
+  display: block;
   overflow-x: clip;
-  max-width: var(--pic);
-  margin-inline: auto;
-}
-html.wide main {
-  max-width: none;
 }
 
 /* a thing that only works with script is not shown where script is off */
@@ -211,8 +194,15 @@ var {
     outline-offset: 3px;
     box-shadow: 0 0 0 3px var(--color-kagaz);
   }
+  /* on the two dark grounds the rings swap, so the outer one is the light one */
+  .on-syahi :focus-visible,
+  .on-neel :focus-visible {
+    outline-color: var(--color-kagaz);
+    box-shadow: 0 0 0 3px var(--color-neel);
+  }
 }
 
+/* ---------------------------------------------------------------- the voices */
 .fat {
   font-family: var(--font-fat);
   font-weight: 400;
@@ -221,18 +211,113 @@ var {
   font-family: var(--font-pen);
   font-variant-ligatures: none;
 }
-.can {
+.can-face {
   font-family: var(--font-can);
   letter-spacing: 0.05em;
 }
 
-/* the first thing a keyboard reaches: a link that skips to the first slip */
+/* ---------------------------------------------------------------- reading */
+@layer components {
+  /* the page's one loudest English line */
+  .display {
+    margin: 0;
+    font: 400 var(--t-display) / 0.94 var(--font-fat);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  /* a section's title */
+  .title {
+    margin: 0;
+    font: 400 var(--t-title) / 1.04 var(--font-fat);
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  .sub {
+    margin: 0;
+    font: 400 var(--t-sub) / 1.15 var(--font-fat);
+  }
+  .lead {
+    margin: 0;
+    max-width: var(--measure);
+    font: 400 var(--t-lead) / 1.45 var(--font-book);
+    text-wrap: pretty;
+  }
+  /* sentences: never wider than the measure */
+  .prose {
+    max-width: var(--measure);
+  }
+  .prose p {
+    margin: 0;
+    text-wrap: pretty;
+  }
+  .prose p + p {
+    margin-top: 0.85em;
+  }
+  /* Hindi inside an English sentence: printed, in the fat face, a touch larger so it holds its weight */
+  .prose [lang="hi"],
+  .lead [lang="hi"] {
+    font-family: var(--font-fat);
+    font-size: 1.08em;
+    white-space: nowrap;
+  }
+
+  /* A full-width section. Its ground carries a paper grain, and everything written or real stands above it. */
+  .band {
+    position: relative;
+    isolation: isolate;
+  }
+  .band.grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: url("/textures/grain.png") 0 0 / 128px 128px;
+    pointer-events: none;
+  }
+  .band > .inner {
+    position: relative;
+    z-index: 2;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  /* a column is as wide as the window allows, never as wide as its longest word or tag would like */
+  .band > .inner > * {
+    min-width: 0;
+  }
+
+  /* A picture: a box measured in units, with every piece placed in it. Whoever uses it gives it --art-w (its
+     width on the page) and --units (how many units that width is), and a height in units. */
+  .art {
+    position: relative;
+    --u: calc(var(--art-w) / var(--units));
+    width: var(--art-w);
+    height: calc(var(--art-h) * var(--u));
+    pointer-events: none;
+  }
+  /* a carrier pinned on a picture is placed by its top left corner, in units */
+  .art > .tag,
+  .art > .stamp {
+    position: absolute;
+    left: calc(var(--x) * var(--u));
+    top: calc(var(--y) * var(--u));
+    pointer-events: auto;
+  }
+  .art > .stamp {
+    width: calc(var(--size, 208) * var(--u));
+    height: auto;
+  }
+}
+
+/* the first thing a keyboard reaches: a link that skips the menu */
 .skip {
   position: fixed;
   left: 12px;
   top: 12px;
   z-index: 100;
-  translate: 0 -200%;
+  translate: 0 -260%;
 }
 .skip:focus-visible {
   translate: 0 0;

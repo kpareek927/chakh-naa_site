@@ -7,35 +7,43 @@ function sources(name: PieceName, format: 'avif' | 'webp') {
   return GEOMETRY[name].widths.map((w) => `${FILES}/pictures/${name}-${w}.${format} ${w}w`).join(', ')
 }
 
-/** How wide a piece is drawn, for the browser to choose a file by: in units of the scene, in either layout. */
-function sceneSizes(name: PieceName) {
-  const w = GEOMETRY[name].w
-  return `(min-width: 700px) and (min-height: 540px) and (orientation: landscape) calc(${w} * (100vh - 80px) / 1000), calc(${w} * min(100vw, 1024px) / 1000)`
+/**
+ * How wide a piece is drawn, for the browser to choose a file by. A picture says how long one of its units is
+ * on a wide window and on a phone, as a share of the window's width (in vw) or as a fixed length (in px).
+ * `scale` is the piece's own --s in that picture, where it has one.
+ */
+export function drawn(name: PieceName, unit: { desk: string; phone: string }, scale = 1): string {
+  const w = GEOMETRY[name].w * scale
+  const length = (per: string) => {
+    const amount = Number.parseFloat(per)
+    const kind = per.replace(/^[\d.]+/, '')
+    return `${Math.ceil(w * amount * 100) / 100}${kind}`
+  }
+  return `(min-width: 900px) ${length(unit.desk)}, ${length(unit.phone)}`
 }
 
 type PicProps = {
   name: PieceName
-  /** Overrides the scene sizes, for a piece used outside a scene, such as the fish in the border. */
-  sizes?: string
+  /** How wide it is drawn. See `drawn`. */
+  sizes: string
   alt?: string
   /** The one picture a page needs first. Everything else waits until it is near. */
   priority?: boolean
   className?: string
 }
 
-/** One picture from the register, unplaced. */
+/** One picture from the register, unplaced. A real thing, such as a can, stands on the paper shadow. */
 export function Pic({ name, sizes, alt = '', priority = false, className = '' }: PicProps) {
   const g = GEOMETRY[name]
-  const chosen = sizes ?? sceneSizes(name)
   const middle = g.widths[Math.min(1, g.widths.length - 1)]
   return (
     <picture className={`pic ${className}`}>
       {/* a review build carries the WebP files only: not every place a review copy is put takes AVIF */}
-      {REVIEW ? null : <source type="image/avif" srcSet={sources(name, 'avif')} sizes={chosen} />}
+      {REVIEW ? null : <source type="image/avif" srcSet={sources(name, 'avif')} sizes={sizes} />}
       <img
         src={`${FILES}/pictures/${name}-${middle}.webp`}
         srcSet={sources(name, 'webp')}
-        sizes={chosen}
+        sizes={sizes}
         alt={alt}
         width={Math.round(g.w)}
         height={Math.round(g.h)}
@@ -48,38 +56,38 @@ export function Pic({ name, sizes, alt = '', priority = false, className = '' }:
   )
 }
 
-/** The size and origin of a piece, handed to CSS. The scene's stylesheet supplies --x and --y. */
+/** Whether a picture is of a real thing, cut out, or a drawing. */
+export function isReal(name: PieceName): boolean {
+  return REGISTER[name].kind === 'real'
+}
+
+/** The size and origin of a piece, handed to CSS. The section's stylesheet supplies --x and --y. */
 export function geometry(name: PieceName): CSSProperties {
   const g = GEOMETRY[name]
   return { '--w': g.w, '--h': g.h, '--ox': g.ox, '--oy': g.oy } as CSSProperties
 }
 
 type PieceProps = PicProps & {
-  /** Loose things of the sky travel slower than the figures, loose things of the foreground faster. */
-  depth?: 'sky' | 'fore'
-  /** The trick this piece does: see the puppets in painting.css. */
+  /** The trick this piece does: see the puppets in pictures.css. */
   puppet?: 'sway' | 'hop' | 'bob' | 'fall'
 }
 
-/** A piece of a scene's picture. The scene's stylesheet places it in scene units through its class. */
-export function Piece({ name, depth, puppet, className = '', ...pic }: PieceProps) {
-  const real = REGISTER[name].kind === 'real' ? 'real' : ''
+/** A piece of a picture. The section's stylesheet places it in units through its class. */
+export function Piece({ name, puppet, className = '', ...pic }: PieceProps) {
   return (
-    <span className={`piece ${real} ${className}`} data-depth={depth} data-puppet={puppet} style={geometry(name)}>
+    <span className={`piece ${isReal(name) ? 'real' : ''} ${className}`} data-puppet={puppet} style={geometry(name)}>
       <Pic name={name} {...pic} />
     </span>
   )
 }
 
-/** Stars: marks with no outline, scattered over a scene's sky. Each is [x, y, size] in units. */
-export function Stars({ wide, down = [] }: { wide: readonly (readonly [number, number, number])[]; down?: readonly (readonly [number, number, number])[] }) {
-  const star = ([x, y, size]: readonly [number, number, number], i: number) => (
-    <i key={i} className="star" style={{ '--x': x, '--y': y, '--size': size } as CSSProperties} />
-  )
+/** Stars: marks with no outline, scattered over a sky. Each is [x, y, size] in units. */
+export function Stars({ at, className = '' }: { at: readonly (readonly [number, number, number])[]; className?: string }) {
   return (
-    <>
-      <span className="only-wide">{wide.map(star)}</span>
-      <span className="only-down">{down.map(star)}</span>
-    </>
+    <span className={className}>
+      {at.map(([x, y, size], i) => (
+        <i key={i} className="star" style={{ '--x': x, '--y': y, '--size': size } as CSSProperties} />
+      ))}
+    </span>
   )
 }

@@ -460,6 +460,13 @@ def umbrella_man():
     flood = fg.copy()
     cv2.floodFill(flood, np.zeros((h + 2, w + 2), np.uint8), (0, 0), 2)
     fg[flood == 0] = 1
+    # Filling the holes also fills the pockets of sky that the figure encloses, such as the one between his arm,
+    # his side and the umbrella's handle. Those are sky, so they come back out: on any ground but the picture's
+    # own green they would show as a green patch.
+    sky = cv2.inRange(hsv, (38, 30, 110), (95, 160, 235))
+    sky = cv2.morphologyEx(sky, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    sky = cv2.dilate(sky, np.ones((3, 3), np.uint8))
+    fg[sky > 0] = 0
     alpha = cv2.GaussianBlur(fg * 255, (0, 0), 1.1)
     out = Image.fromarray(np.dstack([cv2.cvtColor(roi, cv2.COLOR_BGR2RGB), alpha]), 'RGBA')
     box = out.getbbox()

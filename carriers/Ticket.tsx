@@ -1,49 +1,68 @@
 'use client'
 
-import { useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { again, errors as notes, signup } from '@/content/forms'
 import { buttons } from '@/content/site'
 import { SIGNUP_OPEN, SIGNUP_URL, sendSignup } from '@/forms/send'
-import { checkSignup, type ErrorKey, type SignupValues } from '@/forms/validate'
+import { asKind, checkSignup, type ErrorKey, type FieldName, type Kind } from '@/forms/validate'
 import { Stamp } from './Stamp'
 
-type FieldName = keyof SignupValues
 type State =
   | { at: 'filling' }
   | { at: 'sending' }
   | { at: 'failed' }
   | { at: 'received'; number: string | null; test: boolean }
 
-const FIELDS: readonly { name: FieldName; type: string; inputMode?: 'numeric'; autoComplete: string }[] = [
+type Field = { name: FieldName; type: string; inputMode?: 'numeric'; autoComplete: string; only?: Kind }
+
+const FIELDS: readonly Field[] = [
   { name: 'name', type: 'text', autoComplete: 'name' },
+  { name: 'shop', type: 'text', autoComplete: 'organization', only: 'shop' },
   { name: 'mobile', type: 'tel', inputMode: 'numeric', autoComplete: 'tel-national' },
   { name: 'pin', type: 'text', inputMode: 'numeric', autoComplete: 'postal-code' },
 ]
 
+const KINDS: readonly Kind[] = ['home', 'shop']
+
 /**
- * The sign-up slip: a kagaz ticket with a row of punched dots. Three fields, each a label that never
- * disappears over a dotted writing line. It is a real form first, so it still sends with script switched off.
+ * The sign-up slip: a kagaz ticket with a row of punched dots. It is for a table or for a shop; a shop writes
+ * one more line. Each line is a label that never disappears over a dotted writing line. It is a real form
+ * first, so it still sends with script switched off.
+ *
+ * Anything on the page marked `data-ticket-kind` turns the slip to that kind when it is pressed, and a link
+ * from another page can do the same with `?for=shop` in its address.
  */
 export function Ticket({ id, titleId, className = '' }: { id: string; titleId: string; className?: string }) {
   const fieldId = useId()
+  const [kind, setKind] = useState<Kind>('home')
   const [state, setState] = useState<State>({ at: 'filling' })
   const [wrong, setWrong] = useState<Partial<Record<FieldName, ErrorKey>>>({})
   const done = state.at === 'received'
   const busy = state.at === 'sending'
+  const fields = FIELDS.filter((field) => !field.only || field.only === kind)
+
+  useEffect(() => {
+    // The address is only known in the browser. The slip is drawn for a table first, and turned once here.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (new URLSearchParams(window.location.search).get('for') === 'shop') setKind('shop')
+    const onClick = (event: MouseEvent) => {
+      const asked = (event.target as Element).closest<HTMLElement>('[data-ticket-kind]')?.dataset.ticketKind
+      if (asked) setKind(asKind(asked))
+    }
+    document.addEventListener('click', onClick)
+    return () => document.removeEventListener('click', onClick)
+  }, [])
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
     if (data.get('company')) return // a field no person sees: only a bot fills it in
-    const result = checkSignup({
-      name: String(data.get('name') ?? ''),
-      mobile: String(data.get('mobile') ?? ''),
-      pin: String(data.get('pin') ?? ''),
-    })
+    const written = (name: FieldName) => String(data.get(name) ?? '')
+    const result = checkSignup({ kind, name: written('name'), shop: written('shop'), mobile: written('mobile'), pin: written('pin') })
     if (!result.ok) {
       setWrong(result.errors)
-      const first = FIELDS.find((field) => result.errors[field.name])
+      const first = fields.find((field) => result.errors[field.name])
       if (first) form.querySelector<HTMLInputElement>(`[name="${first.name}"]`)?.focus()
       return
     }
@@ -53,15 +72,15 @@ export function Ticket({ id, titleId, className = '' }: { id: string; titleId: s
     setState(outcome.ok ? { at: 'received', number: outcome.number, test: outcome.test } : { at: 'failed' })
   }
 
-  const wrongFields = FIELDS.filter((field) => wrong[field.name])
+  const wrongFields = fields.filter((field) => wrong[field.name])
 
   // Nowhere to send a sign-up to: no fields are offered, so nobody writes a number that cannot be kept.
   if (!SIGNUP_OPEN) {
     return (
       <div id={id} className={`ticket ${className}`} role="group" aria-labelledby={titleId} data-ticket>
-        <h2 id={titleId} className="ticket-title">
+        <h3 id={titleId} className="ticket-title">
           <span lang="hi">{signup.title.hi}</span> <span className="e">{signup.title.en}</span>
-        </h2>
+        </h3>
         <p>{signup.closed}</p>
       </div>
     )
@@ -77,10 +96,11 @@ export function Ticket({ id, titleId, className = '' }: { id: string; titleId: s
       onSubmit={onSubmit}
       aria-labelledby={titleId}
       data-ticket
+      data-kind={kind}
     >
-      <h2 id={titleId} className="ticket-title">
+      <h3 id={titleId} className="ticket-title">
         <span lang="hi">{signup.title.hi}</span> <span className="e">{signup.title.en}</span>
-      </h2>
+      </h3>
       <p>{signup.intro}</p>
 
       {/* errors are also listed at the top of the ticket, for screen readers */}
@@ -92,7 +112,24 @@ export function Ticket({ id, titleId, className = '' }: { id: string; titleId: s
         ))}
       </div>
 
-      {FIELDS.map((field) => {
+      <fieldset className="kind" disabled={done || busy}>
+        <legend>
+          <span lang="hi">{signup.kind.legend.hi}</span> / {signup.kind.legend.en}
+        </legend>
+        {KINDS.map((each) => (
+          <label key={each}>
+            <input type="radio" name="kind" value={each} checked={kind === each} onChange={() => setKind(each)} />
+            <span className="tag">
+              <span className="h" lang="hi">
+                {signup.kind[each].hi}
+              </span>
+              <span className="e">{signup.kind[each].en}</span>
+            </span>
+          </label>
+        ))}
+      </fieldset>
+
+      {fields.map((field) => {
         const label = signup.fields[field.name]
         const error = wrong[field.name]
         return (
@@ -124,7 +161,7 @@ export function Ticket({ id, titleId, className = '' }: { id: string; titleId: s
         <div className="receipt" role="status">
           <div>
             <div className="number">{state.test ? 'TEST' : state.number ? `NO. ${state.number}` : ''}</div>
-            <p>{state.test ? signup.testOnly : signup.receipt.line}</p>
+            <p>{state.test ? signup.testOnly : signup.receipt.line[kind]}</p>
           </div>
           <Stamp top={signup.receipt.stamp.top} mid={signup.receipt.stamp.mid} ink="neel" className="landed" />
         </div>
@@ -135,7 +172,7 @@ export function Ticket({ id, titleId, className = '' }: { id: string; titleId: s
               <span lang="hi">{again}</span> {signup.failed}
             </p>
           ) : null}
-          <p className="small">{signup.purpose}</p>
+          <p className="small">{signup.purpose[kind]}</p>
           <div className="send">
             <button type="submit" className="btn main" disabled={busy}>
               <span className="h" lang="hi">

@@ -1,0 +1,109 @@
+/*
+ * Pictures: what every piece of a picture shares. Nothing in this file places anything. Placement belongs to
+ * the section that uses a piece, in units, read through --u.
+ */
+
+/* A section's stylesheet gives a piece --x and --y (where its origin goes, in units), and may give --s (scale)
+   and --r (turn). Its size and origin come from the picture register. */
+.piece {
+  position: absolute;
+  display: block;
+  left: calc((var(--x, 0) - var(--ox, 0) * var(--s, 1)) * var(--u));
+  top: calc((var(--y, 0) - var(--oy, 0) * var(--s, 1)) * var(--u));
+  width: calc(var(--w) * var(--s, 1) * var(--u));
+  aspect-ratio: var(--w) / var(--h);
+  transform-origin: calc(var(--ox, 0) * var(--s, 1) * var(--u)) calc(var(--oy, 0) * var(--s, 1) * var(--u));
+  rotate: var(--r, 0deg);
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+.piece img,
+.pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* in the base layer, so that whatever uses a picture can still hide it */
+@layer base {
+  .pic {
+    display: block;
+  }
+}
+
+/* real things are cut out and stand on the paper shadow */
+.piece.real,
+.pic.real {
+  filter: drop-shadow(calc(var(--shadow, 6) * 1px) calc(var(--shadow, 6) * 1.33px) 0 rgb(110 24 32 / 0.28));
+}
+/* on the two dark grounds the shadow is the ground's own dark, or it would not show */
+.on-neel .piece.real,
+.on-neel .pic.real {
+  filter: drop-shadow(calc(var(--shadow, 6) * 1px) calc(var(--shadow, 6) * 1.33px) 0 rgb(20 22 48 / 0.55));
+}
+
+/* stars and other marks with no outline */
+.star {
+  position: absolute;
+  left: calc((var(--x) - var(--size)) * var(--u));
+  top: calc((var(--y) - var(--size)) * var(--u));
+  width: calc(var(--size) * 2 * var(--u));
+  aspect-ratio: 1;
+  background: var(--color-kagaz);
+  clip-path: polygon(50% 0, 58.6% 41.4%, 100% 50%, 58.6% 58.6%, 50% 100%, 41.4% 58.6%, 0 50%, 41.4% 41.4%);
+}
+
+/* A string from a tag to its thing. A tag is as big as its words, in pixels, while the thing it names is
+   placed in units, so the string is drawn between two points and works out its own length and slope:
+   from the tag's corner (--x, --y, in units) plus a few pixels into the tag (--dx, --dy), to the thing
+   (--to-x, --to-y, in units). */
+.string {
+  --x1: calc(var(--x) * var(--u) + var(--dx, 40px));
+  --y1: calc(var(--y) * var(--u) + var(--dy, 30px));
+  --x2: calc(var(--to-x) * var(--u));
+  --y2: calc(var(--to-y) * var(--u));
+  position: absolute;
+  left: var(--x1);
+  top: var(--y1);
+  width: hypot(calc(var(--x2) - var(--x1)), calc(var(--y2) - var(--y1)));
+  height: 2.6px;
+  margin-top: -1.3px;
+  background: var(--string, var(--color-syahi));
+  border-radius: 2px;
+  transform-origin: 0 50%;
+  rotate: atan2(calc(var(--y2) - var(--y1)), calc(var(--x2) - var(--x1)));
+  pointer-events: none;
+}
+
+/* ---------------------------------------------------------------- puppets */
+/* Two poses and one tick between them. A puppet does its trick three times when its section arrives on the
+   screen, and once more when it is hovered. Nothing fades, glides or eases. */
+[data-puppet] {
+  pointer-events: auto;
+}
+@keyframes sway {
+  0%, 100% { rotate: var(--r, 0deg); }
+  50% { rotate: calc(var(--r, 0deg) + 7deg); }
+}
+@keyframes hop {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
+}
+@keyframes bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: calc(4 * var(--u)) calc(-7 * var(--u)); }
+}
+@keyframes fall {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 calc(26 * var(--u)); }
+}
+[data-play] [data-puppet="sway"] { animation: sway calc(var(--beat) * 2) steps(1) 3; }
+[data-play] [data-puppet="hop"] { animation: hop calc(var(--beat) * 2) steps(1) 3; }
+[data-play] [data-puppet="bob"] { animation: bob calc(var(--beat) * 2) steps(1) 3; }
+[data-play] [data-puppet="fall"] { animation: fall calc(var(--beat) * 2) steps(1) 3; }
+/* a mouse can make a puppet do its trick once more; a finger cannot hover, so a phone is left alone */
+@media (hover: hover) and (pointer: fine) {
+  [data-puppet="sway"]:hover { animation: sway calc(var(--beat) * 2) steps(1) 1; }
+  [data-puppet="hop"]:hover { animation: hop calc(var(--tick) * 4) steps(1) 1; }
+  [data-puppet="bob"]:hover { animation: bob calc(var(--beat) * 2) steps(1) 1; }
+}
