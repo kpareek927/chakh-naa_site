@@ -1,5 +1,5 @@
 import { ClothTitle } from '@/carriers/Banner'
-import { Pair, RichText, Said } from '@/carriers/Words'
+import { RichText, Said } from '@/carriers/Words'
 import { canWords } from '@/content/cans'
 import { theCan } from '@/content/home'
 import { places } from '@/content/site'
@@ -7,13 +7,12 @@ import { Pic, Stars } from '@/pictures/Piece'
 import s from './the-can.module.css'
 
 /**
- * The can, explained. Reading on the left, on plain paper. On the right the one object the whole site is
- * about, as large as the screen allows, against a night sky so that nothing competes with it, with three notes
- * tied to it. Under both, the packet and the can are set side by side: the packet in handwriting, like a
- * complaint, the can in print.
+ * The can: what the bhujia rides in. One sentence on the left, on plain paper, and under it a notice. On the
+ * right the one object the whole site is about, as large as the screen allows, against a night sky so that
+ * nothing competes with it, with three notes tied to it. The notes are the only description the can gets.
  */
 export function TheCan() {
-  const { notes, ledger } = theCan
+  const { notes, notice } = theCan
   return (
     <section id={places.theCan} className={`band ${s.section}`} aria-labelledby="the-can-title">
       <div className={`inner ${s.grid}`}>
@@ -23,13 +22,16 @@ export function TheCan() {
             <Said words={theCan.banner} />
             {theCan.title}
           </h2>
-          <div className="prose">
-            {theCan.body.map((paragraph, i) => (
-              <p key={i}>
-                <RichText parts={paragraph} />
-              </p>
-            ))}
-          </div>
+          <p className={`lead ${s.answer}`}>
+            <RichText parts={theCan.body} />
+          </p>
+          {/* a notice, of the kind an office pins up when somebody is let go */}
+          <p className={s.notice}>
+            <span className={s.hi} lang="hi">
+              {notice.hi}
+            </span>
+            <span className={s.en}>{notice.en}</span>
+          </p>
         </div>
 
         <div className={`${s.panel} on-neel`} data-arrive>
@@ -59,30 +61,6 @@ export function TheCan() {
             </li>
           </ul>
         </div>
-
-        <table className={s.ledger}>
-          <caption>
-            <Pair {...ledger.caption} />
-          </caption>
-          <thead>
-            <tr>
-              <th scope="col">
-                <Pair {...ledger.packet} />
-              </th>
-              <th scope="col">
-                <Pair {...ledger.can} />
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {ledger.rows.map(([packet, can]) => (
-              <tr key={packet}>
-                <td>{packet}</td>
-                <td>{can}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
       </div>
     </section>
   )

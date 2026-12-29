@@ -1,12 +1,13 @@
 import { Stamp } from '@/carriers/Stamp'
 import { bikaner } from '@/content/home'
-import { REVIEW, buttons, chrome, menu, pages, place, places, site, ticketForShop, type Where } from '@/content/site'
+import { buttons, chrome, menu, pages, place, places, site, ticketForShop, type Where } from '@/content/site'
 import { Pic } from '@/pictures/Piece'
 
 /**
  * The hem: every page ends like the bottom band of the label. The whole menu is written out again here, so a
- * page can be left from its foot as well as from its head. The company's name, address and food licence number
- * go under the last line once they exist. Nothing is written there until then.
+ * page can be left from its foot as well as from its head. The last line is what people say when a procession
+ * is coming. The company's name, address and food licence number go under it once they exist. Nothing is
+ * written there until then.
  */
 export function Footer({ page }: { page: Where }) {
   const main = site.selling ? buttons.getIt : buttons.meFirst
@@ -52,8 +53,7 @@ export function Footer({ page }: { page: Where }) {
         </div>
       </div>
       <p className="hem-small">
-        {site.notYet}
-        {REVIEW ? ' This is a review copy of the site: its sign-up slip is a test and sends nothing.' : ''}
+        <span lang="hi">{site.onItsWay.hi}</span> {site.onItsWay.en}
       </p>
     </footer>
   )

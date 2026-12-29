@@ -1,12 +1,18 @@
-import type { Both, Rich } from './site'
+import { site, type Both, type Rich } from './site'
 
 /**
  * The words of the homepage, section by section, in the order the page runs.
  *
+ * The page is one dictionary entry. सवारी means four things: what is ridden, the one who rides, a procession,
+ * and an arrival. The first screen prints the entry, and the sections under it go through the four senses in a
+ * dictionary's order: the can, the three flavours, Bikaner and the procession, the shelf and the table. Nothing
+ * on the page says so. A section says as little as it can and leaves the rest to its picture.
+ *
  * Two kinds of sentence are kept apart here. A fact is something Diksha gave or that has a source: the bhujia is
- * fried in Bikaner, there are three flavours and two weights, the cans are not out yet. The world is the sawari:
- * a procession, its two rules and its cast. It is written as a story and never as a claim about the company.
- * Nothing here gives a price, an ingredient, a shelf life or a date, because none has been set.
+ * fried in Bikaner, there are three flavours and two weights. The world is the sawari, its two orders and its
+ * six posts. It is written as a story and never as a claim about the company. Nothing here gives a price, an
+ * ingredient, a shelf life or a date, because none has been set. And nothing says that the cans cannot be bought
+ * yet: the fourth sense says they are on their way, and that is all a visitor is told.
  *
  * Koustubh reads the Hindi before launch. The list of Hindi lines is in the design system.
  */
@@ -17,107 +23,100 @@ type Banner = Both
 export const hero = {
   banner: { hi: 'सीधा डालो', en: 'pour it straight' } satisfies Banner,
   title: 'Bhujia that pours.',
-  lead: "Bikaner's bhujia, put in a can instead of a packet. Tip it and it pours, onto the poha or straight into your mouth. Stand it up and it stops. The spoon can go back in the drawer.",
+  /**
+   * The slip beside the title: the word the whole site is built on, set out the way a dictionary sets out a
+   * word. The meanings are the ones the Rekhta dictionary gives for सवारी, in a dictionary's order. The fourth
+   * is given the way dictionaries give a usage, by the phrase it lives in.
+   */
+  entry: {
+    word: { hi: 'सवारी', en: 'sawari' } satisfies Both,
+    kind: 'noun',
+    senses: [
+      ['what is ridden'],
+      ['the one who rides'],
+      ['everyone who comes along'],
+      [{ hi: 'सवारी आ रही है' }, ': it is on its way'],
+    ] satisfies Rich[],
+    /** Read out before the four meanings. */
+    said: 'The word sawari, and its four meanings.',
+  },
   picture:
     'A tiger in a pink turban lies back on a bolster and pours bhujia from a can into its open mouth. Its striped tail runs off both sides of the page. A can of Chakh-Naa stands in front of it.',
-  /** The board at the foot of the first screen. The procession's stops are the things bhujia gets poured on. */
-  nextStop: {
-    label: { hi: 'अगला पड़ाव', en: 'Next stop' } satisfies Both,
-    stops: [
+  /** The board at the foot of the first screen: what the bhujia is on at the moment. It turns like a cinema's. */
+  board: {
+    label: { hi: 'अभी', en: 'Now on' } satisfies Both,
+    on: [
       { hi: 'पोहा', en: 'poha' },
       { hi: 'चाट', en: 'chaat' },
       { hi: 'खिचड़ी', en: 'khichdi' },
       { hi: 'दही-चावल', en: 'dahi-chawal' },
       { hi: 'उपमा', en: 'upma' },
       { hi: 'भेल', en: 'bhel' },
+      { hi: 'कुछ नहीं', en: 'nothing at all' },
     ] satisfies Both[],
     /** Read out in place of the turning board. */
-    all: 'The stops on the way: poha, chaat, khichdi, dahi-chawal, upma and bhel.',
+    all: 'It goes on poha, chaat, khichdi, dahi-chawal, upma and bhel, or on nothing at all.',
   },
 } as const
 
 export const theCan = {
   banner: { hi: 'निकालो मत', en: 'do not take it out' } satisfies Banner,
-  title: 'Two rules, printed on every can.',
+  title: 'What it rides in.',
+  /** The answer, and the two ribbons that are printed on every label. */
   body: [
-    [
-      "Bhujia has left Bikaner in a packet for decades, and at every table the packet becomes somebody's problem: torn at one corner, folded over twice, held shut with whatever rubber band the kitchen can spare.",
-    ],
-    [
-      'The can settles it with two rules. ',
-      { hi: 'निकालो मत' },
-      ': do not take it out. Not into a bowl, and not into your palm on the way past. ',
-      { hi: 'सीधा डालो' },
-      ': pour it straight, from the can to wherever it is going. Between them the two rules retire the spoon and the bowl you would have had to wash. They also keep the oil off your phone.',
-    ],
-  ] satisfies Rich[],
+    'A can. It carries two orders: ',
+    { hi: 'निकालो मत' },
+    ', do not take it out, and ',
+    { hi: 'सीधा डालो' },
+    ', pour it straight.',
+  ] satisfies Rich,
+  /** A notice pinned under the reading. "की छुट्टी" is what is said of anything that has been let go. */
+  notice: { hi: 'रबर बैंड और चम्मच की छुट्टी', en: 'The rubber band and the spoon are excused.' } satisfies Both,
   /** Pen notes tied to the can. One line each. */
   notes: {
     lid: 'opens to pour, shuts after',
     hand: 'one hand is enough',
     foot: 'lives on the table',
-    weight: '200 g, or 100 g',
   },
-  picture: 'A tall can of Chakh-Naa Classic stands against a night sky, with four handwritten notes tied to it.',
-  /** The packet and the can, side by side. */
-  ledger: {
-    caption: { hi: 'हिसाब', en: 'The account' } satisfies Both,
-    packet: { hi: 'पैकेट', en: 'The packet' } satisfies Both,
-    can: { hi: 'डिब्बा', en: 'The can' } satisfies Both,
-    rows: [
-      ['Opened with scissors, or teeth.', 'Opened with a thumb.'],
-      ['Shut with a clothes peg and good intentions.', 'Shuts.'],
-      ['Emptied into a bowl.', 'Poured.'],
-      ['Kept in a cupboard, behind the dal.', 'Kept on the table.'],
-    ] satisfies [string, string][],
-  },
+  picture: 'A tall can of Chakh-Naa Classic stands against a night sky, with three handwritten notes tied to it.',
 } as const
 
 export const flavours = {
   banner: { hi: 'तीन स्वाद', en: 'three flavours' } satisfies Banner,
-  /** Two sentences, kept apart because each stands on a line of its own. */
-  title: ['Three flavours.', 'Each has its rider.'],
+  title: 'Three ride.',
   choose: 'Choose a flavour',
-  rider: 'Its rider',
-  poursOn: 'Pours best on',
+  /** Before the post of the member who travels with a flavour: "travels with the herald". */
+  with: 'travels with',
+  /** Before what a flavour goes on. The board on the first screen says the same thing. */
+  on: 'Goes on',
   weights: { big: '200 g', small: '100 g' },
-  /** Under every flavour, until the goods exist. */
-  status: 'Not on sale yet. The first lot is still to be packed.',
 } as const
 
 export const bikaner = {
   banner: { hi: 'बीकानेर में बनी', en: 'made in Bikaner' } satisfies Banner,
   title: 'Fried in the town that fried it first.',
   body: [
-    // Source for 1877 and Dungar Singh: the popular account, as told in CNN Travel's piece on Bikaneri bhujia
-    // and in the Wikipedia article "Bikaneri bhujia". It is told here as a story the town tells, not as a record.
-    'The story Bikaner tells is that in 1877 its maharaja, Dungar Singh, asked the palace kitchen for something new to set before his guests, and the kitchen sent out bhujia. The town has been frying it ever since.',
-    'Ours is fried there too. We did not move the kadhai. We only changed what the bhujia travels in.',
+    // Source for 1877: the popular account, as told in CNN Travel's piece on Bikaneri bhujia and in the
+    // Wikipedia article "Bikaneri bhujia". It is told here as the town's own claim, not as a record.
+    'Bikaner says it fried the first bhujia in 1877, and nobody has argued.',
+    'Ours sets out from the same town.',
   ],
   stamp: { top: 'MADE IN BIKANER', mid: 'बीकानेर' },
-  /** A pen note tied to the camel. */
-  note: 'three cans a trip',
+  /** A pen note tied to the camel's load: one can of each flavour. */
+  note: 'all three aboard',
   picture:
     'A wide, empty desert sky. A large sun with a moustache rises behind a dune, a small camel carries three cans along the ridge, and a kadhai of bhujia sits on a flame.',
 } as const
 
 export const sawari = {
   banner: { hi: 'सवारी', en: 'the procession' } satisfies Banner,
-  title: 'Every can travels in procession.',
-  body: [
-    'In Rajasthan a sawari is the procession that comes down the street on a festival evening, and it is also whoever is riding in it. Ours set out from Bikaner with a camel, a tiger and two men who have never been introduced.',
-    'It stops wherever somebody puts down a plate, which is why it has not yet arrived anywhere for good.',
-  ],
-  /** The band with the one large face. */
-  road: {
-    picture:
-      'One large face in a striped turban. Its moustache is made of bhujia and runs off both sides of the page, with six small cans riding along it.',
-  },
+  title: 'Everyone who comes along.',
   rail: {
     label: 'The procession, member by member',
     back: { hi: 'पीछे', en: 'Back' } satisfies Both,
     on: { hi: 'आगे', en: 'On' } satisfies Both,
-    hint: 'Swipe, or use the arrows',
+    /** The line is met from its tail, and travelled up to its head. */
+    hint: 'from the back of the line to the front',
   },
 } as const
 
@@ -126,34 +125,32 @@ export const shops = {
   title: 'For shops and distributors.',
   body: [
     'A can stands up on the shelf and faces the customer, which is more than a packet has ever managed.',
-    'Chakh-Naa comes in three flavours and two sizes, 200 g and 100 g. The first lot is not packed yet. Tell us where your shop is, and the price list will reach you as soon as there is one.',
+    'Three flavours, two sizes: 200 g and 100 g. Tell us where your shelf is, and the price list comes to you.',
   ],
+  /** A pen note pinned to the cloud. It is the one law of the world that this picture shows. */
+  note: 'where it halts, it rains',
   picture:
     'Bhujia falls like rain from a band of dark cloud over a pink city, where a man holds his umbrella upside down to catch it, beside a peacock. In front of the city a stall holds three cans of Chakh-Naa.',
 } as const
 
 export const lastStop = {
   title: 'The last stop is your table.',
-  body: 'The procession ends wherever a plate is put down. Put your name on the list and it will know where to find you.',
+  lead: [{ hi: site.onItsWay.hi }, ' It is on its way. Tell it where to stop.'] satisfies Rich,
   picture: 'Night. A large steel plate of bhujia, with the last strands of the rain falling onto it.',
   enquiries: {
     title: { hi: 'पूछताछ', en: 'Enquiries' } satisfies Both,
     asked: [
       {
-        q: 'When can I buy a can?',
-        a: 'Not yet. The first lot is still to be packed. People on the list hear first.',
+        q: 'When does it reach me?',
+        a: 'When it does, the list hears first.',
       },
       {
         q: 'Where will it be sold?',
-        a: 'Wherever we can get it to. The procession is not attached to any one city.',
-      },
-      {
-        q: 'What will it cost?',
-        a: 'The price is not fixed yet. When it is, it will be on this page.',
+        a: 'Wherever it is wanted. The sawari is not attached to any one city.',
       },
       {
         q: 'Is the bhujia really from Bikaner?',
-        a: 'Yes. It is fried in Bikaner. Only the can is new.',
+        a: 'Yes. Fried in Bikaner. Only the can is new.',
       },
     ],
   },

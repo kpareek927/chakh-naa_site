@@ -20,8 +20,11 @@
 }
 .cloudBand { --x: -350; --y: 0; }
 .rain { --x: -350; --y: -10; }
-.boltA { --x: 290; --y: 96; --r: 8deg; }
-.boltB { --x: 800; --y: 84; --r: -10deg; --s: 0.8; }
+/* on a phone both bolts strike on the right, and the note has the left of the cloud to itself */
+.boltA { --x: 690; --y: 96; --r: 8deg; }
+.boltB { --x: 880; --y: 84; --r: -10deg; --s: 0.8; }
+/* the note pinned to the cloud, clear of the umbrella under it */
+.art > .note { --x: 36; --y: 96; --r: -2deg; }
 .city { --x: -95; --y: 83; --s: 0.7; }
 .banner { --x: 500; --y: 752; --r: -1.5deg; --s: 0.82; }
 .post {
@@ -81,6 +84,8 @@
   .rain { --x: 0; --y: 0; }
   .boltA { --x: 760; }
   .boltB { --x: 1450; }
+  /* between the two bolts, on the dark of the cloud */
+  .art > .note { --x: 900; --y: 44; --r: 2deg; }
   .city { --x: 0; --y: 100; --s: 1; }
   .banner { --x: 321; --y: 196; --s: 0.6; }
   .post { top: calc(204 * var(--u)); height: calc(600 * var(--u)); }

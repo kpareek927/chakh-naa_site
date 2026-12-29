@@ -4,8 +4,8 @@ import type { Both } from './site'
 /** The words on the sign-up slip. Labels are Hindi then English, and never disappear. */
 export const signup = {
   title: { hi: 'पहले मैं', en: 'Me first' },
-  intro: 'The cans are not out yet. Leave your number and we will tell you when they are.',
-  /** Who the slip is for. A shop gets one more line to fill in, and the price list when there is one. */
+  intro: 'Leave a number. When the sawari comes your way, you hear first.',
+  /** Who the slip is for. A shop gets one more line to fill in, and the price list. */
   kind: {
     legend: { hi: 'किसके लिए', en: 'Who is it for' },
     home: { hi: 'घर', en: 'My table' },
@@ -19,19 +19,19 @@ export const signup = {
   },
   /** What the number is used for. Phone numbers are personal data: this sentence is the notice. */
   purpose: {
-    home: 'We use your number only to tell you when the cans are out.',
-    shop: 'We use your number only to send you the price list and to tell you when the cans are out.',
+    home: 'We use your number only to tell you when it reaches you.',
+    shop: 'We use your number only to send you the price list and to tell you when it reaches you.',
   } satisfies Record<Kind, string>,
   receipt: {
     stamp: { top: 'RECEIVED', mid: 'प्राप्त' },
     line: {
-      home: 'We will message you on WhatsApp when the cans are out.',
-      shop: 'We will message you on WhatsApp with the price list.',
+      home: 'Noted. You hear first, on WhatsApp.',
+      shop: 'Noted. The price list comes to you on WhatsApp.',
     } satisfies Record<Kind, string>,
   },
   failed: 'It did not go through. Nothing you wrote is lost. Try again in a moment.',
   /** Shown in place of the fields where the site has no address to send a sign-up to. */
-  closed: 'The cans are not out yet. Sign-ups open soon.',
+  closed: 'The list opens soon.',
   testOnly: 'Test only. Nothing was sent.',
 } as const
 

@@ -19,13 +19,76 @@
   margin-bottom: 14px;
 }
 .pitch {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   max-width: 30em;
+}
+/* The slip: a cutting from a dictionary, pinned beside the title a little out of true. One word, set large the
+   way a dictionary sets its headword, and its meanings numbered under it, a dotted rule between each. */
+.entry {
+  position: relative;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: min(100%, 21em);
+  padding: 16px 22px 12px 20px;
+  background: var(--color-kagaz);
+  border: var(--line) solid var(--color-syahi);
+  border-radius: 6px;
+  box-shadow: 4px 5px 0 rgb(110 24 32 / 0.28);
+  rotate: 1.2deg;
+}
+.word {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+  margin: 0;
+}
+.head {
+  font: 400 clamp(36px, calc(31px + 1.2vw), 48px) / 1.1 var(--font-fat);
+}
+.said {
+  font: 700 clamp(19px, calc(18px + 0.3vw), 22px) / 1 var(--font-pen);
+  font-variant-ligatures: none;
+}
+.senses {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: sense;
+  font: 400 var(--t-body) / 1.35 var(--font-book);
+}
+.senses li {
+  display: grid;
+  grid-template-columns: 1.5em minmax(0, 1fr);
+  align-items: baseline;
+  padding: 7px 0 4px;
+  border-top: 2px dotted var(--color-halki-syahi);
+  counter-increment: sense;
+}
+.senses li::before {
+  content: counter(sense);
+  font: 400 1.1em/1 var(--font-fat);
+}
+.senses [lang="hi"] {
+  font-family: var(--font-fat);
+  font-size: 1.08em;
+  white-space: nowrap;
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 14px 16px;
   margin-top: 26px;
+}
+/* On the smallest phones the slip runs to more lines, and the bar has no room for its own main button. So the
+   two buttons come before the slip there, and the main one is on the first screen at every size. */
+@media (max-width: 359px) {
+  .actions {
+    order: -1;
+    margin: 0 0 24px;
+  }
 }
 /* from 900 px the title stands on the left and the pitch beside it, both resting on the same line */
 @media (min-width: 900px) {
@@ -92,7 +155,7 @@
   background: var(--color-syahi);
   color: var(--color-kagaz);
 }
-/* On a phone the label stands over the flap. Side by side they fit for a short stop and not for a long one,
+/* On a phone the label stands over the flap. Side by side they fit for a short word and not for a long one,
    and a board that changed height every two seconds would shake the page under it. */
 @media (max-width: 599px) {
   .board {
@@ -115,7 +178,7 @@
   font: 700 19px/1 var(--font-pen);
   font-variant-ligatures: none;
 }
-/* the flap that turns: one stop at a time */
+/* the flap that turns: one thing at a time */
 .flap {
   display: inline-flex;
   align-items: baseline;
@@ -140,7 +203,7 @@
   50% { scale: 1 0.6; }
   100% { scale: 1 1; }
 }
-/* the stops still to come, written small along the rest of the board where there is room */
+/* everything else it goes on, written small along the rest of the board where there is room */
 .rest {
   display: none;
 }

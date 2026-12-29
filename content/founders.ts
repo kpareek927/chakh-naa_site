@@ -5,17 +5,18 @@ import type { PieceName } from '@/pictures/register'
  *
  * What is known: there are three, Koustubh, Sameer and Deepanshu, and each is pictured by the character on a
  * label. No roles and no words of their own have been given, so none are written here. `note` is null until a
- * founder supplies a note in his own words; the page then shows a marked gap, never an invented sentence.
+ * founder supplies a note in his own words. Until then nothing stands in its place: no invented sentence, and
+ * no line saying that one is missing.
  */
 export const founders = {
   banner: { hi: 'हम तीन', en: 'the three of us' },
   title: 'The three of us.',
-  lead: 'Chakh-Naa is three people and one stubborn idea: that bhujia ought to pour. There are no photographs of us yet, so the label has lent each of us a character.',
+  lead: 'Three people and one stubborn idea: bhujia ought to pour. The label has lent each of us a face.',
   why: {
     title: 'Why a can.',
     body: [
-      'Bhujia is the most reached-for thing on the table. It goes on the poha in the morning and beside the tea in the evening, and for decades it has come in a packet that has to be torn, folded, clipped and then hunted for.',
-      'We wanted it to stand on the table and pour with one hand. So the bhujia comes from Bikaner, where it has always come from, and the can is being built around it.',
+      'Bhujia is the most reached-for thing on the table, and the worst housed.',
+      'We wanted it to stand there and pour with one hand. The bhujia still comes from Bikaner. The can is the new part.',
     ],
   },
   people: [
@@ -46,11 +47,9 @@ export const founders = {
   ],
   /** How a founder's line reads: "On the Peri Peri can, as the man with the moustache." */
   on: (can: string, as: string) => `On the ${can} can, as ${as}.`,
-  /** Shown where a founder's own note will go. */
-  gap: (name: string) => `${name}'s own note goes here.`,
   close: {
     title: 'A can for your table, or for your shelf?',
-    body: 'The first lot is not packed yet. Put your name down and you will hear when it is.',
+    body: 'Either way, the list hears first.',
   },
 } as const satisfies {
   banner: { hi: string; en: string }
@@ -59,6 +58,5 @@ export const founders = {
   why: { title: string; body: readonly string[] }
   people: readonly { name: string; piece: PieceName; can: string; as: string; picture: string; note: string | null }[]
   on: (can: string, as: string) => string
-  gap: (name: string) => string
   close: { title: string; body: string }
 }

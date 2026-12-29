@@ -1,5 +1,5 @@
 import { Ticket } from '@/carriers/Ticket'
-import { Pair } from '@/carriers/Words'
+import { Pair, RichText } from '@/carriers/Words'
 import { lastStop } from '@/content/home'
 import { places } from '@/content/site'
 import { Piece, Stars, drawn } from '@/pictures/Piece'
@@ -27,7 +27,8 @@ const STARS = {
 /**
  * The last stop: night, a steel plate, and the slip. There is no banner. The journey ends at the reader's own
  * table, so the loudest thing here is the ticket, and beside it the questions people ask before they fill it
- * in. The plate rises from the foot of the page, cut only by the page's edge, with the last strands of the rain
+ * in. The lead opens with what people say when a procession is coming, which is all the site says about when.
+ * The plate rises from the foot of the page, cut only by the page's edge, with the last strands of the rain
  * above landing on it.
  */
 export function LastStop() {
@@ -51,7 +52,9 @@ export function LastStop() {
           <h2 id="last-stop-title" className="title">
             {lastStop.title}
           </h2>
-          <p className="lead">{lastStop.body}</p>
+          <p className="lead">
+            <RichText parts={lastStop.lead} />
+          </p>
         </div>
 
         <Ticket id={places.ticket} titleId="ticket-title" className={s.ticket} />

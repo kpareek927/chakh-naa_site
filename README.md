@@ -2,14 +2,21 @@
 
 The website for Chakh-Naa, bhujia in a can that pours. Two pages: the homepage, and Founders.
 
-The site follows one design direction, called Sawari: the world is drawn, in the hand of the labels, and the product is real and stands in front of it. Two documents govern everything in this repository. Read them before changing anything.
+The site follows one design direction, called Sawari: the world is drawn, in the hand of the labels, and the product is real and stands in front of it. Three documents govern everything in this repository. Read them before changing anything.
 
 - The Sawari design system: `docs/design/sawari-design-system.pdf` (live copy: https://claude.ai/artifact/TgtdfDMZ44pHeWh6vtiNye)
+- The world of Chakh-Naa, which every line of copy is written from: https://claude.ai/artifact/BHF5rCiJTSHmvi334vz55x. It is kept on Claude only and has no snapshot here. What the site needs of it is in "The story" below, and in the notes at the head of `content/home.ts` and `content/cast.ts`.
 - The build proposal: `docs/design/build-proposal.pdf` (live copy: https://claude.ai/artifact/TtbBCZsBFjt4ehgCAFzGVj)
 
-The live copies are the source of truth. The PDFs are snapshots, both taken on 26 December 2026.
+The live copies are the source of truth. The PDFs are snapshots: the design system's was taken on 29 December 2026, the build proposal's on 26 December 2026.
 
-The build proposal describes the first homepage, which was one painting that travelled sideways. That version was reviewed on 26 December 2026 and replaced: it read like a document and not like a site. It is kept, as it was, on the `homepage-v1` branch. What replaced it, and why, is at the head of the design system.
+The site has been through three versions, and the two earlier ones are kept as they were.
+
+- The first homepage was one painting that travelled sideways. The build proposal describes it. It was reviewed on 26 December 2026 and replaced: it read like a document and not like a site. It is on the `homepage-v1` branch.
+- The second was the site rebuilt as pages you scroll, with Founders on a page of its own. It was reviewed on 29 December 2026: its copy explained too much, one member of the procession had a band to himself, it kept saying that the cans were not on sale, and its story did not hold together. It is on the `homepage-v2` branch.
+- The third is this one, on the `homepage` branch. Its layout is the second's. What changed is the story, the words and how the cast is shown.
+
+What changed each time, and why, is at the head of the design system.
 
 ## Running it
 
@@ -45,23 +52,35 @@ Two pages, on the `homepage` branch.
 
 | Section | What it is for | What a visitor can do |
 | --- | --- | --- |
-| The first screen (`Hero`) | Says what the thing is | Two buttons: the slip, and the cans |
-| The can (`TheCan`) | Why a can, and the two rules printed on it | Read |
-| The cans (`Flavours`) | The three flavours | Choose a flavour: the cans, the sheet and the whole section's colour change |
-| Bikaner (`Bikaner`) | Where it is made | Read |
-| The sawari (`Sawari`, `CastRail`) | The world the brand lives in: a procession and its cast | Travel the procession sideways |
+| The first screen (`Hero`, `NowOn`) | Says what the thing is, and prints the word सवारी with its four meanings | Two buttons: the slip, and the cans |
+| The can (`TheCan`) | What the bhujia rides in: one sentence, the two orders printed on every label, and a notice | Read |
+| The cans (`Flavours`) | The three who ride | Choose a flavour: the cans, the sheet and the whole section's colour change |
+| Bikaner (`Bikaner`) | Where it sets out | Read |
+| The sawari (`Sawari`, `CastRail`) | Everyone who comes along: the six members of a procession, on one strip | Travel the procession sideways, from its tail to its head |
 | For shops (`Shops`) | A word to shopkeepers and distributors | Stock it: opens the slip for a shop |
-| The last stop (`LastStop`) | The slip, and the questions people ask first | Fill in the slip; open an enquiry |
+| The last stop (`LastStop`) | The arrival: the slip, and three enquiries | Fill in the slip; open an enquiry |
 
 **Founders** (`app/founders/`) is the only place the founders are named. A browser check fails if any of their names appears on the homepage.
 
 Every page has the menu across the top (`chrome/Header.tsx`) and the hem at the foot (`chrome/Footer.tsx`), which writes the whole menu out again. An address that leads nowhere gets a page of its own (`app/not-found.tsx`) with the same menu and hem, and a way home.
 
+## The story
+
+The homepage is one dictionary entry. सवारी means four things: what is ridden, the one who rides, a procession, and an arrival. The first screen prints the entry on a slip, and the sections under it take the four meanings in a dictionary's order: the can; the three flavours; Bikaner, where it sets out, and the procession that comes with it; the shelf and the table, where it arrives. Nothing on the page says so. A section says one thing and leaves the rest to its picture.
+
+Three rules follow, and the browser checks under "what was asked for on 29 December" hold each of them.
+
+- The site never says that the cans cannot be bought yet. The fourth meaning is the news: सवारी आ रही है, the sawari is on its way. It is the last line of every page and the lead of the last section. The one exception is the receipt of a slip that only pretended to send, which says so.
+- Every member of the procession is entered the same way: a name, a post, the flavour it travels with where it has one, and one line of two sentences. All six stand on one strip, and the three who are on the labels are drawn to one height. Nobody has a section, a band or a size to himself. On the Founders page the three portraits take up the same area, in three shapes.
+- The pages say it in few words. The homepage's reading, the slip aside, is held under 470 words, and the Founders page under 140. On 26 December the homepage ran to 786.
+
+The world behind this, its five laws and its six posts, is written down in The world of Chakh-Naa. Read it before writing a line. It also keeps apart what is true and has a source from what is made up: the notes at the head of `content/cast.ts` give the sources for the fish, the tiger and the man with the umbrella.
+
 ## How a page is put together
 
 A page is a stack of full-width sections. A section has the class `band`; what is written in it sits in an `inner`, which keeps the page's margins and never grows past 1440 px. The window sizes that matter:
 
-- From 900 px a section sets its reading and its picture side by side. Below that everything is one column.
+- From 900 px a section sets its reading and its picture side by side. Below that everything is one column. Under 360 px the first screen puts its two buttons before the slip, so the main button is on the first screen of the smallest phone.
 - From 1180 px the menu is written out in the header. Below that it folds into a sheet. Under 560 px the bar's main button keeps its Hindi and drops its English, and under 360 px the bar holds the wordmark and the menu only. Nothing in the bar is ever squeezed: a browser check walks every width from 320 to 1920 px, one pixel at a time, and fails if anything in the bar is cut, overlaps its neighbour or leaves the bar.
 - From 1200 px the can's notes are tied to the can, and the shops' sheet is pinned to the sky.
 
@@ -89,7 +108,7 @@ NEXT_PUBLIC_SIGNUP_URL=https://... npm run build
 
 It is sent `form`, `kind` (`home` or `shop`), `name`, `shop` (empty for a home), `mobile` (ten digits), `pin`, `page` and `from` (the `?from=` tag on the link the visitor arrived by), and should answer with JSON such as `{ "number": "0417" }`.
 
-Until an address is set, the built site's slip offers no fields and says "The cans are not out yet. Sign-ups open soon." The development server and a review build pretend to send, and print "Test only. Nothing was sent." on the receipt, so the slip can be tried.
+Until an address is set, the built site's slip offers no fields and says "The list opens soon." The development server and a review build pretend to send, and print "Test only. Nothing was sent." on the receipt, so the slip can be tried. That line is kept on purpose: a receipt that looked real would have people believe a number had been taken.
 
 ## Looking at it before launch
 
@@ -102,23 +121,28 @@ A review build differs from the real one (`npm run build`, in `out/`) in six way
 - Its slip pretends to send, as above.
 - It carries the WebP pictures only, not the AVIF ones.
 - Its scripts and stylesheets are in `next/`, not `_next/`. Some places that serve files leave out or refuse names that start with an underscore.
-- Its tab titles end in "(review build)", and its hem says it is a review copy.
+- Its tab titles end in "(review build)". Nothing on the page itself says so.
 
 Never put a review build where the real site goes.
 
 The review build is kept in two places:
 
 - At https://kpareek927.github.io/chakh-naa_site/, served by GitHub Pages from the `gh-pages` branch. Anyone who has the address can open it. The pages ask search engines not to list them.
-- As a private page on Claude (https://claude.ai/artifact/EyHav8t3ZSp28d7oBmfTum). Only the people it has been shared with can open it.
+- As a private page on Claude (https://claude.ai/artifact/EpBqCtHYr4hprwe49gSTkt). Only the people it has been shared with can open it.
 
-The first homepage is kept beside it, so the two can be compared: at https://kpareek927.github.io/chakh-naa_site/v1/, and as its own page on Claude (https://claude.ai/artifact/G9CSLH3NRbNdAP6gyGFzib).
+The two earlier versions are kept beside it, so the three can be compared:
 
-The `gh-pages` branch holds only built files and an empty `.nojekyll`, which tells GitHub Pages to serve them as they are. To renew the public copy after a change, leaving the first homepage in `v1/` where it is:
+| Version | Public address | Page on Claude | Branch |
+| --- | --- | --- | --- |
+| The site as it stood on 26 December 2026 | https://kpareek927.github.io/chakh-naa_site/v2/ | https://claude.ai/artifact/EyHav8t3ZSp28d7oBmfTum | `homepage-v2` |
+| The first homepage | https://kpareek927.github.io/chakh-naa_site/v1/ | https://claude.ai/artifact/G9CSLH3NRbNdAP6gyGFzib | `homepage-v1` |
+
+The `gh-pages` branch holds only built files and an empty `.nojekyll`, which tells GitHub Pages to serve them as they are. To renew the public copy after a change, leaving the earlier versions in `v1/` and `v2/` where they are:
 
 ```
 npm run review
 git worktree add ../chakh-naa-pages gh-pages     # the first time only
-git -C ../chakh-naa-pages rm -rq -- . ':(exclude)v1'
+git -C ../chakh-naa-pages rm -rq -- . ':(exclude)v1' ':(exclude)v2'
 cp -r review/. ../chakh-naa-pages/ && touch ../chakh-naa-pages/.nojekyll
 git -C ../chakh-naa-pages add -A
 git -C ../chakh-naa-pages commit -m "Review build of <commit on homepage>"
@@ -134,14 +158,15 @@ GitHub puts the new copy up within a minute or two. To take the public copy down
 - `content/site.ts` has `url: ''`. While it is empty, every page asks search engines not to list it. Set it to the site's address on the day it has one.
 - The slip has nowhere to send to until `NEXT_PUBLIC_SIGNUP_URL` is set.
 - Every picture is still a stand-in. See below.
-- The Hindi on the site still has to be read by Koustubh. The list is at the end of the design system.
-- Each founder's own note is missing. `content/founders.ts` has `note: null` for all three, and the Founders page shows a marked gap where each will go. Nothing was invented to fill them.
+- The Hindi on the site still has to be read by Koustubh. The list is at the end of the design system. Ten lines are new on 29 December: सवारी आ रही है, the notice in the can's section, the six posts, अभी and कुछ नहीं.
+- Each founder's own note is missing. `content/founders.ts` has `note: null` for all three, and nothing stands in its place on the page: no invented sentence, and no line saying that one is missing.
 - The three flavour notes in `content/cans.ts` were written before there was a can to taste from. Rewrite them from the first batch.
-- Four lines say something Diksha has not yet confirmed. Each is marked where it is written:
-  - the story of 1877 and Maharaja Dungar Singh (`content/home.ts`), told as a story the town tells. It is the popular account, as given in CNN Travel's piece on Bikaneri bhujia and in Wikipedia's article "Bikaneri bhujia";
+- Five things on the site say something Diksha has not yet confirmed:
+  - that Bikaner fried the first bhujia in 1877 (`content/home.ts`), told as the town's own claim. It is the popular account, as given in CNN Travel's piece on Bikaneri bhujia and in Wikipedia's article "Bikaneri bhujia";
   - the name read as an instruction, चख ना, "go on, taste" (`content/site.ts`), which is in the hem of every page;
   - the promise to shops that the price list will reach them (`content/home.ts`, `content/forms.ts`);
-  - the account of the packet and the can (`content/home.ts`), which says the can is opened with a thumb and shuts.
+  - two of the notes tied to the can (`content/home.ts`), "opens to pour, shuts after" and "one hand is enough", written before a pouring can exists;
+  - the fish's line (`content/cast.ts`), which says the fort at Bikaner still keeps a fish standard. The source is Live History India's piece on the Mahi Maratib, "The Rohu Fish & the Mughals", which says the original insignia is shown at Junagarh Fort. Nobody has been to check.
 - There is no price, ingredient, shelf life, address or licence number anywhere on the site, because none has been given.
 
 ## Where things are

@@ -21,10 +21,6 @@
 .head :global(.title) {
   margin-top: 24px;
 }
-/* the title is two sentences, one to a line at every width */
-.sentence {
-  display: block;
-}
 /* the banner's own row: what flies beside the banner is placed in this box */
 .top {
   position: relative;
@@ -190,12 +186,12 @@
   margin-right: 6px;
   font: 400 19px/1 var(--font-fat);
 }
-.status {
-  margin: 18px 0 0;
-  padding-top: 14px;
-  border-top: 2px dotted var(--color-halki-syahi);
-  font: 400 var(--t-small) / 1.45 var(--font-book);
-  color: var(--color-halki-syahi);
+/* who in the procession travels with this flavour: a small tag under the note */
+.escort {
+  display: flex;
+  width: fit-content;
+  margin: 16px 0 0;
+  --r: -1.2deg;
 }
 .sheet :global(.btn) {
   margin-top: 16px;

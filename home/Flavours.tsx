@@ -1,9 +1,10 @@
 'use client'
 
-import { Fragment, useRef, useState, type KeyboardEvent } from 'react'
+import { useRef, useState, type KeyboardEvent } from 'react'
 import { ClothTitle } from '@/carriers/Banner'
 import { Pair, Said } from '@/carriers/Words'
 import { canWords, cans, type CanId } from '@/content/cans'
+import { postOf } from '@/content/cast'
 import { flavours } from '@/content/home'
 import { buttons, places, site } from '@/content/site'
 import { Pic, Piece, drawn } from '@/pictures/Piece'
@@ -14,8 +15,10 @@ const CAN_SIZES = '(min-width: 900px) 170px, 110px'
 const LOOSE = { desk: '1px', phone: '0.7px' }
 
 /**
- * The shop window. Three flavours, one at a time: choosing one changes the cans on the shelf, the sheet beside
- * them and the colour of the whole section, in one step. The cans are the largest real things on the site.
+ * The shop window: the three who ride. Three flavours, one at a time: choosing one changes the cans on the
+ * shelf, the sheet beside them and the colour of the whole section, in one step. The cans are the largest real
+ * things on the site. A sheet says how the flavour eats, who in the procession travels with it, and what it
+ * goes on, and nothing else.
  *
  * The three names are tabs, so the arrow keys move between them. With script off the tabs are not shown and
  * all three sheets are, one under another. That is why a sheet that is not chosen is marked `data-off` and not
@@ -65,12 +68,7 @@ export function Flavours() {
           </div>
           <h2 id="cans-title" className="title">
             <Said words={flavours.banner} />
-            {flavours.title.map((sentence, i) => (
-              <Fragment key={sentence}>
-                {i > 0 ? ' ' : null}
-                <span className={s.sentence}>{sentence}</span>
-              </Fragment>
-            ))}
+            {flavours.title}
           </h2>
         </header>
 
@@ -131,10 +129,12 @@ export function Flavours() {
                 <Pair {...can.name} />
               </h3>
               <p className={s.note}>{can.note}</p>
-              <p className={s.on}>
-                <b>{flavours.poursOn}</b> {can.on}.
+              <p className={`tag small ${s.escort}`}>
+                {flavours.with} the {postOf(can.escort).en.toLowerCase()}
               </p>
-              <p className={s.status}>{flavours.status}</p>
+              <p className={s.on}>
+                <b>{flavours.on}</b> {can.on}.
+              </p>
               <a className="btn main" href={`#${places.ticket}`}>
                 <Pair {...main} />
               </a>

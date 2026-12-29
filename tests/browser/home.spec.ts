@@ -175,6 +175,122 @@ for (const [name, device] of [['a phone', PHONE], ['a laptop', LAPTOP]] as const
   })
 }
 
+// ------------------------------------------------------------------------- what Diksha asked for on 29 December
+
+/** Anything that tells a visitor the cans cannot be bought yet. The site says they are on their way and no more. */
+const NOT_YET = /\bnot (?:on sale|out|packed|fixed|available)\b|\bnot yet\b|\bfirst lot\b|\breview copy\b|\bcoming soon\b|\bnothing to buy\b/i
+
+/** The words a visitor can see in one part of a page. Words that are only read out are left out. */
+function wordsSeen(page: Page, selector: string) {
+  return page.evaluate((within) => {
+    const copy = document.querySelector(within)!.cloneNode(true) as HTMLElement
+    copy.querySelectorAll('.sr-only, svg, script, style').forEach((node) => node.remove())
+    // innerText only knows what is drawn while the copy is in the page
+    copy.style.cssText = 'position:absolute;left:-99999px;top:0;width:1200px'
+    document.body.append(copy)
+    const words = copy.innerText.split(/\s+/).filter((word) => /[\p{L}\p{N}]/u.test(word))
+    copy.remove()
+    return words
+  }, selector)
+}
+
+test.describe('what was asked for on 29 December', () => {
+  test.use(LAPTOP)
+
+  for (const [name, path] of [...PAGES, ['the page for a wrong address', '/404.html']] as const) {
+    test(`${name} nowhere says that the cans cannot be bought yet`, async ({ page }) => {
+      await open(page, path)
+      // every answer unfolded, so that what is folded away is read too
+      await page.evaluate(() => document.querySelectorAll('details').forEach((each) => (each.open = true)))
+      expect((await page.locator('body').innerText()).match(NOT_YET)).toBeNull()
+      // and the last line of the page says the one thing that is said about when
+      await expect(page.locator('.hem-small')).toHaveText(/सवारी आ रही है\. The sawari is on its way\./)
+    })
+  }
+
+  test('the first screen prints the word and its four meanings, and the sections answer to them', async ({ page }) => {
+    await open(page)
+    await expect(page.locator('#top [lang=hi]', { hasText: /^सवारी$/ })).toBeVisible()
+    await expect(page.locator('#top ol > li')).toHaveCount(4)
+    await expect(page.locator('#top ol > li').nth(2)).toHaveText('everyone who comes along')
+    await expect(page.locator('#sawari-title')).toContainText('Everyone who comes along.')
+    await expect(page.locator('#top ol > li').nth(3)).toContainText('it is on its way')
+    await expect(page.locator('#last-stop .lead')).toContainText('It is on its way.')
+  })
+
+  test('every member of the procession is entered the same way, and nobody has a band to himself', async ({ page }) => {
+    await open(page)
+    const strip = page.getByRole('region', { name: 'The procession, member by member' })
+    await strip.scrollIntoViewIfNeeded()
+    const entries = await strip.locator('[data-stop]').evaluateAll((items) =>
+      items.map((item) => ({
+        id: (item as HTMLElement).dataset.member,
+        // what an entry is made of, in order: the same list for every member
+        parts: [...item.children].map((part) => part.tagName),
+        name: [...item.querySelectorAll('h3 .h, h3 .e')].map((el) => getComputedStyle(el).font),
+        post: item.querySelectorAll('p:nth-of-type(1) .tag .h, p:nth-of-type(1) .tag .e').length,
+        line: getComputedStyle(item.querySelector('p:last-of-type')!).font,
+        sentences: (item.querySelector('p:last-of-type')!.textContent ?? '').split(/\.\s|\.$/).filter(Boolean).length,
+      })),
+    )
+    expect(entries.map((entry) => entry.id)).toEqual(['tiger', 'umbrella', 'camel', 'moustache', 'fish', 'sun'])
+    for (const entry of entries) {
+      expect(entry.parts, entry.id).toEqual(['H3', 'P', 'P'])
+      expect(entry.name, entry.id).toEqual(entries[0]!.name)
+      expect(entry.post, entry.id).toBe(2)
+      expect(entry.line, entry.id).toBe(entries[0]!.line)
+      expect(entry.sentences, entry.id).toBe(2)
+    }
+    // every figure of the section is on the one strip: none is drawn anywhere else in it
+    expect(await page.locator('#sawari .piece:not(.banner)').count()).toBe(await strip.locator('.piece').count())
+    // and the three who are on the labels are drawn to one height, within a tenth
+    const heights = await strip.locator('.piece img').evaluateAll((imgs) =>
+      Object.fromEntries(
+        imgs
+          .map((img) => [(img as HTMLImageElement).currentSrc.match(/pictures\/([a-z-]+?)-\d+\./)?.[1] ?? '', img.getBoundingClientRect().height] as const)
+          .filter(([name]) => ['tiger', 'umbrella-man', 'moustache-man'].includes(name)),
+      ),
+    )
+    expect(Object.keys(heights).sort()).toEqual(['moustache-man', 'tiger', 'umbrella-man'])
+    const tallest = Math.max(...Object.values(heights))
+    for (const [figure, height] of Object.entries(heights)) expect(height / tallest, figure).toBeGreaterThan(0.9)
+  })
+
+  for (const [size, device] of [['a 320 px phone', SMALL_PHONE], ['a phone', PHONE], ['an upright tablet', TABLET], ['a 1024 px window', MID], ['a laptop', LAPTOP], ['a 1920 px screen', BIG]] as const) {
+    test.describe(`on ${size}`, () => {
+      test.use(device)
+      test('the three founders are pictured at one size, in three shapes', async ({ page }) => {
+        await open(page, FOUNDERS)
+        const windows = await page.locator('main li [class*=window]').evaluateAll((els) => els.map((el) => el.getBoundingClientRect()).map((box) => ({ area: box.width * box.height, shape: box.width / box.height })))
+        expect(windows).toHaveLength(3)
+        const largest = Math.max(...windows.map((each) => each.area))
+        for (const each of windows) expect(each.area / largest).toBeGreaterThan(0.97)
+        // three shapes: no two windows are within a tenth of each other's proportions
+        const shapes = windows.map((each) => each.shape).sort((a, b) => a - b)
+        expect(shapes[1]! / shapes[0]!).toBeGreaterThan(1.1)
+        expect(shapes[2]! / shapes[1]!).toBeGreaterThan(1.1)
+        // and the three names are set the same
+        const names = await page.locator('main li h2').evaluateAll((els) => els.map((el) => getComputedStyle(el).font))
+        expect(new Set(names).size).toBe(1)
+      })
+    })
+  }
+
+  test('the pages say it in few words', async ({ page }) => {
+    // On 26 December the homepage ran to 786 words a visitor could see, and its reading, the slip aside, to 727.
+    // The ceilings are a little above what the pages hold now, so a sentence can be mended without the check
+    // failing, and a paragraph cannot come back without it.
+    await open(page)
+    const all = (await wordsSeen(page, 'main')).length
+    const slip = (await wordsSeen(page, '[data-ticket]')).length
+    expect(all - slip).toBeLessThanOrEqual(470)
+    // no section but the procession, which has six entries, and the last, which has the slip, runs past sixty
+    for (const id of ['top', 'the-can', 'cans', 'bikaner', 'shops']) expect((await wordsSeen(page, `#${id}`)).length, id).toBeLessThanOrEqual(60)
+    await open(page, FOUNDERS)
+    expect((await wordsSeen(page, 'main')).length).toBeLessThanOrEqual(140)
+  })
+})
+
 // ------------------------------------------------------------------------- pictures and the reading
 
 /**
@@ -246,6 +362,10 @@ async function meetings(page: Page, within?: string): Promise<string[]> {
     }
   }, within)
   const lines = (await linesOfReading(page)).filter((line) => line.y >= where.top && line.y + line.h <= where.bottom && line.x < where.width && line.x + line.w > 0)
+  // The pointer is parked on the menu's bar, which is not looked at. Left where it last clicked, it comes to
+  // rest over whatever the page brings under it, and a button lifts when a pointer is over it. The browser
+  // notices that a moment after the page has moved, which can fall between the two photographs.
+  await page.mouse.move(2, 2)
   const photograph = async () => {
     // with a limit and a second try, so that a photograph that cannot be taken is reported and not waited for
     const take = () => page.screenshot({ animations: 'disabled', timeout: 15_000 })
@@ -594,7 +714,7 @@ test.describe('the slip on the built site', () => {
   test('is closed while there is no address to send a sign-up to, and offers no fields', async ({ page }) => {
     await open(page)
     const ticket = page.locator('#me-first')
-    await expect(ticket).toContainText('Sign-ups open soon.')
+    await expect(ticket).toContainText('The list opens soon.')
     await expect(ticket.locator('input')).toHaveCount(0)
   })
 })
@@ -603,7 +723,7 @@ test.describe('the slip on the built site', () => {
 
 test.describe('with motion turned down', () => {
   test.use({ ...LAPTOP, reducedMotion: 'reduce' })
-  test('the board stays on its first stop and no puppet moves', async ({ page }) => {
+  test('the board stays on its first line and no puppet moves', async ({ page }) => {
     await open(page)
     const board = page.locator('#top [class*=flap]')
     const first = await board.innerText()
@@ -616,7 +736,7 @@ test.describe('with motion turned down', () => {
 
 test.describe('with motion allowed', () => {
   test.use(LAPTOP)
-  test('the board turns to its next stop', async ({ page }) => {
+  test('the board turns to its next line', async ({ page }) => {
     await open(page)
     const board = page.locator('#top [class*=flap]')
     const first = await board.innerText()
@@ -634,7 +754,7 @@ for (const [name, device] of [['a phone', PHONE], ['a laptop', LAPTOP]] as const
       await expect(page.locator('.menu-toggle')).toBeHidden()
       await expect(page.locator('#cans [role=tablist]')).toBeHidden()
       // all three flavours' sheets show, one under another
-      for (const flavour of ['The hot one.', 'Mint, with a cool edge', 'The plain one']) await expect(page.locator('#cans').getByText(flavour)).toBeVisible()
+      for (const flavour of ['The hot one.', 'Mint, with a cool edge', 'the way Bikaner fries it']) await expect(page.locator('#cans').getByText(flavour)).toBeVisible()
       await expect(page.locator('#sawari button')).toHaveCount(2)
       for (const button of await page.locator('#sawari button').all()) await expect(button).toBeHidden()
       // the hem's menu is the way round the site
@@ -650,7 +770,7 @@ test.describe('an address that is not there', () => {
   test('gets a page with the menu, one plain sentence and the way home', async ({ page }) => {
     const response = await page.goto('/no-such-page/')
     expect(response?.status()).toBe(404)
-    await expect(page.locator('h1')).toHaveText(/The procession did not come this way\./)
+    await expect(page.locator('h1')).toHaveText(/The sawari did not come this way\./)
     await expect(page.locator('.masthead .menu a')).toHaveCount(5)
     await expect(page.locator('.masthead .menu a', { hasText: 'The cans' })).toHaveAttribute('href', '/#cans')
     await page.locator('main .btn', { hasText: 'Home' }).click()

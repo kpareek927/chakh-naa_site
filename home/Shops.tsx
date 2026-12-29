@@ -13,7 +13,8 @@ const UNIT = { desk: '0.0589vw', phone: '0.1vw' }
  * For shops. The one section built from top to bottom: cloud, falling bhujia, city. A stall stands in front of
  * the city with the three cans on it, because this is the part of the page a shopkeeper reads and a shelf is
  * what he is being asked for. The reading is on a sheet pinned to the sky; on a narrow window it comes under
- * the stall, on the city's own wall.
+ * the stall, on the city's own wall. One pen note is pinned to the cloud. It is the only place the site says
+ * why it rains here and nowhere on the road.
  */
 export function Shops() {
   return (
@@ -25,6 +26,7 @@ export function Shops() {
         <Piece name="cloud-band" sizes={drawn('cloud-band', UNIT)} className={s.cloudBand} />
         <Piece name="bolt" sizes={drawn('bolt', UNIT)} className={s.boltA} />
         <Piece name="bolt" sizes={drawn('bolt', UNIT)} className={s.boltB} />
+        <span className={`tag small ${s.note}`}>{shops.note}</span>
         <i className={`${s.post} ${s.postA}`} aria-hidden="true" />
         <i className={`${s.post} ${s.postB}`} aria-hidden="true" />
         <Piece name="shelf" sizes={drawn('shelf', UNIT, 1.42)} className={s.shelf} />

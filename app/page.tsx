@@ -13,9 +13,11 @@ import { TheCan } from '@/home/TheCan'
 export const metadata: Metadata = site.url ? { alternates: { canonical: '/' } } : {}
 
 /**
- * The homepage. It runs downward like any page: what it is, why a can, the three flavours, where it is made,
- * the world it travels in, a word to shops, and the slip. Each section is its own composition, in its own
- * folder under home/. The founders are not here: they have a page of their own.
+ * The homepage. It runs downward like any page, and it is one dictionary entry: the first screen prints the
+ * word सवारी with its four meanings, and the sections take them in order. What is ridden: the can. The one who
+ * rides: the three flavours. A procession: Bikaner, where it sets out, and everyone who comes along. An arrival:
+ * the shelf, and then the table. Each section is its own composition, in its own file under home/. The founders
+ * are not here: they have a page of their own.
  */
 export default function Home() {
   return (

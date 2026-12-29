@@ -11,12 +11,14 @@ import s from './sawari.module.css'
 const UNIT = { desk: '0.6px', phone: '0.5px' }
 
 /**
- * The rest of the procession, on one long strip that is travelled sideways: by swiping, by a trackpad, by the
- * arrow keys once it has the keyboard, or by the two buttons. Each member stands over its own entry, and the
- * strip comes to rest on an entry.
+ * The procession, on one long strip that is travelled sideways: by swiping, by a trackpad, by the arrow keys
+ * once it has the keyboard, or by the two buttons. It is met from its tail and travelled up to its head. Each
+ * member stands over its own entry, and the strip comes to rest on an entry.
  *
- * The figures overlap on purpose. The tiger's tail runs off the left of the page at one end and passes behind
- * the man with the umbrella at the other, so it is never seen to stop in mid-air.
+ * Every member has the same entry: a name, a post, the flavour it travels with where it has one, and one line.
+ * The three who are on the labels are drawn to the same height. The figures overlap on purpose: the tiger's
+ * tail runs off the left of the page at one end and passes behind the man with the umbrella at the other, so it
+ * is never seen to stop in mid-air.
  */
 export function CastRail() {
   const scroller = useRef<HTMLDivElement>(null)
@@ -70,22 +72,28 @@ export function CastRail() {
             <Piece name="tiger" sizes={drawn('tiger', UNIT)} className={s.tiger} />
             <Piece name="umbrella-man" sizes={drawn('umbrella-man', UNIT, 0.95)} className={s.umbrella} />
             <Piece name="camel" sizes={drawn('camel', UNIT, 2.1)} className={s.camel} puppet="bob" />
+            <Piece name="moustache-man" sizes={drawn('moustache-man', UNIT, 0.6)} className={s.moustache} />
             <Piece name="fish" sizes={drawn('fish', UNIT, 1.5)} className={`${s.fish} ${s.fishA}`} puppet="hop" />
             <Piece name="fish" sizes={drawn('fish', UNIT, 1.5)} className={`${s.fish} ${s.fishB}`} puppet="hop" />
             <Piece name="fish" sizes={drawn('fish', UNIT, 1.5)} className={`${s.fish} ${s.fishC}`} puppet="hop" />
             <Piece name="sun" sizes={drawn('sun', UNIT, 0.85)} className={s.sun} />
           </div>
           <ol className={s.entries}>
-            {cast.rail.map((member) => (
-              <li key={member.id} data-stop>
+            {cast.members.map((member) => (
+              <li key={member.id} data-stop data-member={member.id}>
                 <h3 className={s.member}>
                   <Pair {...member.name} />
                 </h3>
-                {member.with ? (
-                  <p className={`tag small ${s.with}`}>
-                    {cast.ridesWith} {member.with}
-                  </p>
-                ) : null}
+                <p className={s.posts}>
+                  <span className={`tag small ${s.post}`}>
+                    <Pair {...member.post} />
+                  </span>
+                  {member.with ? (
+                    <span className="tag small">
+                      {cast.with} {member.with}
+                    </span>
+                  ) : null}
+                </p>
                 <p className={s.about}>{member.text}</p>
               </li>
             ))}

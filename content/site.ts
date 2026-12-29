@@ -15,8 +15,12 @@ export const site = {
   /** The name, read as an instruction. Diksha has not confirmed this reading: see the README. */
   nameRead: { hi: 'चख ना', en: 'go on, taste' },
   madeIn: 'Made in Bikaner',
-  /** Said at the foot of every page until the goods exist. */
-  notYet: 'The cans are not on sale yet.',
+  /**
+   * What people say when a procession is coming down the street. It is the fourth sense of the word the site is
+   * built on, and it is also the news: the cans have set out and have not arrived. Said at the foot of every
+   * page, and at the head of the last section, in place of any notice that there is nothing to buy yet.
+   */
+  onItsWay: { hi: 'सवारी आ रही है.', en: 'The sawari is on its way.' },
 
   /** The site's own address, such as https://example.in, once it has one. While this is empty the pages ask
       search engines not to list them, so a preview address never ends up in search results. */
@@ -101,8 +105,8 @@ export const menu = [
 /** The page shown for an address that is not there. */
 export const lost = {
   banner: { hi: 'गलत मोड़', en: 'a wrong turn' },
-  title: 'The procession did not come this way.',
-  body: 'There is no page at this address. The procession is back on the homepage, and so is everything else.',
+  title: 'The sawari did not come this way.',
+  body: 'Nothing is at this address. It kept to the main road.',
 } as const
 
 export const chrome = {

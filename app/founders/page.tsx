@@ -20,12 +20,13 @@ export const metadata: Metadata = {
 
 /** How each portrait is cut for its window: which window, and how wide the drawing is beside the window. */
 const WINDOWS = ['rani', 'pudina', 'barsaat'] as const
-const PORTRAIT_SIZES = ['(min-width: 900px) 1000px, 760px', '(min-width: 900px) 1200px, 760px', '(min-width: 900px) 300px, 220px']
+const PORTRAIT_SIZES = ['(min-width: 900px) 1040px, 640px', '(min-width: 900px) 1220px, 740px', '(min-width: 900px) 320px, 200px']
 
 /**
  * The Founders page: the only place the founders are named. Three people, each pictured by the character on a
  * label, looking out of a window in that can's colour. The three windows are three shapes and the three rows
- * are set differently on purpose: this is a wall of portraits, not a row of cards.
+ * are set differently on purpose: this is a wall of portraits, not a row of cards. They are one size all the
+ * same: no founder's portrait is larger than another's.
  */
 export default function FoundersPage() {
   const main = site.selling ? buttons.getIt : buttons.meFirst
@@ -62,7 +63,7 @@ export default function FoundersPage() {
                       <Pic name={can.small} sizes="72px" alt={canWords.label(can.name.en, flavours.weights.small)} className={`real ${s.can}`} />
                       <p className={s.on}>{founders.on(person.can, person.as)}</p>
                     </div>
-                    {person.note ? <p className={s.note}>{person.note}</p> : <p className={`tag small ${s.gap}`}>{founders.gap(person.name)}</p>}
+                    {person.note ? <p className={s.note}>{person.note}</p> : null}
                   </div>
                 </li>
               )

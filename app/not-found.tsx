@@ -11,8 +11,8 @@ export const metadata: Metadata = { title: titled(`${lost.title.replace(/\.$/, '
 
 /**
  * The page for an address that is not there. It has the menu and the hem like any other, says plainly that
- * nothing is at this address, and gives the way home. The camel is on it because the camel is freight, and
- * freight is what gets lost.
+ * nothing is at this address, and gives the way home. The camel is on it because the camel sets the pace, and
+ * will not be hurried back.
  */
 export default function NotFound() {
   return (
