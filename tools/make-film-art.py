@@ -1,24 +1,21 @@
 #!/usr/bin/env python3
 """
-The film's own art, cut from the label paintings so the pour is drawn in the paintings' hand.
+Where the poured bhujia settles: the outline of the bhujia that is already in each label painting.
 
   python3 tools/make-film-art.py
 
 Writes
-  public/film/weave.webp        a seamless tile of the moustache's weave, combed one way; what gets poured
-  film/shapes.generated.json    for each world, the outline of the bhujia that is already in its painting,
-                                as fractions of the picture's width and height; what the pour settles into:
+  film/shapes.generated.json    for each world, the outlines as fractions of the picture's width and height:
                                 a moustache, what a tiger is drinking, and rain with a heap in an umbrella
 
-Nothing here is drawn by the script. The tile is quilted from patches of the painted moustache, and the outlines
-are traced from the paintings' own colours.
+Nothing here is drawn by the script. The outlines are traced from the paintings' own colours. What is poured is
+drawn in the browser, as strands (film/strands.ts).
 """
 import json, pathlib
 import numpy as np, cv2
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-rng = np.random.default_rng(7)
 
 def load(name):
     im = np.array(Image.open(ROOT / 'art' / 'drawings' / name).convert('RGBA'))
@@ -102,35 +99,6 @@ halves = sorted(lower, key=lambda i: -stats[i][4])[:2]
 moustache = np.isin(lab, halves)
 shapes = {'moustache-man': shape(moustache, 3.2, W, H)}
 
-# ------------------------------------------------------------------ the weave tile
-P, T = 150, 1024
-R = int(P * 0.72)                      # a turned patch has to stay inside the weave
-inner = cv2.erode(moustache.astype(np.uint8), ring(2 * R + 1))
-ys, xs = np.nonzero(inner)
-gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
-gx = cv2.Sobel(gray, cv2.CV_32F, 1, 0, ksize=3); gy = cv2.Sobel(gray, cv2.CV_32F, 0, 1, ksize=3)
-k = (61, 61)
-Jxx, Jyy, Jxy = (cv2.GaussianBlur(q, k, 0) for q in (gx * gx, gy * gy, gx * gy))
-flow = 0.5 * np.arctan2(2 * Jxy, Jxx - Jyy) + np.pi / 2      # the strands run across the gradient
-yy, xx = np.mgrid[0:P, 0:P]
-stamp = np.clip((P / 2 - np.hypot(xx - P / 2 + 0.5, yy - P / 2 + 0.5)) / 30, 0, 1)[..., None].astype(np.float32)
-tile = np.zeros((T, T, 3), np.float32)
-cells = [(cx, cy) for cy in range(0, T, 64) for cx in range(0, T, 64)]
-rng.shuffle(cells)
-for cx, cy in cells * 2:
-    i = rng.integers(len(ys)); px, py = int(xs[i]), int(ys[i])
-    M = cv2.getRotationMatrix2D((float(px), float(py)), float(np.degrees(flow[py, px])), 1.0)
-    M[0, 2] += P / 2 - px; M[1, 2] += P / 2 - py
-    patch = cv2.warpAffine(rgb, M, (P, P), flags=cv2.INTER_CUBIC).astype(np.float32)
-    if rng.random() < 0.5:
-        patch = patch[:, ::-1]
-    yi = (np.arange(P) + cy + rng.integers(-20, 21) - P // 2) % T
-    xi = (np.arange(P) + cx + rng.integers(-20, 21) - P // 2) % T
-    tile[np.ix_(yi, xi)] = tile[np.ix_(yi, xi)] * (1 - stamp) + patch * stamp
-(ROOT / 'public' / 'film').mkdir(parents=True, exist_ok=True)
-Image.fromarray(np.clip(tile, 0, 255).astype(np.uint8)).save(ROOT / 'public' / 'film' / 'weave.webp', quality=80, method=6)
-mean = np.clip(tile, 0, 255).reshape(-1, 3).mean(0).astype(int).tolist()
-
 # ------------------------------------------------------------------ what the tiger is drinking
 rgb, a, h, s, v = load('tiger.png')
 H, W = a.shape
@@ -163,7 +131,6 @@ keep = [i for i in range(1, n) if stats[i][4] >= 60]
 shapes['rain-scene'] = shape(np.isin(lab, keep), 1.5, W, H, lead=40)
 
 (ROOT / 'film').mkdir(exist_ok=True)
-(ROOT / 'film' / 'shapes.generated.json').write_text(json.dumps({'weave': {'size': T, 'mean': mean}, 'shapes': shapes}, separators=(',', ':')) + '\n')
+(ROOT / 'film' / 'shapes.generated.json').write_text(json.dumps({'shapes': shapes}, separators=(',', ':')) + '\n')
 for name, sh in shapes.items():
     print(name, 'fine', len(sh['fine']), 'outlines', sum(len(p) // 2 for p in sh['fine']), 'points; coarse', len(sh['coarse']), 'outlines', sum(len(p) // 2 for p in sh['coarse']), 'points; lead', sh['lead'], '; lines', len(sh['lines']['paths']), 'of width', sh['lines']['width'], 'with', sum(len(p) // 2 for p in sh['lines']['paths']), 'points')
-print('weave mean rgb', mean, 'tile bytes', (ROOT / 'public' / 'film' / 'weave.webp').stat().st_size)

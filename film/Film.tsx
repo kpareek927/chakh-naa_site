@@ -1,11 +1,10 @@
 'use client'
 
 import { useEffect, useRef, type CSSProperties } from 'react'
-import { preload } from 'react-dom'
 import { WhatsAppButton } from '@/carriers/Button'
 import { cans } from '@/content/cans'
 import { hero } from '@/content/home'
-import { buttons, FILES } from '@/content/site'
+import { buttons } from '@/content/site'
 import { messages } from '@/content/whatsapp'
 import { Pic } from '@/pictures/Piece'
 import type { PieceName } from '@/pictures/register'
@@ -17,7 +16,8 @@ import s from './film.module.css'
 /**
  * The homepage as one take. Scrolling pours a can. The heap rises until the screen is all bhujia, and then the
  * bhujia settles into the bhujia that was already painted in the next flavour's picture: it turns out to be a
- * man's moustache, or what a tiger is tipping into his mouth. Nothing on the page says so. The visitor finds it.
+ * man's moustache, what a tiger is tipping into his mouth, or rain. Nothing on the page says so. The visitor
+ * finds it.
  *
  * Everything that moves is a function of how far the page has been scrolled, so the film runs backwards as well
  * as forwards and stops when the finger stops.
@@ -31,8 +31,6 @@ type World = {
   painting: PieceName
   /** the painting's own bhujia, traced by tools/make-film-art.py */
   shape: keyof typeof art.shapes
-  /** the painting draws a maroon edge round its bhujia, so the poured mass keeps its edge to the end */
-  rim: boolean
   /** how the mass closes in: higher spends longer near the paint (see standOff) */
   power: number
   /** how wide the painting is drawn at its closest, for the browser to choose a file by */
@@ -40,9 +38,9 @@ type World = {
   ground: string
 }
 const WORLDS: readonly World[] = [
-  { id: 'peri-peri', painting: 'moustache-man', shape: 'moustache-man', rim: true, power: 1.7, sizes: '(min-width: 900px) 170vw, 190vw', ground: s.peri ?? '' },
-  { id: 'pudina', painting: 'tiger', shape: 'tiger', rim: false, power: 1.7, sizes: '(min-width: 900px) 240vw, 270vw', ground: s.pudina ?? '' },
-  { id: 'classic', painting: 'rain-scene', shape: 'rain-scene', rim: false, power: 3, sizes: '(min-width: 900px) 112vw, 200vw', ground: s.classic ?? '' },
+  { id: 'peri-peri', painting: 'moustache-man', shape: 'moustache-man', power: 1.7, sizes: '(min-width: 900px) 170vw, 190vw', ground: s.peri ?? '' },
+  { id: 'pudina', painting: 'tiger', shape: 'tiger', power: 1.7, sizes: '(min-width: 900px) 240vw, 270vw', ground: s.pudina ?? '' },
+  { id: 'classic', painting: 'rain-scene', shape: 'rain-scene', power: 3, sizes: '(min-width: 900px) 112vw, 200vw', ground: s.classic ?? '' },
 ]
 const SCREENS = screens(WORLDS.length)
 
@@ -58,15 +56,14 @@ const SHAPES: Record<World['shape'], Shape> = {
   tiger: shapeOf(art.shapes.tiger),
   'rain-scene': shapeOf(art.shapes['rain-scene']),
 }
-/** The weave tile is the moustache's weave at the size it was painted, so this is the width that matches it. */
-const PAINTED_WIDTH = art.shapes['moustache-man'].size[0] ?? 3550
-
 /** A tipped can: the angle it pours at, and which way its body then points on the stage. */
 const TIP = -125
 const BODY = { x: Math.sin((-TIP * Math.PI) / 180), y: Math.cos((-TIP * Math.PI) / 180) }
 /** The can render is 733 by 2183. The stream leaves just inside the low end of its lid. */
 const CAN = 733 / 2183
 const LIP = { x: 0.12 * CAN, y: 0.026 }
+/** A strand of fine bhujia against the can it pours from: about a seventieth of the can's width. */
+const strandFor = (canWidth: number) => Math.max(2.2, Math.min(5, canWidth / 70))
 
 type Pose = { x: number; y: number; turn: number; h: number }
 type Shot = {
@@ -88,8 +85,6 @@ type Shot = {
 
 export function Film() {
   const film = useRef<HTMLDivElement>(null)
-  // what gets poured is asked for with the page, so the first scroll has something to pour
-  preload(`${FILES}/film/weave.webp`, { as: 'image' })
 
   useEffect(() => {
     const root = film.current
@@ -102,18 +97,13 @@ export function Film() {
     const scenes = WORLDS.map((w) => root.querySelector<HTMLElement>(`[data-scene="${w.id}"]`))
     if (!stage || !canvas || !pourer || !top || scenes.some((el) => !el)) return
 
-    let pour: Pour | null = null
-    let dead = false
-    const tile = new Image()
-    tile.decoding = 'async'
-    tile.src = `${FILES}/film/weave.webp`
+    const pour: Pour | null = createPour(canvas)
 
     let W = 0
     let H = 0
     let shots: (Shot | null)[] = []
     let stand: Pose = { x: 0, y: 0, turn: 0, h: 0 }
     let tipped: Pose = { x: 0, y: 0, turn: TIP, h: 0 }
-    let weaveRest = 0.45
 
     /** Where the camera has the painting, from the start (0) to its rest (1). */
     const frameOf = (shot: Shot, z: number) => {
@@ -177,9 +167,7 @@ export function Film() {
         shot.reach = Math.sqrt(shot.reach) * 1.04 + 12
         return shot
       })
-      const first = shots[0]
-      if (first) weaveRest = first.box.w / PAINTED_WIDTH
-      pour?.resize(W, H)
+      pour?.resize(W, H, strandFor(tipped.h * CAN))
       pourer.style.height = `${tipped.h.toFixed(1)}px`
     }
 
@@ -283,17 +271,13 @@ export function Film() {
         flow: tau * 7,
         heap: k >= 0 && tau < AT.heap[1] ? share : 0,
         mid,
-        weave: at ? { scale: weaveRest * at.scale, x: at.box.x, y: at.box.y } : { scale: weaveRest, x: 0, y: 0 },
+        // the tangle is poured at its own size and draws back with the camera
+        lay: at && shot ? { scale: at.scale / shot.macro, x: at.box.x, y: at.box.y } : { scale: 1, x: 0, y: 0 },
         full: k >= 0 && tau >= AT.heap[1] && tau < AT.settle[0],
         mass: null,
       }
       if (k >= 0 && shot && world && at && tau >= AT.settle[0]) {
-        const off = shot.reach * standOff(settle, world.power)
-        const edge = Math.max(2.5, Math.min(4.5, W * 0.003))
-        // where the painting gives its bhujia no edge, the poured mass loses its own as it arrives: for many
-        // small shapes, before they come apart from one another
-        const shape = SHAPES[world.shape]
-        f.mass = { shape, box: at.box, off, outline: world.rim ? edge : edge * clamp01((off - shape.lead * at.box.w) / 14) }
+        f.mass = { shape: SHAPES[world.shape], box: at.box, off: shot.reach * standOff(settle, world.power) }
       }
       pour.draw(f)
       canvas.style.opacity = k >= 0 && tau > AT.clear[0] ? (1 - seg(tau, AT.clear)).toFixed(3) : '1'
@@ -309,14 +293,6 @@ export function Film() {
     root.dataset.film = 'on'
     measure()
     draw()
-    const begin = () => {
-      if (dead) return
-      pour = createPour(canvas, tile)
-      pour?.resize(W, H)
-      ask()
-    }
-    if (tile.complete && tile.naturalWidth) begin()
-    else tile.addEventListener('load', begin, { once: true })
     // someone who tabs into a scene that is not up is taken to it
     const follow = (event: FocusEvent) => {
       const scene = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-scene]') : null
@@ -332,12 +308,10 @@ export function Film() {
     window.addEventListener('scroll', ask, { passive: true })
     window.addEventListener('resize', again)
     return () => {
-      dead = true
       cancelAnimationFrame(frame)
       root.removeEventListener('focusin', follow)
       window.removeEventListener('scroll', ask)
       window.removeEventListener('resize', again)
-      tile.removeEventListener('load', begin)
       delete root.dataset.film
     }
   }, [])
