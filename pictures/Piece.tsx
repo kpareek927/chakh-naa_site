@@ -1,10 +1,16 @@
 import type { CSSProperties } from 'react'
 import { FILES, REVIEW } from '@/content/site'
+import { fileOf, type Format } from './files.mts'
 import { GEOMETRY, REGISTER, type PieceName } from './register'
 
+/** Where one of a piece's files is kept. */
+function address(name: PieceName, width: number, format: Format) {
+  return `${FILES}/pictures/${fileOf(name, width, GEOMETRY[name].mark, format)}`
+}
+
 /** A piece's sources at every size it was cut to. The browser takes the smallest one that is sharp enough. */
-function sources(name: PieceName, format: 'avif' | 'webp') {
-  return GEOMETRY[name].widths.map((w) => `${FILES}/pictures/${name}-${w}.${format} ${w}w`).join(', ')
+function sources(name: PieceName, format: Format) {
+  return GEOMETRY[name].widths.map((w) => `${address(name, w, format)} ${w}w`).join(', ')
 }
 
 /**
@@ -41,7 +47,7 @@ export function Pic({ name, sizes, alt = '', priority = false, className = '' }:
       {/* a review build carries the WebP files only: not every place a review copy is put takes AVIF */}
       {REVIEW ? null : <source type="image/avif" srcSet={sources(name, 'avif')} sizes={sizes} />}
       <img
-        src={`${FILES}/pictures/${name}-${middle}.webp`}
+        src={address(name, middle ?? g.widths[0] ?? 0, 'webp')}
         srcSet={sources(name, 'webp')}
         sizes={sizes}
         alt={alt}

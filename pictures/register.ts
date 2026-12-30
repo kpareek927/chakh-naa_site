@@ -8,7 +8,8 @@ import manifest from './manifest.generated.json'
 
 export type PieceName = keyof typeof register
 export type PictureEntry = { kind: 'drawing' | 'real'; standIn: string | null }
-export type PieceGeometry = { w: number; h: number; ox: number; oy: number; widths: number[] }
+/** `mark` is part of the name of every file the piece was cut to: see files.mts. */
+export type PieceGeometry = { w: number; h: number; ox: number; oy: number; widths: number[]; mark: string }
 
 export const REGISTER: Record<PieceName, PictureEntry> = register as Record<PieceName, PictureEntry>
 export const GEOMETRY: Record<PieceName, PieceGeometry> = manifest

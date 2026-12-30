@@ -553,6 +553,19 @@ test.describe('what was asked for on 30 December', () => {
       expect(await allWords(page), where.path).not.toMatch(/\bnot (?:on sale|out|packed|fixed|available)\b|\bnot yet\b|\bfirst lot\b|\breview copy\b|\bcoming soon\b|\bnothing to buy\b|\bwaiting list\b/i)
     }
   })
+
+  // A browser may keep a file for ten minutes where the review copy is served. The painting of the moustache
+  // was redrawn and kept its address, and she was shown the old one under the new page.
+  test('every picture is asked for at an address that changes when the picture does', async ({ page }) => {
+    for (const where of [...PAGES.map((p) => p.path), LOST]) {
+      await open(page, where)
+      const asked = await page.evaluate(() =>
+        [...document.querySelectorAll('img, source')].flatMap((el) => [el.getAttribute('src'), ...(el.getAttribute('srcset') ?? '').split(',')].map((part) => (part ?? '').trim().split(/\s+/)[0] ?? '').filter((address) => address.includes('/pictures/'))),
+      )
+      expect(asked.length, where).toBeGreaterThan(0)
+      expect(asked.filter((address) => !/\/pictures\/[a-z0-9-]+-\d+\.[0-9a-f]{8}\.(?:webp|avif)$/.test(address)), where).toEqual([])
+    }
+  })
 })
 
 // ------------------------------------------------------------------------------------------- the menu

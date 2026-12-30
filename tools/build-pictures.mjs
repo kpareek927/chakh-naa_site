@@ -3,12 +3,16 @@
 //   node tools/build-pictures.mjs
 //
 // Reads  art/drawings/*.png (with art/drawings/pieces.json) and art/cut-outs/*.png
-// Writes public/pictures/<name>-<width>.avif and .webp, and pictures/manifest.generated.json
-// Originals are never changed. Outputs that are newer than their original are left alone.
+// Writes public/pictures/<name>-<width>.<mark>.avif and .webp, and pictures/manifest.generated.json
+// Originals are never changed. The mark comes from the original (tools/picture-mark.mts), so a picture that
+// changes gets new addresses (pictures/files.mts says why). A file that is already there is left alone: its
+// name says what it was cut from.
 import { mkdir, readFile, readdir, stat, unlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+import { fileOf } from '../pictures/files.mts'
+import { markOf } from './picture-mark.mts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const out = path.join(root, 'public', 'pictures')
@@ -55,29 +59,29 @@ for (const src of sources) {
   let widths = DENSITIES.map((d) => Math.round(src.w * d)).filter((w) => w <= master)
   if (!widths.length || src.large || src.w * DENSITIES.at(-1) > master) widths.push(master)
   widths = [...new Set(widths)].sort((a, b) => a - b)
-  manifest[src.name] = { w: src.w, h: src.h, ox: src.ox, oy: src.oy, widths }
+  const mark = markOf(await readFile(src.file))
+  manifest[src.name] = { w: src.w, h: src.h, ox: src.ox, oy: src.oy, widths, mark }
 
-  const srcTime = (await stat(src.file)).mtimeMs
   // label art and the cans carry paper texture; script-drawn pieces are flat colour
   const textured = REGISTER[src.name].kind === 'real' || REGISTER[src.name].standIn?.startsWith('Cut from')
   for (const width of widths) {
-    const base = path.join(out, `${src.name}-${width}`)
-    const fresh = await Promise.all(['avif', 'webp'].map((f) => stat(`${base}.${f}`).then((s) => s.mtimeMs > srcTime, () => false)))
-    if (fresh.every(Boolean)) continue
+    const [avif, webp] = ['avif', 'webp'].map((format) => path.join(out, fileOf(src.name, width, mark, format)))
+    const there = await Promise.all([avif, webp].map((file) => stat(file).then(() => true, () => false)))
+    if (there.every(Boolean)) continue
     const resized = await sharp(src.file).resize({ width, withoutEnlargement: true }).png().toBuffer()
-    await sharp(resized).avif({ quality: textured ? 50 : 64, effort: 3, chromaSubsampling: '4:4:4' }).toFile(`${base}.avif`)
+    await sharp(resized).avif({ quality: textured ? 50 : 64, effort: 3, chromaSubsampling: '4:4:4' }).toFile(avif)
     const lossy = await sharp(resized).webp({ quality: 84, alphaQuality: 100, effort: 4 }).toBuffer()
     // a flat drawing is often smaller, and always sharper, without loss: keep whichever weighs less
     const lossless = textured ? null : await sharp(resized).webp({ lossless: true, effort: 4 }).toBuffer()
-    await writeFile(`${base}.webp`, lossless && lossless.length < lossy.length ? lossless : lossy)
+    await writeFile(webp, lossless && lossless.length < lossy.length ? lossless : lossy)
     made += 2
   }
 }
 
 await writeFile(path.join(root, 'pictures', 'manifest.generated.json'), JSON.stringify(manifest, null, 2) + '\n')
 
-// a picture that changed size leaves its old files behind: clear out whatever the manifest no longer names
-const wanted = new Set(Object.entries(manifest).flatMap(([name, m]) => m.widths.flatMap((w) => [`${name}-${w}.avif`, `${name}-${w}.webp`])))
+// a picture that changed leaves its old files behind: clear out whatever the manifest no longer names
+const wanted = new Set(Object.entries(manifest).flatMap(([name, m]) => m.widths.flatMap((w) => [fileOf(name, w, m.mark, 'avif'), fileOf(name, w, m.mark, 'webp')])))
 for (const file of await readdir(out)) if (!wanted.has(file)) await unlink(path.join(out, file))
 
 const standIns = Object.entries(REGISTER).filter(([, e]) => e.standIn)

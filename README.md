@@ -113,7 +113,7 @@ The browser checks and the screenshots need Google Chrome on the machine.
 
 ## The checks
 
-- Unit tests (`tests/*.test.ts`, 24 of them) cover what can be worked out without a browser: the timeline of a pour, how far the mass must stand off to cover a stage, bringing a can forward, the order the dishes are topped in, the arc from the can to a dish, the strands, the menu, and the WhatsApp links.
+- Unit tests (`tests/*.test.ts`, 29 of them) cover what can be worked out without a browser: the timeline of a pour, how far the mass must stand off to cover a stage, bringing a can forward, the order the dishes are topped in, the arc from the can to a dish, the strands, the menu, the WhatsApp links, how picture files are named, and that the moustache on the two Peri Peri cans is drawn in fine strands.
 - Browser checks (`tests/browser/site.spec.ts`) run on the built site, at a phone and a laptop and, for fit, at seven sizes from 360 to 1920 px. For every page: it opens under its own name and loads everything it asks for; nothing hangs off its edge; every pour settles, the canvas clears and the words are shown; the keyboard reaches every button and each is on the screen when reached; an accessibility scan passes; and with motion turned down or script off it is a plain page that can all be read. For each page's own idea: the homepage's lockups, the six cans and each flavour brought forward alone, the can that never lies over a dish's name, the year, the three portraits, the stack. And the rules in "The world and the voice".
 - `tests/browser/review.spec.ts` runs on the review build from a folder two levels below the root of an address, and fails if a page asks for anything from outside its folder.
 
@@ -168,11 +168,13 @@ for item in $(ls -A | grep -vxE 'v[1-5]|\.git|\.nojekyll'); do git mv "$item" v5
 
 On Windows, run these in Git Bash. GitHub puts the new copy up within a minute or two. To take the public copy down, delete the `gh-pages` branch or switch Pages off under the repository's Settings.
 
+GitHub lets a browser keep any file for ten minutes without asking for it again. Someone who opened the address a few minutes before a renewal can be shown the page their browser kept, so hand the address out with something new after a question mark (`.../chakh-naa_site/?v=2`): a browser treats that as a page it has never seen. On 30 December Diksha was shown the fourth version's page for some minutes after the fifth had gone up, and asked where the pour was. Pictures are safe from this by their names: see "Stand-ins".
+
 ## Before the site goes public
 
 - `content/site.ts` has `url: ''`. While it is empty, every page asks search engines not to list it. Set it to the site's address on the day it has one.
 - The WhatsApp number is live in every copy of the site. Someone has to be answering it from the day an address is passed round.
-- Every picture is still a stand-in. See below. The cans' own labels still carry the woven moustache: only the site's painting was redrawn in fine strands.
+- Every picture is still a stand-in. See below. The six print labels still carry the woven moustache: the site's painting and its two Peri Peri cans were redrawn in fine strands, and the labels for print were not.
 - Koustubh has not yet read the Hindi. New in this version: बीकानेर में बनी, हम तीन, दुकान में रखो as a page's order, and the list on the On everything page (पोहा, चाट, भेल, खिचड़ी, दही-चावल, उपमा, दाल-चावल, सैंडविच, सीधा मुँह में).
 - The founders have not yet seen the three lines written about them (`content/pages.ts`).
 - Diksha has not yet gone through the list of what it goes on (`content/pages.ts`), or the wording of the three WhatsApp messages (`content/whatsapp.ts`).
@@ -196,7 +198,7 @@ On Windows, run these in Git Bash. GitHub puts the new copy up within a minute o
 | `chrome/` | What frames every page: the menu, the hem, and the shell that puts them round a page |
 | `pictures/` | The picture component and the register of every picture |
 | `content/` | Every word on the site, Hindi and English side by side. `home.ts` and `pages.ts` hold the pages' words, `cans.ts` the flavours, `whatsapp.ts` the messages |
-| `art/` | Originals. `sources/`, `label-art/`, `cut-outs/` and `fonts/` are as delivered and never edited by hand. `drawings/` holds what the site cuts its pictures from |
+| `art/` | Originals. `sources/`, `label-art/`, `cut-outs/` and `fonts/` are as delivered and never edited by hand. `drawings/` holds what the site cuts its pictures from. `sources/` also keeps what has been replaced: the painting and the two Peri Peri cans with the woven moustache |
 | `public/pictures/` | Sized pictures, written by `npm run pictures`. Not committed |
 | `tools/` | The scripts that cut pictures and typefaces, trace the paintings, draw in strands, make the review build, and serve a built site |
 | `tests/` | Unit tests, browser checks and the screenshot script |
@@ -209,6 +211,10 @@ Lengths inside a scene are in container units: 1cqw is a hundredth of the stage'
 Every picture on the site holds the place of art that does not exist yet: the artist's reworked drawings, and photographs of the real cans. Each is flagged in `pictures/register.json` with a line saying what replaces it, and `npm run pictures -- --stand-ins` prints the list. Nothing on that list should go live without a decision.
 
 Twelve pictures are on the site. Three are cut from the label art: the moustache man, the tiger, and the rain over the city with the man and his umbrella. Six are renders of the cans. The year is drawn by script in strands. The fish on the seam under the menu and the camel on the page for a wrong address are small drawings made by script in the hand of the labels. Fifteen more pictures from earlier versions are still in the register and are not on any page.
+
+The two Peri Peri cans in `art/cut-outs/` were delivered a second time on 30 December 2026. Diksha had asked for the moustache in the fine texture, the painting was redrawn, and the cans still showed the label's fat weave beside it: "also the moustache is not fixed?" The moustache was redrawn in strands on the flat print label and both cans were rendered again by the script that made the first six, which gives back the first cans exactly from the first labels, so nothing but the moustache differs. That work is kept with the labels, not in this repository (`scripts/fine7.py` there). The first two cans are in `art/sources/` as `chakh-naa-peri-peri-200g-woven.png` and `-100g-woven.png`.
+
+A picture's files carry a mark of their original in their names: `can-peri-peri-200g-733.7d922302.webp`. `tools/picture-mark.mts` makes the mark and `pictures/files.mts` says why: a picture that changes must not keep its address, or a browser goes on showing the one it kept. Change `RECIPE` in `tools/picture-mark.mts` if the way pictures are cut changes.
 
 To replace a drawing, put the new PNG, on a clear ground, in `art/drawings/` under the same name, set its size and origin in `art/drawings/pieces.json` in units, and run `npm run pictures`. If it is one the pour settles into, run `python3 tools/make-film-art.py` as well, so that the bhujia settles into the new picture's own bhujia.
 
