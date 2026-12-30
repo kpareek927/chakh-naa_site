@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import { share, site } from '../../content/site.ts'
 
 /**
  * The browser checks for the fifth version: six pages, each opening with a pour. They run against the built
@@ -728,6 +729,50 @@ for (const [name, use] of [['with motion turned down', { reducedMotion: 'reduce'
 }
 
 // ------------------------------------------------------------------------------------------- an address that is not there
+
+// ------------------------------------------------------------------------------------------- the site's own address
+
+test.describe('what search engines and shared links are given', () => {
+  for (const where of PAGES) {
+    test(site.url ? `${where.name} gives its own address, its own name and the picture` : `${where.name} asks not to be listed until the site has an address`, async ({ request }) => {
+      const html = await (await request.get(where.path)).text()
+      const said = (name: string) => [...html.matchAll(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`, 'g'))].map((found) => found[1])
+      expect(said('og:title')).toEqual([where.tab])
+      expect(said('og:description')).toEqual(said('description'))
+      expect(html).not.toContain('localhost')
+      if (!site.url) {
+        expect(said('robots')).toEqual(['noindex, nofollow'])
+        expect(said('og:image')).toEqual([])
+        return
+      }
+      const whole = new URL(where.path, site.url).href
+      expect(said('robots')).toEqual([])
+      expect(html.match(/<link rel="canonical" href="([^"]*)"/)?.[1]).toBe(whole)
+      expect(said('og:url')).toEqual([whole])
+      expect(said('og:image')).toEqual([site.url + share.file])
+      expect(said('twitter:card')).toEqual(['summary_large_image'])
+    })
+  }
+
+  test('the list of pages names every page once the site has an address, and nothing before', async ({ request }) => {
+    const listed = [...(await (await request.get('/sitemap.xml')).text()).matchAll(/<loc>([^<]*)<\/loc>/g)].map((found) => found[1])
+    expect(listed.sort()).toEqual(site.url ? PAGES.map((where) => site.url + where.path).sort() : [])
+    const robots = await (await request.get('/robots.txt')).text()
+    expect(robots).not.toContain('Disallow')
+    expect(robots.includes(`Sitemap: ${site.url}/sitemap.xml`)).toBe(site.url !== '')
+  })
+
+  test('the picture sent with a link is there, at the size it is said to be', async ({ page }) => {
+    await page.goto('/')
+    const size = await page.evaluate(async (file) => {
+      const picture = new Image()
+      picture.src = file
+      await picture.decode()
+      return { width: picture.naturalWidth, height: picture.naturalHeight }
+    }, share.file)
+    expect(size).toEqual({ width: share.width, height: share.height })
+  })
+})
 
 test.describe('an address that is not there', () => {
   test.use(LAPTOP)

@@ -15,8 +15,9 @@ export const site = {
   /** The rubber stamp: capitals round the top, Hindi across the middle. Diksha: "Use made in bikaner". */
   stamp: { top: 'MADE IN BIKANER', mid: 'बीकानेर' },
 
-  /** The site's own address, such as https://example.in, once it has one. While this is empty the pages ask
-      search engines not to list them, so a preview address never ends up in search results. */
+  /** The site's own address, such as https://example.in, once it has one: no slash at the end. While this is empty
+      the pages ask search engines not to list them, so a preview address never ends up in search results. Filling
+      it in is the whole switch: see "Putting it on its own address" in the README. */
   url: '' as string,
 } as const
 
@@ -37,6 +38,20 @@ export const whatsapp = {
  * See "Looking at it before launch" in the README.
  */
 export const REVIEW = process.env.NEXT_PUBLIC_REVIEW === '1'
+
+/** The address the pages may give as their own. A review copy has none, even once the real site does. */
+export const ADDRESS: string = REVIEW ? '' : site.url
+
+/**
+ * The picture that comes up with the address when it is sent to someone, as on WhatsApp. It is drawn by
+ * tools/make-share-picture.mjs from the cans in art/cut-outs/.
+ */
+export const share = {
+  file: '/share/three-cans.jpg',
+  width: 1200,
+  height: 630,
+  picture: 'Three small cans of Chakh-Naa, one of each flavour.',
+} as const
 
 /** Where the site's own files are, seen from the page: the root of its address, except in a review build. */
 export const FILES = REVIEW ? '.' : ''
@@ -74,7 +89,7 @@ export const buttons = {
   stockIt: { hi: 'दुकान में रखो', en: 'Stock it' },
   menu: { hi: 'मेन्यू', en: 'Menu' },
   close: { hi: 'बंद करो', en: 'Close' },
-  home: { hi: 'घर', en: 'Home' },
+  home: { hi: 'होम', en: 'Home' },
 } as const satisfies Record<string, Both>
 
 /** The menu at the top of every page, in order. Each row is a page. */
@@ -98,7 +113,7 @@ export const titles: Record<PageId, string> = {
 
 /** The page shown for an address that is not there. */
 export const lost = {
-  order: { hi: 'गलत पता', en: 'wrong address' },
+  order: { hi: 'ग़लत पता', en: 'wrong address' },
   title: 'No bhujia here.',
   body: 'Nothing is at this address.',
 } as const

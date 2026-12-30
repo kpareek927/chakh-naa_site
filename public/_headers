@@ -1,0 +1,12 @@
+# How long a browser may keep a file, in the form Cloudflare Pages reads. Other hosts ignore this file.
+# These have names that change when what is in them changes, so they can be kept for good.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+/pictures/*
+  Cache-Control: public, max-age=31536000, immutable
+# The typefaces keep their names, so they are asked for again after a week.
+/fonts/*
+  Cache-Control: public, max-age=604800
+# The host's own spare address for the site is not for search engines.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex

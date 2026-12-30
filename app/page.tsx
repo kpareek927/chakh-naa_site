@@ -1,6 +1,9 @@
-import { Shell } from '@/chrome/Shell'
+import { Shell, about } from '@/chrome/Shell'
+import { site } from '@/content/site'
 import { Film } from '@/film/Film'
 import { GetIt } from '@/home/GetIt'
+
+export const metadata = about('home', site.description)
 
 /**
  * The homepage: one take. A can stays on the screen and scrolling pours it, and each pour turns out to be the

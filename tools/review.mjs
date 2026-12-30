@@ -57,8 +57,9 @@ if (built.status !== 0) process.exit(built.status ?? 1)
 
 // 2. Leave out what a review copy never asks for: the AVIF pictures (its pages name the WebP ones), the
 //    files Next.js writes for moving from page to page and for its older router (their names start with an
-//    underscore or end in .txt), and the page for an address that is not there.
-const unused = (file) => /\.(avif|txt)$/.test(file) || /^404\.html$/.test(file) || file.split('/').some((part) => part !== '_next' && part.startsWith('_'))
+//    underscore or end in .txt), the page for an address that is not there, and what only the real address needs:
+//    the list of pages for search engines and the picture that is sent with a link.
+const unused = (file) => /\.(avif|txt)$/.test(file) || /^(404\.html|sitemap\.xml|share\/.*)$/.test(file) || file.split('/').some((part) => part !== '_next' && part.startsWith('_'))
 const removed = files().filter(unused)
 for (const file of removed) rmSync(path.join(review, file))
 const scriptsGone = removed.filter((file) => file.endsWith('.js')).map((file) => path.posix.basename(file))

@@ -103,6 +103,7 @@ npm run dev
 | `npm run review` | Cut pictures, build a review copy into `review/`. See "Looking at it before launch" |
 | `node tools/serve-out.mjs` | Serve the built site in `out/` on http://localhost:4173. `node tools/serve-out.mjs 4174 review` serves the review copy on http://localhost:4174 |
 | `npm run pictures` | Cut pictures only. Add `-- --stand-ins` to list every stand-in |
+| `node tools/make-share-picture.mjs` | Draw the picture that comes up when the site's address is sent to someone |
 | `npm run typecheck` | Type check |
 | `npm run lint` | Lint |
 | `npm test` | Unit tests |
@@ -113,8 +114,8 @@ The browser checks and the screenshots need Google Chrome on the machine.
 
 ## The checks
 
-- Unit tests (`tests/*.test.ts`, 29 of them) cover what can be worked out without a browser: the timeline of a pour, how far the mass must stand off to cover a stage, bringing a can forward, the order the dishes are topped in, the arc from the can to a dish, the strands, the menu, the WhatsApp links, how picture files are named, and that the moustache on the two Peri Peri cans is drawn in fine strands.
-- Browser checks (`tests/browser/site.spec.ts`) run on the built site, at a phone and a laptop and, for fit, at seven sizes from 360 to 1920 px. For every page: it opens under its own name and loads everything it asks for; nothing hangs off its edge; every pour settles, the canvas clears and the words are shown; the keyboard reaches every button and each is on the screen when reached; an accessibility scan passes; and with motion turned down or script off it is a plain page that can all be read. For each page's own idea: the homepage's lockups, the six cans and each flavour brought forward alone, the can that never lies over a dish's name, the year, the three portraits, the stack. And the rules in "The world and the voice".
+- Unit tests (`tests/*.test.ts`, 31 of them) cover what can be worked out without a browser: the timeline of a pour, how far the mass must stand off to cover a stage, bringing a can forward, the order the dishes are topped in, the arc from the can to a dish, the strands, the menu, the site's address, the WhatsApp links, how picture files are named, and that the moustache on the two Peri Peri cans is drawn in fine strands.
+- Browser checks (`tests/browser/site.spec.ts`) run on the built site, at a phone and a laptop and, for fit, at seven sizes from 360 to 1920 px. For every page: it opens under its own name and loads everything it asks for; nothing hangs off its edge; every pour settles, the canvas clears and the words are shown; the keyboard reaches every button and each is on the screen when reached; an accessibility scan passes; and with motion turned down or script off it is a plain page that can all be read. For each page's own idea: the homepage's lockups, the six cans and each flavour brought forward alone, the can that never lies over a dish's name, the year, the three portraits, the stack. What search engines and shared links are given is checked too, for a site with an address and for one without. And the rules in "The world and the voice".
 - `tests/browser/review.spec.ts` runs on the review build from a folder two levels below the root of an address, and fails if a page asks for anything from outside its folder.
 
 Not checked by any of these: a real phone, Safari, Firefox, and a screen reader. The film has only been looked at in Chrome.
@@ -123,13 +124,14 @@ Not checked by any of these: a real phone, Safari, Firefox, and a screen reader.
 
 `npm run review` makes a review build in `review/`: a copy of the site for showing to people before the real one is public. Put the folder anywhere that serves files, at any address and in any folder, and open it.
 
-A review build differs from the real one (`npm run build`, in `out/`) in five ways:
+A review build differs from the real one (`npm run build`, in `out/`) in six ways:
 
 - It reaches its own files by paths that start at the page. The real build starts them at the root of the site's address.
 - Its pages are files side by side at the top of the folder (`index.html`, `cans.html`, `on-everything.html`, `bikaner.html`, `founders.html`, `shops.html`), and they name each other that way. The real build keeps each page in a folder of its own.
 - It carries the WebP pictures only, not the AVIF ones.
 - Its scripts and stylesheets are in `next/`, not `_next/`. Some places that serve files leave out or refuse names that start with an underscore.
 - Its tab titles end in "(review build)". Nothing on the page itself says so.
+- It always asks search engines not to list it, even once the real site has an address, and it leaves out the list of pages, the picture for shared links and the page for an address that is not there.
 
 Its buttons are the real ones: they open WhatsApp on the real number.
 
@@ -172,7 +174,7 @@ GitHub lets a browser keep any file for ten minutes without asking for it again.
 
 ## Before the site goes public
 
-- `content/site.ts` has `url: ''`. While it is empty, every page asks search engines not to list it. Set it to the site's address on the day it has one.
+- The site has no address of its own yet. See "Putting it on its own address" below.
 - The WhatsApp number is live in every copy of the site. Someone has to be answering it from the day an address is passed round.
 - Every picture is still a stand-in. See below. The six print labels still carry the woven moustache: the site's painting and its two Peri Peri cans were redrawn in fine strands, and the labels for print were not.
 - Koustubh has not yet read the Hindi. New in this version: बीकानेर में बनी, हम तीन, दुकान में रखो as a page's order, and the list on the On everything page (पोहा, चाट, भेल, खिचड़ी, दही-चावल, उपमा, दाल-चावल, सैंडविच, सीधा मुँह में).
@@ -185,6 +187,19 @@ GitHub lets a browser keep any file for ten minutes without asking for it again.
   - how the can works (`content/pages.ts`): "The lid opens to pour and shuts after." It was written before a pouring can exists.
 - How thick a strand is drawn was taken from photographs of other makers' bhujia. A photograph of the supplier's own would settle it.
 - There is no price, ingredient, shelf life, address or licence number anywhere on the site, because none has been given.
+
+## Putting it on its own address
+
+Koustubh chose on 30 December 2026 to launch with orders on WhatsApp only: no prices and no checkout. GitHub's terms do not allow GitHub Pages to be used to run an online business, so the real site needs another host. Cloudflare Pages is the one suggested, and nothing has been set up on it yet.
+
+1. In `content/site.ts`, set `url` to the whole address with no slash at the end, such as `https://example.in`. That one line is the switch. Every page stops asking search engines to stay away and gives its own address; `sitemap.xml` lists the six pages; and a link sent on WhatsApp can come up with its picture.
+2. `npm run test:browser`. It builds the site and checks all of that against the address.
+3. Put what is in `out/` at the root of the address. Never `review/`.
+4. Open the address on a phone, tap Get it, and send the link to someone on WhatsApp to see the picture come up.
+
+`public/_headers` tells Cloudflare Pages how long a browser may keep each kind of file, and keeps the host's own spare address (`something.pages.dev`) out of search results. Other hosts ignore it.
+
+The picture for shared links is `public/share/three-cans.jpg`, made from the renders of the cans, so it is a stand-in like the rest. WhatsApp keeps the picture it has for an address: when the cans change, give the file a new name in `share` (`content/site.ts`) and run `node tools/make-share-picture.mjs` again.
 
 ## Where things are
 

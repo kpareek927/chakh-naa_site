@@ -59,6 +59,8 @@ for (const [name, device] of [['a laptop', LAPTOP], ['a phone', PHONE]] as const
       test(`${which} finds every one of its own files, from the first screen to the hem`, async ({ page }) => {
         const { asked, missing, errors } = await open(page, file)
         await expect(page).toHaveTitle(/\(review build\)$/)
+        // a review copy is never for search engines, whether the real site has an address or not
+        await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow')
         await expect(page.locator('h1')).toHaveText(title)
         await travelToTheEnd(page)
 

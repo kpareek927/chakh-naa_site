@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import type { ReactNode } from 'react'
 import { preload } from 'react-dom'
 import { Arrivals } from '@/chrome/Arrivals'
-import { FILES, REVIEW, site, titled } from '@/content/site'
+import { ADDRESS, FILES, REVIEW, site, titled } from '@/content/site'
 import './globals.css'
 
 /**
@@ -15,8 +15,9 @@ const markScripted = `document.documentElement.classList.add("js")`
 export const metadata: Metadata = {
   title: titled(site.title),
   description: site.description,
-  // Until the site has an address of its own (site.url), search engines are asked to stay away from previews.
-  ...(site.url ? { metadataBase: new URL(site.url) } : { robots: { index: false, follow: false } }),
+  // Until the site has an address of its own (site.url), search engines are asked to stay away. A review copy
+  // always asks them to, whether the real site has an address or not.
+  ...(ADDRESS ? { metadataBase: new URL(ADDRESS) } : { robots: { index: false, follow: false } }),
   openGraph: { title: site.title, description: site.description, siteName: site.name, type: 'website', locale: 'en_IN' },
 }
 

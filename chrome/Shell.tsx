@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
-import { chrome, pages, site, titled, titles, type PageId } from '@/content/site'
+import { ADDRESS, chrome, pages, share, site, titled, titles, type PageId } from '@/content/site'
 import { Footer } from './Footer'
 import { Header } from './Header'
 
@@ -20,11 +20,22 @@ export function Shell({ page, children }: { page: PageId; children: ReactNode })
   )
 }
 
-/** A page's name in the tab, and what a search engine is told it is. */
+/**
+ * A page's name in the tab, what a search engine is told it is, and what comes up when its address is sent to
+ * someone. Its address and the picture have to be given whole, so they wait until the site has an address.
+ */
 export function about(page: PageId, description: string): Metadata {
   return {
     title: titled(titles[page]),
     description,
-    ...(site.url && page !== 'home' ? { alternates: { canonical: pages[page] } } : {}),
+    openGraph: {
+      title: titles[page],
+      description,
+      siteName: site.name,
+      type: 'website',
+      locale: 'en_IN',
+      ...(ADDRESS ? { url: pages[page], images: [{ url: share.file, width: share.width, height: share.height, alt: share.picture }] } : {}),
+    },
+    ...(ADDRESS ? { alternates: { canonical: pages[page] }, twitter: { card: 'summary_large_image' } } : {}),
   }
 }
