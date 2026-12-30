@@ -139,24 +139,31 @@ Where each version can be seen:
 
 | Version | Public address | Private page on Claude | Branch |
 | --- | --- | --- | --- |
-| Fifth | Not public yet | https://claude.ai/artifact/Q6xssRJbds4oaZz4QyAJrZ | `v5-pour` |
-| Fourth | https://kpareek927.github.io/chakh-naa_site/ | https://claude.ai/artifact/4xmX3puBTX1URtVyazeH6S | `homepage` |
+| Fifth | https://kpareek927.github.io/chakh-naa_site/ | https://claude.ai/artifact/Q6xssRJbds4oaZz4QyAJrZ | `v5-pour` |
+| Fourth | https://kpareek927.github.io/chakh-naa_site/v4/ | https://claude.ai/artifact/4xmX3puBTX1URtVyazeH6S | `homepage` |
 | Third | https://kpareek927.github.io/chakh-naa_site/v3/ | https://claude.ai/artifact/EpBqCtHYr4hprwe49gSTkt | `homepage-v3` |
 | Second | https://kpareek927.github.io/chakh-naa_site/v2/ | https://claude.ai/artifact/EyHav8t3ZSp28d7oBmfTum | `homepage-v2` |
 | First | https://kpareek927.github.io/chakh-naa_site/v1/ | https://claude.ai/artifact/G9CSLH3NRbNdAP6gyGFzib | `homepage-v1` |
 
-The public address is served by GitHub Pages from the `gh-pages` branch, and anyone who has it can open it. It still shows the fourth version: the fifth goes there when Diksha says so. A private page can be opened only by the people it has been shared with. Two earlier takes of the fifth version's homepage are kept as private pages of their own, to compare: the first working stretch (https://claude.ai/artifact/M3yqD1A8BkvMmsXHDsEDz8) and the take with the woven pour that was rejected (https://claude.ai/artifact/U3mm12D66bEnhLxVbAyUzy).
+The public address is served by GitHub Pages from the `gh-pages` branch, and anyone who has it can open it. It has shown the fifth version since 30 December 2026, when Diksha asked for it: "i want the public address to show the current site". The pages ask search engines not to list them. A private page can be opened only by the people it has been shared with. Two earlier takes of the fifth version's homepage are kept as private pages of their own, to compare: the first working stretch (https://claude.ai/artifact/M3yqD1A8BkvMmsXHDsEDz8) and the take with the woven pour that was rejected (https://claude.ai/artifact/U3mm12D66bEnhLxVbAyUzy).
 
-The `gh-pages` branch holds only built files and an empty `.nojekyll`. To put the fifth version at the public address, keeping the fourth beside the others in `v4/`:
+The `gh-pages` branch holds only built files and an empty `.nojekyll`, which tells GitHub Pages to serve them as they are. To renew the public copy after a change, leaving the earlier versions in `v1/` to `v4/` where they are:
 
 ```
 npm run review
 git worktree add ../chakh-naa-pages gh-pages     # the first time only
-cd ../chakh-naa-pages
-mkdir v4
-for item in $(ls -A | grep -vxE 'v[1-4]|\.git|\.nojekyll'); do git mv "$item" v4/; done
-cp -r ../chakh-naa_site/review/. . && touch .nojekyll
-git add -A && git commit -m "Review build of <commit on v5-pour>, with the fourth version kept in v4/" && git push
+git -C ../chakh-naa-pages rm -rq -- . ':(exclude)v1' ':(exclude)v2' ':(exclude)v3' ':(exclude)v4'
+cp -r review/. ../chakh-naa-pages/ && touch ../chakh-naa-pages/.nojekyll
+git -C ../chakh-naa-pages add -A
+git -C ../chakh-naa-pages commit -m "Review build of <commit on v5-pour>"
+git -C ../chakh-naa-pages push
+```
+
+When a new version replaces this one and this one is to be kept beside the others, move it into a folder of its own first. In the worktree, before copying the new build in (this is how the fourth version went into `v4/`):
+
+```
+mkdir v5
+for item in $(ls -A | grep -vxE 'v[1-5]|\.git|\.nojekyll'); do git mv "$item" v5/; done
 ```
 
 On Windows, run these in Git Bash. GitHub puts the new copy up within a minute or two. To take the public copy down, delete the `gh-pages` branch or switch Pages off under the repository's Settings.
