@@ -150,23 +150,30 @@
   width: 100%;
   height: auto;
 }
-/* the world's own can: its base stands at a point of the painting, and it is a share of the painting tall */
-.perch {
-  position: absolute;
-  z-index: 1;
-  left: calc(var(--can-x) * 1%);
-  bottom: calc(100% - var(--can-y) * 1%);
-  height: calc(var(--can-h) * 1%);
-  aspect-ratio: 733 / 2183;
-  translate: -50% 0;
-  pointer-events: none;
-}
+/* The world's own can stands with its name. It is a real thing and the painting is a drawing: stood on
+   something in the painting it looked stuck on, so it belongs to the words and is as tall as they are. */
 .words {
   position: absolute;
   z-index: 2;
   left: var(--gutter);
   top: var(--words-top, 3cqh);
-  width: min(100cqw - 2 * var(--gutter), 19em);
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(12px, 3.4cqw, 18px);
+  max-width: calc(100cqw - 2 * var(--gutter));
+}
+.stand {
+  flex: none;
+  height: clamp(150px, 25cqh, 210px);
+  aspect-ratio: 733 / 2183;
+  margin-top: 0.5cqh;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.said {
+  min-width: 0;
+  width: 15.5em;
+  max-width: 100%;
 }
 .name {
   font-size: clamp(44px, 12.4cqw, 84px);
@@ -184,7 +191,7 @@
   pointer-events: none;
 }
 .ownCan :global(.pic),
-.perch :global(.pic),
+.stand :global(.pic),
 .lab :global(.pic) {
   width: 100%;
   height: 100%;
@@ -203,10 +210,6 @@
   --macro: 1.5;
   --cx: 0.5;
   --cy: 0.56;
-  /* the can stands on the curl of his moustache */
-  --can-x: 83.2;
-  --can-y: 50.4;
-  --can-h: 58;
 }
 .pudina {
   background: var(--color-pudina);
@@ -219,10 +222,6 @@
   --macro: 1.4;
   --cx: 0.45;
   --cy: 0.55;
-  /* the can stands on his belly */
-  --can-x: 55.3;
-  --can-y: 56;
-  --can-h: 38;
 }
 .classic {
   background: var(--color-barsaat);
@@ -238,10 +237,6 @@
   --macro: 1.1;
   --cx: 0.5;
   --cy: 0;
-  /* the can stands on the city wall, under the umbrella */
-  --can-x: 53.3;
-  --can-y: 89.7;
-  --can-h: 23;
   /* on a phone the foot of the cloud shows along the top: the words start clear of it */
   --words-top: 6cqh;
 }
@@ -348,6 +343,13 @@
   }
   .words {
     top: var(--words-top, 8cqh);
+    gap: clamp(18px, 1.7cqw, 28px);
+  }
+  .stand {
+    height: clamp(230px, 36cqh, 340px);
+    margin-top: 0.8cqh;
+  }
+  .said {
     width: min(27cqw, 22em);
   }
   .name {
@@ -359,10 +361,10 @@
   }
   .peri {
     --pw: min(108cqw, 188cqh);
-    --l: calc(50cqw - var(--pw) / 2);
+    /* a little right of the middle, so the name has room beside the turban */
+    --l: calc(52.5cqw - var(--pw) / 2);
     --b: -5cqh;
     --macro: 1.55;
-    --can-h: 44;
   }
   .pudina {
     --pw: min(150cqw, 262cqh);

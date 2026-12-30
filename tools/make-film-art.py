@@ -17,8 +17,8 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-def load(name):
-    im = np.array(Image.open(ROOT / 'art' / 'drawings' / name).convert('RGBA'))
+def load(name, folder='drawings'):
+    im = np.array(Image.open(ROOT / 'art' / folder / name).convert('RGBA'))
     hsv = cv2.cvtColor(im[..., :3], cv2.COLOR_RGB2HSV)
     return im[..., :3], im[..., 3], hsv[..., 0].astype(int), hsv[..., 1].astype(int), hsv[..., 2].astype(int)
 
@@ -86,7 +86,8 @@ def shape(mask, eps, w, h, lead=0):
     return out
 
 # ------------------------------------------------------------------ the moustache
-rgb, a, h, s, v = load('moustache-man.png')
+# traced from the label as it came: tools/make-bhujia-art.py has since filled it with fine strands, to this same edge
+rgb, a, h, s, v = load('moustache-man-woven.png', 'sources')
 H, W = a.shape
 # bhujia and skin share a hue; bhujia is the saturated one
 weave = ((a > 200) & (h >= 8) & (h <= 30) & (s > 150) & (v > 110)).astype(np.uint8) * 255

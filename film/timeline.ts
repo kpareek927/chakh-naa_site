@@ -24,7 +24,7 @@ export const AT = {
   settle: [1.05, 1.85],
   /** what was poured gives way to what is painted */
   clear: [1.85, 1.95],
-  /** the world's own can comes down to stand in the painting */
+  /** the world's own can is set down beside its name */
   can: [1.9, 2.12],
   /** the words are there from here */
   words: 1.9,

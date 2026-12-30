@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { WhatsAppButton } from '@/carriers/Button'
-import { cans } from '@/content/cans'
+import { cans, canWords, weights } from '@/content/cans'
 import { hero } from '@/content/home'
 import { buttons } from '@/content/site'
 import { messages } from '@/content/whatsapp'
@@ -21,6 +21,9 @@ import s from './film.module.css'
  *
  * Everything that moves is a function of how far the page has been scrolled, so the film runs backwards as well
  * as forwards and stops when the finger stops.
+ *
+ * Each world's can is set down beside its name. It is a real thing and the painting is a drawing, so it is
+ * never stood on anything in the painting: it belongs with the words.
  *
  * With script off, or for a visitor who has asked for less motion, the same scenes stand one under another at
  * rest, each with its own can.
@@ -79,7 +82,7 @@ type Shot = {
   /** how far the poured mass must stand off to cover the stage when the camera starts */
   reach: number
   can: HTMLElement | null
-  /** how far above its perch the can starts, to be out of sight */
+  /** how far above its place the can starts, to be out of sight */
   drop: number
 }
 
@@ -136,6 +139,7 @@ export function Film() {
         if (!scene || !cam || !world) return null
         const css = getComputedStyle(scene)
         const can = scene.querySelector<HTMLElement>('[data-own]')
+        if (can) can.style.transform = ''
         const shot: Shot = {
           cam,
           box: { x: cam.offsetLeft, y: cam.offsetTop, w: cam.offsetWidth, h: cam.offsetHeight },
@@ -145,7 +149,7 @@ export function Film() {
           macro: num(css, '--macro', 1.5),
           reach: 0,
           can,
-          drop: can ? cam.offsetTop + can.offsetTop + can.offsetHeight + 24 : 0,
+          drop: can ? can.getBoundingClientRect().bottom - stage.getBoundingClientRect().top + 24 : 0,
         }
         cam.style.transformOrigin = `${(shot.fx * 100).toFixed(3)}% ${(shot.fy * 100).toFixed(3)}%`
         // the farthest any part of the stage is from the painted bhujia when the camera starts
@@ -233,10 +237,10 @@ export function Film() {
           shot.cam.style.transform = `translate(${at.dx.toFixed(1)}px, ${at.dy.toFixed(1)}px) scale(${at.scale.toFixed(4)})`
         }
         if (shot.can) {
-          // out of sight until the painting is clear, then down onto its perch
+          // out of sight until the painting is clear, then set down beside its name, leaning until it lands
           const e = 1 - (1 - seg(tau, AT.can)) ** 3
           shot.can.style.visibility = tau > AT.can[0] ? 'visible' : 'hidden'
-          shot.can.style.transform = e >= 1 ? '' : `translateY(${(-(1 - e) * shot.drop).toFixed(1)}px)`
+          shot.can.style.transform = e >= 1 ? '' : `translateY(${(-(1 - e) * shot.drop).toFixed(1)}px) rotate(${(-(1 - e) * 14).toFixed(2)}deg)`
         }
       })
 
@@ -345,21 +349,22 @@ export function Film() {
             <section key={world.id} className={`${s.scene} ${world.ground}`} data-scene={world.id} data-world id={world.id} aria-labelledby={`${world.id}-name`}>
               <div className={s.cam} data-cam>
                 <Pic name={world.painting} sizes={world.sizes} />
-                {/* its can stands on something in the painting, so it is placed in the painting's own measure */}
-                <div className={s.perch} data-own>
-                  <Pic name={flavour.big} sizes="(min-width: 900px) 10vw, 24vw" alt={`A can of Chakh-Naa ${flavour.name.en}`} />
-                </div>
               </div>
               <p className="sr-only">{flavour.picture}</p>
               <div className={s.words}>
-                <h2 id={`${world.id}-name`} className={s.name}>
-                  <span lang="hi" className={s.hi}>
-                    {flavour.name.hi}
-                  </span>{' '}
-                  <span className={s.gloss}>{flavour.name.en}</span>
-                </h2>
-                <p className={s.lore}>{flavour.lore}</p>
-                <WhatsAppButton words={buttons.getIt} message={messages.flavour(flavour.name.en)} />
+                <div className={s.stand} data-own>
+                  <Pic name={flavour.big} sizes="(min-width: 900px) 9vw, 16vw" alt={canWords.label(flavour.name.en, weights.big)} />
+                </div>
+                <div className={s.said}>
+                  <h2 id={`${world.id}-name`} className={s.name}>
+                    <span lang="hi" className={s.hi}>
+                      {flavour.name.hi}
+                    </span>{' '}
+                    <span className={s.gloss}>{flavour.name.en}</span>
+                  </h2>
+                  <p className={s.lore}>{flavour.lore}</p>
+                  <WhatsAppButton words={buttons.getIt} message={messages.flavour(flavour.name.en)} />
+                </div>
               </div>
             </section>
           )
