@@ -140,7 +140,7 @@ Never put a review build where the real site goes.
 The review build is kept in two places:
 
 - At https://kpareek927.github.io/chakh-naa_site/, served by GitHub Pages from the `gh-pages` branch. Anyone who has the address can open it. The pages ask search engines not to list them.
-- As a private page on Claude (CLAUDE_PAGE_V4). Only the people it has been shared with can open it.
+- As a private page on Claude (https://claude.ai/artifact/4xmX3puBTX1URtVyazeH6S). Only the people it has been shared with can open it.
 
 The three earlier versions are kept beside it, so the four can be compared:
 
