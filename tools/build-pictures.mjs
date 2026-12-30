@@ -31,7 +31,8 @@ for (const file of (await readdir(path.join(root, 'art/cut-outs'))).filter((f) =
   const w = CAN_WIDTH_UNITS
   const h = (w * meta.height) / meta.width
   // a can's origin is the middle of its base, so it stands where it is put
-  sources.push({ name, file: full, w: round(w), h: round(h), ox: round(w / 2), oy: round(h) })
+  // a can is shown large on the first screen, so it is also cut at the full width of its original
+  sources.push({ name, file: full, w: round(w), h: round(h), ox: round(w / 2), oy: round(h), large: true })
 }
 
 function round(n) {
@@ -52,7 +53,7 @@ for (const src of sources) {
   const meta = await sharp(src.file).metadata()
   const master = meta.width
   let widths = DENSITIES.map((d) => Math.round(src.w * d)).filter((w) => w <= master)
-  if (!widths.length || src.w * DENSITIES.at(-1) > master) widths.push(master)
+  if (!widths.length || src.large || src.w * DENSITIES.at(-1) > master) widths.push(master)
   widths = [...new Set(widths)].sort((a, b) => a - b)
   manifest[src.name] = { w: src.w, h: src.h, ox: src.ox, oy: src.oy, widths }
 

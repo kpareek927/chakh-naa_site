@@ -1,103 +1,32 @@
 /*
- * The carriers: the things words sit on. Each is defined once, here, and sized only by the tokens.
- * A carrier never knows where it is. The section that uses it places it.
+ * The carriers: the few things words sit on. The site has one outlined shape, the button. Everything else that
+ * is read is set straight on the page's colour: no cards, no tags, no panels.
  */
 @layer components {
-  /* ------------------------------------------------------------ sheet: paper laid on a coloured ground */
-  /* Reading on rani, pudina or barsaat is done on a sheet of kagaz, so the words always have their contrast. */
-  .sheet {
-    position: relative;
-    box-sizing: border-box;
-    padding: clamp(20px, 2.6vw, 36px);
-    background: var(--color-kagaz);
-    color: var(--color-syahi);
-    border: var(--line) solid var(--color-syahi);
-    border-radius: 14px;
-    box-shadow: 6px 8px 0 rgb(110 24 32 / 0.28);
-    rotate: var(--r, 0deg);
-  }
-
   /* links inside sentences */
-  .prose a,
-  .sheet p a {
+  .prose a {
     color: inherit;
     text-decoration: underline;
     text-decoration-color: var(--color-rani);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.18em;
   }
-  .prose a:hover,
-  .sheet p a:hover {
+  .prose a:hover {
     text-decoration-thickness: 4px;
-    text-decoration-color: var(--color-syahi);
+    text-decoration-color: currentColor;
   }
 
-  /* ------------------------------------------------------------ tag: a label tied to a thing */
-  .tag {
-    position: relative;
-    display: inline-flex;
-    align-items: baseline;
-    gap: 8px;
-    padding: 8px 12px 6px 32px;
-    background: var(--color-kagaz);
-    color: var(--color-syahi);
-    border: var(--line) solid var(--color-syahi);
-    border-radius: 4px;
-    box-shadow: 3px 4px 0 rgb(110 24 32 / 0.28);
-    font: 400 var(--t-tag) / 1.35 var(--font-pen);
-    font-variant-ligatures: none;
-    white-space: nowrap;
-    text-decoration: none;
-    rotate: var(--r, 0deg);
-  }
-  .tag::before {
-    content: "";
-    position: absolute;
-    left: 11px;
-    top: 50%;
-    width: 9px;
-    height: 9px;
-    margin-top: -7px;
-    box-sizing: content-box;
-    border-radius: 50%;
-    border: 2.5px solid var(--color-syahi);
-  }
-  .tag b {
-    font-weight: 700;
-  }
-  .tag .h {
-    font: 400 24px/1 var(--font-fat);
-  }
-  .tag .e {
-    font: 700 20px/1 var(--font-pen);
-  }
-  /* a small tag, for a few words with little room: no eyelet */
-  .tag.small {
-    padding: 5px 10px 3px;
-    font-size: 17px;
-    border-width: 2.5px;
-    box-shadow: 2px 3px 0 rgb(110 24 32 / 0.28);
-  }
-  .tag.small::before {
-    content: none;
-  }
-  /* on the two dark grounds a tag's shadow is the ground's own dark */
-  .on-neel .tag,
-  .on-syahi .tag {
-    box-shadow: 3px 4px 0 rgb(0 0 0 / 0.35);
-  }
-
-  /* ------------------------------------------------------------ buttons: one main button to a screen */
+  /* ------------------------------------------------------------ the button: the only outlined shape */
   .btn {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 10px;
     box-sizing: border-box;
     height: 56px;
     min-width: 0;
-    padding: 0 22px;
+    padding: 0 24px;
     border-radius: 999px;
     border: var(--line) solid var(--color-syahi);
     background: var(--color-bhujia);
@@ -110,8 +39,7 @@
   }
   @media (min-width: 900px) {
     .btn {
-      height: 54px;
-      padding: 0 28px;
+      padding: 0 30px;
     }
   }
   .btn .h {
@@ -119,18 +47,24 @@
     top: 2px;
     font: 400 var(--t-button) / 1 var(--font-fat);
   }
+  /* the English is in the can's own face, as the flavour is on the label */
   .btn .e {
     position: relative;
-    top: 2px;
-    font: 700 calc(var(--t-button) * 0.82) / 1 var(--font-pen);
-    font-variant-ligatures: none;
+    top: 1px;
+    font: 400 calc(var(--t-button) * 0.78) / 1 var(--font-can);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
   .btn.second {
     background: var(--color-kagaz);
   }
-  .on-syahi .btn {
-    box-shadow: 4px 4px 0 var(--color-rani);
+  /* on a yellow ground: syahi, and the shadow is the darker pink so it still shows */
+  .btn.ink {
+    background: var(--color-syahi);
+    color: var(--color-kagaz);
+    box-shadow: 4px 4px 0 var(--color-gehri-rani);
   }
+  .on-syahi .btn,
   .on-neel .btn {
     box-shadow: 4px 4px 0 var(--color-rani);
   }
@@ -139,6 +73,9 @@
     .btn:hover {
       transform: translate(-2px, -2px);
       box-shadow: 6px 6px 0 var(--color-syahi);
+    }
+    .btn.ink:hover {
+      box-shadow: 6px 6px 0 var(--color-gehri-rani);
     }
     .on-syahi .btn:hover,
     .on-neel .btn:hover {
@@ -165,207 +102,30 @@
     outline-color: var(--color-kagaz);
     box-shadow: 0 0 0 3px var(--color-neel), 4px 4px 0 var(--color-rani);
   }
-  .btn:disabled {
-    background: var(--color-purana-kagaz);
-    border-style: dashed;
-    box-shadow: none;
-    color: var(--color-halki-syahi);
-    transform: none;
-    cursor: default;
-  }
 
-  /* ------------------------------------------------------------ ticket: a form */
-  .ticket {
-    position: relative;
-    box-sizing: border-box;
-    width: min(100%, 448px);
-    padding: 34px clamp(20px, 2vw, 28px) 24px;
-    background: var(--color-kagaz);
-    color: var(--color-syahi);
-    border: var(--line) solid var(--color-syahi);
-    border-radius: 10px;
-    box-shadow: 6px 8px 0 rgb(0 0 0 / 0.32);
-    rotate: var(--r, 0deg);
-  }
-  /* a row of punched dots along the top */
-  .ticket::before {
-    content: "";
-    position: absolute;
-    left: 16px;
-    right: 16px;
-    top: 13px;
-    height: 8px;
-    background: radial-gradient(circle at 5px 4px, var(--color-syahi) 2.6px, transparent 3.1px) 0 0 / 16px 8px repeat-x;
-    opacity: 0.6;
-  }
-  .ticket-title {
-    display: flex;
-    flex-wrap: wrap;
+  /* ------------------------------------------------------------ a link that stands alone: words, underlined */
+  .link {
+    display: inline-flex;
     align-items: baseline;
-    gap: 0 12px;
-    margin: 0;
-    font: 400 var(--t-slip-title) / 1.15 var(--font-fat);
-  }
-  .ticket-title .e {
-    font: 700 calc(var(--t-slip-title) * 0.82) / 1 var(--font-pen);
-    font-variant-ligatures: none;
-  }
-  .ticket p {
-    margin: 8px 0 0;
-    font: 400 17px/1.45 var(--font-book);
-  }
-
-  /* who the slip is for: two tags, one of them ticked */
-  .kind {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px 10px;
-    margin: 16px 0 0;
-    padding: 0;
-    border: 0;
-    min-width: 0;
-  }
-  .kind legend {
-    float: left;
-    width: 100%;
-    margin: 0 0 6px;
-    padding: 0;
-    font: 400 16px/24px var(--font-book);
-    color: var(--color-halki-syahi);
-  }
-  .kind label {
-    position: relative;
-    flex: 1 1 0;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .kind input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: pointer;
-  }
-  .kind .tag {
-    display: flex;
-    box-sizing: border-box;
-    min-height: 46px;
-    align-items: center;
-    padding-right: 8px;
-  }
-  .kind .tag .h {
-    font-size: 22px;
-  }
-  .kind .tag .e {
-    font-size: 18px;
-  }
-  .kind input:checked + .tag {
-    background: var(--color-purana-kagaz);
-    box-shadow: none;
-    translate: 3px 4px;
-  }
-  .kind input:checked + .tag::before {
-    background: var(--color-syahi);
-  }
-  .kind input:focus-visible + .tag {
-    outline: 3px solid var(--color-neel);
-    outline-offset: 3px;
-  }
-
-  .field {
-    position: relative;
-    display: block;
-    margin-top: 14px;
-  }
-  .field .l {
-    display: block;
-    height: 24px;
-    font: 400 16px/24px var(--font-book);
-    color: var(--color-halki-syahi);
+    gap: 10px;
+    padding: 6px 0 4px;
+    color: inherit;
+    text-decoration: none;
     white-space: nowrap;
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% var(--line) no-repeat;
   }
-  /* what the visitor writes: in pen, in a different ink from the print, on a dotted line */
-  .field input {
-    display: block;
-    box-sizing: border-box;
-    width: 100%;
-    height: 34px;
-    margin: 0;
-    padding: 0 2px;
-    border: 0;
-    border-bottom: 2px dotted var(--color-syahi);
-    border-radius: 0;
-    background: transparent;
-    color: var(--color-neel);
-    font: 400 var(--t-write) / 32px var(--font-pen);
-    font-variant-ligatures: none;
-    appearance: none;
+  .link .h {
+    font: 400 var(--t-button) / 1 var(--font-fat);
   }
-  .field input:hover {
-    border-bottom-style: solid;
+  .link .e {
+    font: 400 calc(var(--t-button) * 0.78) / 1 var(--font-can);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
   }
-  .field input:focus-visible {
-    outline: 3px solid var(--color-neel);
-    outline-offset: 2px;
-    border-bottom: 3px solid var(--color-neel);
-    box-shadow: none;
-  }
-  .field input[aria-invalid="true"] {
-    border-bottom: 2.5px solid var(--color-gehri-rani);
-  }
-  .note-err {
-    display: block;
-    margin-top: 4px;
-    font: 400 18px/1.35 var(--font-pen);
-    font-variant-ligatures: none;
-    color: var(--color-gehri-rani);
-  }
-  .ticket .small {
-    margin-top: 12px;
-    font: 400 16px/1.45 var(--font-book);
-    color: var(--color-halki-syahi);
-  }
-  .ticket .send {
-    margin-top: 22px;
-  }
-  .ticket .number {
-    font: 400 28px/1 var(--font-can);
-    letter-spacing: 0.05em;
-    color: var(--color-rani);
-  }
-
-  /* the receipt: the button goes and a neel stamp lands on the ticket */
-  .receipt {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 20px;
-  }
-  .receipt p {
-    max-width: 190px;
-    font-size: 16px;
-    line-height: 1.5;
-  }
-  @keyframes land {
-    0% { scale: 1.5; opacity: 0; }
-    34% { scale: 1.25; opacity: 1; }
-    67% { scale: 1.1; }
-    100% { scale: 1; }
-  }
-  .receipt .stamp {
-    flex: none;
-    width: 132px;
-    height: 132px;
-    margin: -24px -6px -8px 0;
-    --r: -11deg;
-    --top-size: 25px;
-    --top-spacing: 3px;
-    --mid-size: 52px;
-    animation: land var(--beat) steps(3);
+  @media (hover: hover) and (pointer: fine) {
+    .link:hover {
+      background-size: 100% 6px;
+    }
   }
 
   /* ------------------------------------------------------------ wordmark and stamp */
@@ -377,7 +137,6 @@
     white-space: nowrap;
     text-decoration: none;
   }
-
   .stamp {
     display: block;
     overflow: visible;
@@ -393,43 +152,4 @@
   .stamp .mid {
     font: 400 var(--mid-size, 42px) var(--font-fat);
   }
-
-  /* ------------------------------------------------------------ banner: blank cloth, live type on its curve */
-  .banner .cloth,
-  .banner svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-  .banner text {
-    font-family: var(--font-fat);
-    fill: var(--color-syahi);
-  }
-}
-
-/* These two stand outside the layer above: a banner is a piece, and the rules that place a piece in a picture
-   (pictures.css) are not layered, so only an unlayered rule can take a banner out of a picture's units. */
-/* a banner standing in the run of the page, not placed in a picture */
-.banner.flow {
-  position: relative;
-  left: auto;
-  top: auto;
-  width: var(--cloth-w, 300px);
-  /* the cloth-title around it does the turning */
-  rotate: none;
-}
-/* A banner above a title, with its English on a small tag tied to its lower corner. */
-.cloth-title {
-  position: relative;
-  display: inline-block;
-  --cloth-w: clamp(230px, 27vw, 400px);
-  margin-left: -8px;
-  rotate: var(--r, -2.5deg);
-}
-.cloth-title .gloss {
-  position: absolute;
-  right: 4%;
-  bottom: -14px;
-  rotate: 4deg;
 }

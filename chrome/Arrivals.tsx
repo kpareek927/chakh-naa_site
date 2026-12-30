@@ -3,9 +3,11 @@
 import { useEffect } from 'react'
 
 /**
- * When a picture marked `data-arrive` comes onto the screen, its puppets do their trick three times and then
- * rest. This only sets the mark; the trick itself is in pictures.css. With script off, or with motion turned
- * down, nothing moves and nothing is missing.
+ * What happens when a thing marked `data-arrive` comes onto the screen. It is marked `data-seen` and keeps
+ * that mark: whatever changes for good the first time it is seen, such as the names that turn to bhujia, hangs
+ * on it. And it is marked `data-play` for a moment, each time: the puppets in a picture do their trick three
+ * times and then rest. This only sets the marks. The changes themselves are in the stylesheets. With script
+ * off, or with motion turned down, nothing moves and nothing is missing.
  */
 export function Arrivals() {
   useEffect(() => {
@@ -13,19 +15,20 @@ export function Arrivals() {
     const watcher = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          const picture = entry.target as HTMLElement
+          const thing = entry.target as HTMLElement
           if (!entry.isIntersecting) continue
-          window.clearTimeout(timers.get(picture))
-          picture.dataset.play = ''
+          thing.dataset.seen = ''
+          window.clearTimeout(timers.get(thing))
+          thing.dataset.play = ''
           timers.set(
-            picture,
-            window.setTimeout(() => delete picture.dataset.play, 1700),
+            thing,
+            window.setTimeout(() => delete thing.dataset.play, 1700),
           )
         }
       },
       { threshold: 0.3 },
     )
-    for (const picture of document.querySelectorAll('[data-arrive]')) watcher.observe(picture)
+    for (const thing of document.querySelectorAll('[data-arrive]')) watcher.observe(thing)
     return () => {
       watcher.disconnect()
       for (const timer of timers.values()) window.clearTimeout(timer)

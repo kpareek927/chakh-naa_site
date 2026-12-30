@@ -1,4 +1,4 @@
-"""Cut the four typefaces down to the scripts the site uses.
+"""Cut the three typefaces down to the scripts the site uses.
 
 Run from the repository root:  python3 tools/subset-fonts.py
 Needs fonttools and brotli. Writes woff2 files to public/fonts/. The output is
@@ -12,15 +12,13 @@ from fontTools.ttLib import TTFont
 SRC, OUT = 'art/fonts', 'public/fonts'
 LATIN = 'U+0020-007E,U+00A0-00FF,U+2018-201D,U+2026,U+20B9'
 DEVANAGARI = 'U+0900-097F,U+200C-200D,U+25CC'
-CAPS = 'U+0020-005F'  # Anton sets only the wordmark, stamps and ticket numbers
+CAPS = 'U+0020-005F'  # Anton sets the wordmark, the stamp, the number, and the English half of a button or a menu row
 
 JOBS = [
     ('RozhaOne-Regular.ttf', 'rozha-one-latin.woff2', LATIN),
     ('RozhaOne-Regular.ttf', 'rozha-one-devanagari.woff2', DEVANAGARI),
     ('TiroDevanagariHindi-Regular.ttf', 'tiro-latin.woff2', LATIN),
     ('TiroDevanagariHindi-Regular.ttf', 'tiro-devanagari.woff2', DEVANAGARI),
-    ('Kalam-Regular.ttf', 'kalam-400-latin.woff2', LATIN),
-    ('Kalam-Bold.ttf', 'kalam-700-latin.woff2', LATIN),
     ('Anton-Regular.ttf', 'anton-caps.woff2', CAPS),
 ]
 

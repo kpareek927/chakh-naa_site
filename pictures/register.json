@@ -15,19 +15,11 @@
     "kind": "drawing",
     "standIn": "Cut from the current label art. The artist is reworking the drawings. A rough cut-out from the flat picture."
   },
-  "cloud-big": {
-    "kind": "drawing",
-    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
-  },
   "cloud-small": {
     "kind": "drawing",
     "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
   },
   "crane": {
-    "kind": "drawing",
-    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
-  },
-  "flowers-three": {
     "kind": "drawing",
     "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
   },
@@ -59,14 +51,6 @@
     "kind": "drawing",
     "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
   },
-  "kite-yellow": {
-    "kind": "drawing",
-    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
-  },
-  "kite-green": {
-    "kind": "drawing",
-    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
-  },
   "cloud-band": {
     "kind": "drawing",
     "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
@@ -79,15 +63,7 @@
     "kind": "drawing",
     "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
   },
-  "shelf": {
-    "kind": "drawing",
-    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
-  },
   "falling": {
-    "kind": "drawing",
-    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
-  },
-  "arrow": {
     "kind": "drawing",
     "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
   },
@@ -98,22 +74,6 @@
   "thali": {
     "kind": "drawing",
     "standIn": "A drawing. A photograph of bhujia on a steel thali, shot from above on black cloth, replaces it."
-  },
-  "banner-pour": {
-    "kind": "drawing",
-    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
-  },
-  "banner-bikaner": {
-    "kind": "drawing",
-    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
-  },
-  "banner-road": {
-    "kind": "drawing",
-    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
-  },
-  "banner-rain": {
-    "kind": "drawing",
-    "standIn": "Drawn by script in the hand of the labels, until the artist delivers the pieces."
   },
   "can-peri-peri-200g": {
     "kind": "real",

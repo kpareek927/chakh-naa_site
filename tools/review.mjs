@@ -6,7 +6,6 @@
 // NEXT_PUBLIC_REVIEW=1 (see REVIEW in content/site.ts and next.config.ts). The rest are made below.
 //   - It reaches its own files by paths that start at the page, so the folder works at any address and in any
 //     folder. The real build starts every path at the root of the site's address.
-//   - Its sign-up ticket only pretends, and says so on the receipt, so the ticket can be tried.
 //   - It carries the WebP pictures only.
 //   - Its tab title ends in "(review build)".
 //   - Its scripts and stylesheets are in next/, not _next/. Some places that serve files leave out or refuse

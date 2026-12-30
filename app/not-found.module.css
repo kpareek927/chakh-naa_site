@@ -1,4 +1,4 @@
-/* The page for an address that is not there: sand, a banner, one sentence, the way home, and the camel. */
+/* The page for an address that is not there: sand, one sentence, the way home, and the camel. */
 .lost {
   padding-block: clamp(48px, 8vw, 120px) clamp(72px, 10vw, 140px);
   background: var(--color-ret);
@@ -8,8 +8,11 @@
   gap: 40px;
   align-items: end;
 }
+.order {
+  --order: clamp(34px, calc(24px + 2.6vw), 60px);
+  color: var(--color-gehri-rani);
+}
 .grid :global(.title) {
-  margin-top: 24px;
   max-width: 12em;
 }
 .grid :global(.lead) {

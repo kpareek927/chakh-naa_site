@@ -1,13 +1,14 @@
 import type { PieceName } from '@/pictures/register'
-import type { MemberId } from './cast'
 import type { Both } from './site'
 
 /**
- * The three flavours. A name, two weights, the member of the retinue who travels with it, a note on how it eats
- * and what it goes on.
+ * The three flavours. Each can is one scene from its own label, and in each scene something ordinary has turned
+ * out to be bhujia. That is the whole world of the site: nobody says "everything here is bhujia", the three
+ * scenes say it one after another.
  *
- * The notes were written before anyone had a can to taste from: they describe what the flavour's name promises
- * and nothing more exact. Rewrite them from the first real batch. Prices, ingredients and nutrition are not set.
+ * `scene` is what the label shows, said flat. `note` is what the flavour's name promises and nothing more exact:
+ * nobody has tasted from a can yet. Rewrite the notes from the first real batch. Prices, ingredients and
+ * nutrition are not set.
  */
 export const cans = [
   {
@@ -15,39 +16,43 @@ export const cans = [
     name: { hi: 'पेरी पेरी', en: 'Peri Peri' },
     big: 'can-peri-peri-200g',
     small: 'can-peri-peri-100g',
-    escort: 'moustache',
-    note: 'The hot one. The heat arrives politely and declines to leave.',
-    on: 'dahi-chawal, bhel',
+    scene: 'The moustache is bhujia.',
+    note: 'The hot one.',
+    picture: 'A man in a striped turban looks sideways over a moustache made of bhujia. It curls far past both of his ears.',
   },
   {
     id: 'pudina',
     name: { hi: 'पुदीना', en: 'Pudina' },
     big: 'can-pudina-200g',
     small: 'can-pudina-100g',
-    escort: 'tiger',
-    note: 'Mint, with a cool edge. The next handful starts to look like a sensible decision.',
-    on: 'chaat, khichdi, a cut cucumber',
+    scene: 'The tiger drinks bhujia.',
+    note: 'Mint, with a cool edge.',
+    picture: 'A tiger in a pink turban lies back on a bolster and pours bhujia from a can straight into its open mouth.',
   },
   {
     id: 'classic',
     name: { hi: 'क्लासिक', en: 'Classic' },
     big: 'can-classic-200g',
     small: 'can-classic-100g',
-    escort: 'umbrella',
-    note: 'Bhujia the way Bikaner fries it, before anybody thought to improve it.',
-    on: 'poha, upma, or nothing at all',
+    scene: 'The rain is bhujia.',
+    note: 'The way Bikaner fries it.',
+    picture:
+      'Bhujia falls like rain from a dark cloud over a pink city. A man holds his umbrella upside down to catch it, and a peacock watches.',
   },
 ] as const satisfies readonly {
   id: string
   name: Both
   big: PieceName
   small: PieceName
-  escort: MemberId
+  scene: string
   note: string
-  on: string
+  picture: string
 }[]
 
 export type CanId = (typeof cans)[number]['id']
+
+/** The two weights every flavour comes in. */
+export const weights = { big: '200 g', small: '100 g', both: '200 g and 100 g' } as const
 
 export const canWords = {
   /** What a picture of a can is called for someone who cannot see it. */

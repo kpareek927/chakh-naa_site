@@ -1,7 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { buttons, chrome, menu, pages, place, places, site, ticketForShop, type Where } from '@/content/site'
+import { WhatsAppButton } from '@/carriers/Button'
+import { Pair } from '@/carriers/Words'
+import { buttons, chrome, menu, pages, place, places, site, type Where } from '@/content/site'
+import { messages } from '@/content/whatsapp'
 import { Pic } from '@/pictures/Piece'
 
 type Row = (typeof menu)[number]
@@ -11,20 +14,10 @@ function hrefOf(row: Row, from: Where): string {
   return 'page' in row ? pages[row.page] : place(row.place, from)
 }
 
-function Both({ hi, en }: { hi: string; en: string }) {
-  return (
-    <>
-      <span className="h" lang="hi">
-        {hi}
-      </span>{' '}
-      <span className="e">{en}</span>
-    </>
-  )
-}
-
 /**
  * The menu across the top of every page. On a wide window it is written out; on a narrow one it folds into a
- * sheet. It marks the place you are at, and the fish on the seam under it keeps pace with the page.
+ * sheet. It marks the place you are at, and the fish on the seam under it keeps pace with the page. Its one
+ * button is the site's main one: Get it, which opens WhatsApp.
  */
 export function Header({ page }: { page: Where }) {
   const [open, setOpen] = useState(false)
@@ -32,7 +25,6 @@ export function Header({ page }: { page: Where }) {
   const bar = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const sheet = useRef<HTMLDivElement>(null)
-  const main = site.selling ? buttons.getIt : buttons.meFirst
 
   // the fish: how far down the page you are
   useEffect(() => {
@@ -118,13 +110,11 @@ export function Header({ page }: { page: Where }) {
         <nav className="menu" aria-label={chrome.menuLabel}>
           {menu.map((row) => (
             <a key={row.id} {...rowProps(row)}>
-              <Both hi={row.hi} en={row.en} />
+              <Pair hi={row.hi} en={row.en} />
             </a>
           ))}
         </nav>
-        <a className="btn main cta" href={place(places.ticket, page)}>
-          <Both {...main} />
-        </a>
+        <WhatsAppButton words={buttons.getIt} message={messages.getIt} className="cta" />
         <button
           ref={toggle}
           type="button"
@@ -133,7 +123,7 @@ export function Header({ page }: { page: Where }) {
           aria-controls="menu-sheet"
           onClick={() => setOpen((now) => !now)}
         >
-          <Both {...(open ? buttons.close : buttons.menu)} />
+          <Pair {...(open ? buttons.close : buttons.menu)} />
         </button>
         <div className="seam" aria-hidden="true">
           <Pic name="fish" sizes="46px" className="fish" />
@@ -145,17 +135,13 @@ export function Header({ page }: { page: Where }) {
           <nav aria-label={chrome.menuLabel}>
             {menu.map((row) => (
               <a key={row.id} className="row" {...rowProps(row)} onClick={() => setOpen(false)}>
-                <Both hi={row.hi} en={row.en} />
+                <Pair hi={row.hi} en={row.en} />
               </a>
             ))}
           </nav>
           <div className="sheet-foot">
-            <a className="btn main" href={place(places.ticket, page)} onClick={() => setOpen(false)}>
-              <Both {...main} />
-            </a>
-            <a className="btn second" href={ticketForShop(page)} data-ticket-kind="shop" onClick={() => setOpen(false)}>
-              <Both {...buttons.stockIt} />
-            </a>
+            <WhatsAppButton words={buttons.getIt} message={messages.getIt} onClick={() => setOpen(false)} />
+            <WhatsAppButton words={buttons.stockIt} message={messages.stockIt} kind="second" onClick={() => setOpen(false)} />
           </div>
         </div>
       ) : null}

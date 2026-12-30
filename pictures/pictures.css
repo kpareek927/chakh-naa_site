@@ -42,39 +42,6 @@
   filter: drop-shadow(calc(var(--shadow, 6) * 1px) calc(var(--shadow, 6) * 1.33px) 0 rgb(20 22 48 / 0.55));
 }
 
-/* stars and other marks with no outline */
-.star {
-  position: absolute;
-  left: calc((var(--x) - var(--size)) * var(--u));
-  top: calc((var(--y) - var(--size)) * var(--u));
-  width: calc(var(--size) * 2 * var(--u));
-  aspect-ratio: 1;
-  background: var(--color-kagaz);
-  clip-path: polygon(50% 0, 58.6% 41.4%, 100% 50%, 58.6% 58.6%, 50% 100%, 41.4% 58.6%, 0 50%, 41.4% 41.4%);
-}
-
-/* A string from a tag to its thing. A tag is as big as its words, in pixels, while the thing it names is
-   placed in units, so the string is drawn between two points and works out its own length and slope:
-   from the tag's corner (--x, --y, in units) plus a few pixels into the tag (--dx, --dy), to the thing
-   (--to-x, --to-y, in units). */
-.string {
-  --x1: calc(var(--x) * var(--u) + var(--dx, 40px));
-  --y1: calc(var(--y) * var(--u) + var(--dy, 30px));
-  --x2: calc(var(--to-x) * var(--u));
-  --y2: calc(var(--to-y) * var(--u));
-  position: absolute;
-  left: var(--x1);
-  top: var(--y1);
-  width: hypot(calc(var(--x2) - var(--x1)), calc(var(--y2) - var(--y1)));
-  height: 2.6px;
-  margin-top: -1.3px;
-  background: var(--string, var(--color-syahi));
-  border-radius: 2px;
-  transform-origin: 0 50%;
-  rotate: atan2(calc(var(--y2) - var(--y1)), calc(var(--x2) - var(--x1)));
-  pointer-events: none;
-}
-
 /* ---------------------------------------------------------------- puppets */
 /* Two poses and one tick between them. A puppet does its trick three times when its section arrives on the
    screen, and once more when it is hovered. Nothing fades, glides or eases. */

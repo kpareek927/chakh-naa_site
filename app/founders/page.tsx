@@ -1,12 +1,11 @@
 import type { Metadata } from 'next'
-import { ClothTitle } from '@/carriers/Banner'
-import { Pair, Said } from '@/carriers/Words'
+import { WhatsAppButton } from '@/carriers/Button'
 import { Footer } from '@/chrome/Footer'
 import { Header } from '@/chrome/Header'
-import { canWords, cans } from '@/content/cans'
+import { canWords, cans, weights } from '@/content/cans'
 import { founders } from '@/content/founders'
-import { flavours } from '@/content/home'
-import { buttons, chrome, place, places, site, ticketForShop, titled } from '@/content/site'
+import { buttons, chrome, site, titled } from '@/content/site'
+import { messages } from '@/content/whatsapp'
 import { Pic } from '@/pictures/Piece'
 import s from './founders.module.css'
 
@@ -25,23 +24,23 @@ const PORTRAIT_SIZES = ['(min-width: 900px) 1040px, 640px', '(min-width: 900px) 
 /**
  * The Founders page: the only place the founders are named. Three people, each pictured by the character on a
  * label, looking out of a window in that can's colour. The three windows are three shapes and the three rows
- * are set differently on purpose: this is a wall of portraits, not a row of cards. They are one size all the
- * same: no founder's portrait is larger than another's.
+ * are set differently on purpose: this is a wall of portraits. They are one size all the same: no founder's
+ * portrait is larger than another's. A window is a flat arch of colour, with no frame drawn round it.
  */
 export default function FoundersPage() {
-  const main = site.selling ? buttons.getIt : buttons.meFirst
   return (
     <>
-      <a className="tag skip" href="#main">
+      <a className="skip" href="#main">
         {chrome.skip}
       </a>
       <Header page="founders" />
       <main id="main" tabIndex={-1}>
         <section className={`band grain ${s.opening}`} aria-labelledby="founders-title">
           <div className={`inner ${s.head}`}>
-            <ClothTitle cloth="rain" words={founders.banner} />
+            <p className={`order ${s.order}`}>
+              <span lang="hi">{founders.order.hi}</span>
+            </p>
             <h1 id="founders-title" className="display">
-              <Said words={founders.banner} />
               {founders.title}
             </h1>
             <p className="lead">{founders.lead}</p>
@@ -60,7 +59,7 @@ export default function FoundersPage() {
                   <div className={s.words}>
                     <h2 className={s.name}>{person.name}</h2>
                     <div className={s.their}>
-                      <Pic name={can.small} sizes="72px" alt={canWords.label(can.name.en, flavours.weights.small)} className={`real ${s.can}`} />
+                      <Pic name={can.small} sizes="72px" alt={canWords.label(can.name.en, weights.small)} className={`real ${s.can}`} />
                       <p className={s.on}>{founders.on(person.can, person.as)}</p>
                     </div>
                     {person.note ? <p className={s.note}>{person.note}</p> : null}
@@ -93,12 +92,8 @@ export default function FoundersPage() {
               <p className="lead">{founders.close.body}</p>
             </div>
             <div className={s.actions}>
-              <a className="btn main" href={place(places.ticket, 'founders')}>
-                <Pair {...main} />
-              </a>
-              <a className="btn second" href={ticketForShop('founders')}>
-                <Pair {...buttons.stockIt} />
-              </a>
+              <WhatsAppButton words={buttons.getIt} message={messages.getIt} kind="ink" />
+              <WhatsAppButton words={buttons.stockIt} message={messages.stockIt} kind="second" />
             </div>
           </div>
         </section>

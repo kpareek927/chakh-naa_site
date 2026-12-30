@@ -9,7 +9,7 @@ import type { PieceName } from '@/pictures/register'
  * no line saying that one is missing.
  */
 export const founders = {
-  banner: { hi: 'हम तीन', en: 'the three of us' },
+  order: { hi: 'हम तीन', en: 'the three of us' },
   title: 'The three of us.',
   lead: 'Three people and one stubborn idea: bhujia ought to pour. The label has lent each of us a face.',
   why: {
@@ -49,10 +49,10 @@ export const founders = {
   on: (can: string, as: string) => `On the ${can} can, as ${as}.`,
   close: {
     title: 'A can for your table, or for your shelf?',
-    body: 'Either way, the list hears first.',
+    body: 'Either way, message us.',
   },
 } as const satisfies {
-  banner: { hi: string; en: string }
+  order: { hi: string; en: string }
   title: string
   lead: string
   why: { title: string; body: readonly string[] }

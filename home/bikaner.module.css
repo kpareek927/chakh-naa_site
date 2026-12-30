@@ -5,13 +5,11 @@
   overflow: clip;
 }
 .words :global(.title) {
-  margin-top: 26px;
   max-width: 11em;
 }
 .words :global(.prose) {
   margin-top: 22px;
 }
-
 /* on a phone: the sun low on the right, the camel small on the left of the ridge, the kadhai in front */
 .art {
   --units: 1000;
@@ -34,15 +32,11 @@
   --r: 8deg;
   mix-blend-mode: multiply;
 }
-/* the note is tied to the camel's load */
-.art > .note { --x: 330; --y: 232; --r: -3deg; }
-.thread { --x: 330; --y: 232; --dx: 12px; --dy: 30px; --to-x: 262; --to-y: 318; }
-
 /* on a wide window: the upper sky is empty from edge to edge, and the reading sits in its left half */
 @media (min-width: 900px) {
   /* The picture is drawn up under the last lines of the reading, and the nearest thing in it at that height is
-     the camel's note, which starts 52% of the way across the window. So the reading stops short of that, with
-     24 px to spare, however narrow that makes it. From about 1400 px the usual measure is the narrower. */
+     the small cloud, a little past the middle of the window. So the reading stops short of the middle, however
+     narrow that makes it. From about 1400 px the usual measure is the narrower. */
   .words :global(.prose) {
     max-width: min(var(--measure), calc(46.6vw - 24px));
   }
@@ -64,6 +58,4 @@
     --y: 520;
     --size: 232;
   }
-  .art > .note { --x: 1148; --y: 246; }
-  .thread { --x: 1148; --y: 246; --dx: 96px; --dy: 30px; --to-x: 1294; --to-y: 322; }
 }

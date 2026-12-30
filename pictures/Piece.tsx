@@ -84,14 +84,3 @@ export function Piece({ name, puppet, className = '', ...pic }: PieceProps) {
     </span>
   )
 }
-
-/** Stars: marks with no outline, scattered over a sky. Each is [x, y, size] in units. */
-export function Stars({ at, className = '' }: { at: readonly (readonly [number, number, number])[]; className?: string }) {
-  return (
-    <span className={className}>
-      {at.map(([x, y, size], i) => (
-        <i key={i} className="star" style={{ '--x': x, '--y': y, '--size': size } as CSSProperties} />
-      ))}
-    </span>
-  )
-}

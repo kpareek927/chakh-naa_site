@@ -3,9 +3,8 @@
 //   node tests/browser/shoot.mjs [base url] [size ...] [--states] [--review]
 //
 // For each size it shoots both pages whole, from the menu to the hem, and the first screen on its own.
-// With --states it also shoots what a visitor can change: the phone's menu, the other two flavours, the
-// procession travelled along, the open enquiries, and the slip with corrections, turned to a shop, and with its
-// receipt. The slip only pretends on the development server and in a review build, so --states wants one of those.
+// With --states it also shoots the one thing a visitor can open, the phone's menu, and each section of the
+// homepage on its own, brought to just under the menu.
 // With --review the Founders page is asked for as founders.html, which is how a review build keeps it.
 import { mkdir } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
@@ -87,31 +86,9 @@ for (const [name, size] of Object.entries(SIZES)) {
       await shot(page, 'state-menu')
       await page.keyboard.press('Escape')
     }
-    for (const flavour of ['pudina', 'classic']) {
-      await page.locator(`#tab-${flavour}`).click()
-      await goTo(page, '#cans')
-      await shot(page, `state-flavour-${flavour}`)
-    }
-    await page.locator('#sawari button', { hasText: 'On' }).click()
-    await goTo(page, '#sawari [role=region]')
-    await shot(page, 'state-procession-travelled')
-    await page.locator('#last-stop summary').first().click()
-    await page.locator('#shops .btn', { hasText: 'Stock it' }).click()
-    const ticket = page.locator('#me-first')
-    if ((await ticket.locator('button[type=submit]').count()) > 0) {
-      await ticket.locator('button[type=submit]').click()
-      await goTo(page, '#last-stop')
-      await shot(page, 'state-slip-for-a-shop-with-corrections')
-      await ticket.locator('input[name=name]').fill('Asha Verma')
-      await ticket.locator('input[name=shop]').fill('Verma Stores')
-      await ticket.locator('input[name=mobile]').fill('98765 43210')
-      await ticket.locator('input[name=pin]').fill('400076')
-      await ticket.locator('button[type=submit]').click()
-      await page.waitForTimeout(900)
-      await shot(page, 'state-slip-receipt')
-    } else {
-      await goTo(page, '#last-stop')
-      await shot(page, 'state-slip-closed')
+    for (const place of ['the-can', 'peri-peri', 'pudina', 'classic', 'on-everything', 'bikaner', 'shops', 'get-it']) {
+      await goTo(page, `#${place}`)
+      await shot(page, `state-${place}`)
     }
     await page.close()
   }

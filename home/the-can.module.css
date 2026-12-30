@@ -1,173 +1,81 @@
-/* The can: one sentence and a notice on paper, and the object against a night sky. */
+/* The can's order, from edge to edge, with the can standing in the middle of the sentence. */
 .section {
-  padding-block: clamp(56px, 8vw, 116px) clamp(56px, 7vw, 104px);
+  padding-block: clamp(48px, 7vw, 104px) clamp(56px, 8vw, 120px);
   background: var(--color-kagaz);
+  color: var(--color-syahi);
+  overflow: clip;
 }
-.grid {
-  display: grid;
-  gap: 40px;
-}
-.words :global(.title) {
-  margin-top: 26px;
-}
-.answer {
-  margin-top: 22px;
-  max-width: 24em;
-}
-/* The notice: older paper than the page, with a pin through its top, hung a little crooked. The Hindi is
-   printed, and the English is written under it by whoever pinned it up. */
-.notice {
+.heading {
   position: relative;
-  display: grid;
-  gap: 6px;
-  box-sizing: border-box;
-  width: fit-content;
-  max-width: 100%;
-  margin: clamp(30px, 4vw, 48px) 0 0;
-  padding: 26px 22px 14px;
-  background: var(--color-purana-kagaz);
-  border: var(--line) solid var(--color-syahi);
-  border-radius: 4px;
-  box-shadow: 4px 5px 0 rgb(110 24 32 / 0.28);
-  rotate: -1.4deg;
+  z-index: 2;
+  margin: 0;
+  font-weight: 400;
 }
-.notice::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 8px;
-  width: 11px;
-  height: 11px;
-  margin-left: -5.5px;
-  border-radius: 50%;
-  background: var(--color-rani);
-  border: 2.5px solid var(--color-syahi);
-  box-sizing: border-box;
-}
-.hi {
-  font: 400 clamp(24px, calc(21px + 0.8vw), 32px) / 1.2 var(--font-fat);
-}
-.en {
-  font: 400 var(--t-tag) / 1.3 var(--font-pen);
-  font-variant-ligatures: none;
-}
-
-/* ---------------------------------------------------------------- the can against the night */
-.panel {
-  position: relative;
-  box-sizing: border-box;
+/* The whole lockup is sized by one length, --big: the size of the Hindi letters. The two words and the can
+   between them come to five of those lengths, and the page's column is 89 hundredths of the window, so a
+   little under 17 hundredths of the window to the letter fills the column on a phone and on a wide window
+   alike. The first word starts on the page's margin, the second ends on the other one, and the can takes the
+   middle of what is left. */
+.lockup {
+  --big: min(16.9vw, 243px);
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 30px 18px 26px;
-  background: var(--color-neel);
-  border: var(--line) solid var(--color-syahi);
-  border-radius: 26px;
-  box-shadow: 8px 10px 0 rgb(110 24 32 / 0.28);
+  align-items: baseline;
+  justify-content: space-between;
+  box-sizing: border-box;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  font: 400 var(--big) / 1.3 var(--font-fat);
+  white-space: nowrap;
 }
-.sky {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 22px;
-  background: url("/textures/grain.png") 0 0 / 128px 128px;
-  --u: 1px;
-}
-.can {
-  position: relative;
+.word {
   display: block;
-  height: clamp(300px, 78vw, 380px);
+}
+/* the can stands on the line the letters sit on, and rises above their top bar */
+.can {
+  display: block;
+  flex: none;
+  height: calc(var(--big) * 1.62);
   aspect-ratio: 157.81 / 470;
+  --shadow: 5;
 }
 .can :global(.pic),
 .can img {
   width: 100%;
   height: 100%;
 }
-.notes {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px 14px;
-  margin: 26px 0 0;
-  padding: 0;
-  list-style: none;
-}
-.notes li {
-  max-width: 100%;
+.en {
+  display: block;
   box-sizing: border-box;
-  white-space: normal;
+  max-width: 1440px;
+  margin: clamp(8px, 1.4vw, 20px) auto 0;
+  padding-inline: var(--gutter);
 }
-.lid { --r: -1.5deg; }
-.hand { --r: 1deg; }
-.foot { --r: -0.8deg; }
-.lead {
-  display: none;
+.rest {
+  display: grid;
+  gap: 26px;
+  margin-top: clamp(20px, 2.4vw, 34px);
 }
-
-/* from 900 px the can stands beside the reading */
+.body {
+  max-width: 24em;
+}
+/* what the can has put out of a job: the Hindi is the line, and the English says it again plainly */
+.excused {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.hi {
+  font: 400 var(--t-sub) / 1.3 var(--font-fat);
+  color: var(--color-gehri-rani);
+}
+.gloss {
+  font: 400 var(--t-body) / 1.45 var(--font-book);
+}
 @media (min-width: 900px) {
-  .grid {
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.9fr);
-    gap: 56px clamp(40px, 5.5vw, 88px);
+  .rest {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(40px, 6vw, 96px);
     align-items: start;
-  }
-}
-
-/* From 1200 px there is room to tie each note to its own part of the can: the can stands to the left of the
-   panel and the notes hang to its right, each level with what it is about. A note may run past the panel's
-   edge into the page's margin. */
-@media (min-width: 1200px) {
-  .panel {
-    display: block;
-    height: 640px;
-    padding: 0;
-  }
-  .can {
-    position: absolute;
-    left: 9%;
-    bottom: 36px;
-    height: 536px;
-  }
-  .notes {
-    position: static;
-    display: block;
-    margin: 0;
-  }
-  .notes li {
-    position: absolute;
-    /* the can's left edge, its width, and the length of the line that ties the note to it */
-    left: calc(9% + 180px + 58px);
-    max-width: none;
-    white-space: nowrap;
-  }
-  .lid { top: 58px; }
-  .hand { top: 292px; }
-  .foot { top: 548px; }
-  /* the line from a note to the can, ending in a dot on the can's edge */
-  .lead {
-    display: block;
-    position: absolute;
-    right: 100%;
-    top: 50%;
-    width: 52px;
-    height: 2.6px;
-    margin: -1.3px 3px 0 0;
-    background: var(--color-kagaz);
-    border-radius: 2px;
-    rotate: calc(var(--r, 0deg) * -1);
-    transform-origin: 100% 50%;
-  }
-  .lead::before {
-    content: "";
-    position: absolute;
-    left: -5px;
-    top: 50%;
-    width: 11px;
-    height: 11px;
-    margin-top: -5.5px;
-    border-radius: 50%;
-    background: var(--color-kagaz);
   }
 }

@@ -6,9 +6,9 @@ import { FILES, REVIEW, site, titled } from '@/content/site'
 import './globals.css'
 
 /**
- * Marks the page as scripted before the first paint, so that the few things that only work with script (the
- * menu's sheet on a phone, the flavour tabs, the arrows on the procession) are hidden without it and never
- * flash in and out.
+ * Marks the page as scripted before the first paint, so that the one thing that only works with script (the
+ * menu's sheet on a phone) is hidden without it and never flashes in and out, and so that what waits to be
+ * seen before it changes (the names that turn to bhujia) is already changed where there is no script.
  */
 const markScripted = `document.documentElement.classList.add("js")`
 

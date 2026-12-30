@@ -1,0 +1,147 @@
+/* Put it on everything: night, and a wall of names that turn to bhujia. */
+.section {
+  /* on a phone the top of the section is left to the falling bhujia, and the order starts under it. At the
+     foot there is room for the plate, which rises a little under half its height. */
+  padding-block: 148px calc(38vw + 44px);
+  background: var(--color-neel);
+  color: var(--color-kagaz);
+  overflow: clip;
+}
+/* the bhujia that is falling: in the sky beside the order, where nothing is read */
+.sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* A phone: the strands cross the strip above the order, 148 px deep, and are gone before the first word. The
+   piece is sized in px here, not by the window, so that it fits that strip at every width. */
+.sky {
+  --u: 0.42px;
+}
+.sky .falling {
+  --s: 1;
+  left: auto;
+  right: -24px;
+  top: -112px;
+}
+.heading {
+  margin: 0;
+  font-weight: 400;
+}
+.order {
+  --order: clamp(50px, calc(8px + 10.8vw), 164px);
+}
+.heading :global(.title) {
+  display: block;
+  margin-top: 0.05em;
+}
+
+/* The wall. The names run on like words in a sentence and break where the window makes them, so no two
+   windows set it alike and it never looks like a grid. */
+.wall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: clamp(10px, 1.6vw, 22px) clamp(22px, 4.2vw, 64px);
+  margin: clamp(30px, 4.4vw, 64px) 0 0;
+  padding: 0;
+  list-style: none;
+  --word: clamp(46px, calc(22px + 6.2vw), 112px);
+}
+.dish {
+  display: grid;
+  justify-items: start;
+}
+.hi {
+  font: 400 var(--word) / 1.12 var(--font-fat);
+  padding-top: 0.1em;
+  white-space: nowrap;
+  color: var(--color-kagaz);
+}
+.en {
+  font: 400 var(--t-lead) / 1.3 var(--font-book);
+  color: var(--color-halka-kagaz);
+  white-space: nowrap;
+}
+
+/* Letters made of bhujia. Each name carries two grounds, cut to the shape of its letters: the bhujia, and
+   over it a sheet of plain kagaz that is as tall as the name. When the wall has been seen the sheet is drawn
+   down off the name in four steps, so the bhujia shows from the top, as if poured on. Each name waits two
+   ticks longer than the one before it. */
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .hi {
+    background-image: linear-gradient(var(--color-kagaz), var(--color-kagaz)), url("/textures/bhujia.webp");
+    background-repeat: no-repeat, repeat;
+    background-position: 0 100%, 0 0;
+    background-size: 100% 100%, 240px 120px;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    transition: background-size calc(var(--beat) * 1.5) steps(4, end) calc(var(--i) * var(--tick) * 2);
+  }
+  .wall[data-seen] .hi,
+  :global(html:not(.js)) .hi {
+    background-size: 100% 0%, 240px 120px;
+  }
+  @media (min-width: 900px) {
+    .hi {
+      background-size: 100% 100%, 340px 170px;
+    }
+    .wall[data-seen] .hi,
+    :global(html:not(.js)) .hi {
+      background-size: 100% 0%, 340px 170px;
+    }
+  }
+}
+/* where the system has taken over the colours, a name is plain lettering again */
+@media (forced-colors: active) {
+  .hi {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+/* a second handful, lower down, that lands on the plate: only where the plate has a column to itself */
+.sky .landing {
+  display: none;
+}
+/* the plate: on a phone it rises from the middle of the foot */
+.sky .thali {
+  left: 10vw;
+  top: auto;
+  bottom: -42vw;
+  width: 80vw;
+}
+@media (min-width: 900px) {
+  /* On a wide window the wall keeps to the left two thirds, and the right third is the plate's: it rises
+     from the foot there, a little of it past the page's edge, with the bhujia falling to it from above. */
+  .section {
+    padding-block: clamp(56px, 8vw, 120px) clamp(64px, 9vw, 136px);
+  }
+  .wall {
+    max-width: 65%;
+    --word: clamp(64px, 6.4vw, 96px);
+  }
+  .sky .thali {
+    left: auto;
+    right: -4vw;
+    bottom: -15vw;
+    width: 37vw;
+  }
+  .sky .landing {
+    display: block;
+    --s: 1;
+    left: auto;
+    top: auto;
+    right: 3vw;
+    bottom: 13vw;
+  }
+  .sky {
+    --u: calc(100vw / 2200);
+  }
+  .sky .falling {
+    --s: 1.5;
+    right: calc(40 * var(--u));
+    top: calc(-330 * var(--u));
+  }
+}

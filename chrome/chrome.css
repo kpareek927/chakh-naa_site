@@ -1,6 +1,6 @@
 /*
  * What frames every page: the menu across the top, and the hem at the foot.
- * Both are syahi, like the band of fish at the foot of every label.
+ * Both are syahi, like the band at the foot of every label.
  */
 @layer components {
   /* ------------------------------------------------------------ the menu */
@@ -31,7 +31,6 @@
       font-size: 30px;
     }
   }
-
   /* the menu written out: only where there is room for it, which is from 1180 px */
   .menu {
     display: none;
@@ -40,7 +39,7 @@
     .menu {
       display: flex;
       align-items: center;
-      margin-right: 6px;
+      margin-right: 10px;
     }
     .menu-toggle {
       display: none !important;
@@ -60,24 +59,26 @@
     font: 400 19px/1 var(--font-fat);
   }
   .menu a .e {
-    font: 700 16px/1 var(--font-pen);
-    font-variant-ligatures: none;
+    font: 400 16px/1 var(--font-can);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
   }
   /* from 1400 px the rows have room to breathe */
   @media (min-width: 1400px) {
     .menu {
-      gap: 2px;
-      margin-right: 12px;
+      gap: 4px;
+      margin-right: 16px;
     }
     .menu a {
-      gap: 7px;
-      padding: 9px 13px 7px;
+      gap: 8px;
+      padding: 9px 14px 7px;
     }
     .menu a .h {
       font-size: 21px;
     }
     .menu a .e {
       font-size: 17px;
+      letter-spacing: 0.07em;
     }
   }
   @media (hover: hover) and (pointer: fine) {
@@ -91,7 +92,6 @@
     background: var(--color-kagaz);
     color: var(--color-syahi);
   }
-
   .masthead .btn {
     height: 44px;
     padding: 0 18px;
@@ -130,7 +130,6 @@
       display: none;
     }
   }
-
   /* the dotted seam under the menu. The fish swims along it and keeps pace with the page. */
   .masthead .seam {
     position: absolute;
@@ -151,7 +150,6 @@
     translate: -50% -50%;
     rotate: -3deg;
   }
-
   /* the menu on a phone: a sheet of paper under the bar */
   .menu-sheet {
     position: fixed;
@@ -163,7 +161,7 @@
     padding: 12px var(--gutter) calc(28px + env(safe-area-inset-bottom, 0px));
     overflow: auto;
     overscroll-behavior: contain;
-    background: var(--color-kagaz) url("/patterns/dots-ret.svg") 0 0 / 80px 70px;
+    background: var(--color-kagaz);
     color: var(--color-syahi);
   }
   .menu-sheet a.row {
@@ -171,20 +169,20 @@
     align-items: baseline;
     gap: 14px;
     padding: 16px 2px 12px;
-    border-bottom: 2px dotted var(--color-halki-syahi);
+    border-bottom: 2px solid rgb(110 24 32 / 0.2);
     color: var(--color-syahi);
     text-decoration: none;
   }
   .menu-sheet a.row .h {
-    font: 400 34px/1.1 var(--font-fat);
+    font: 400 34px/1.2 var(--font-fat);
   }
   .menu-sheet a.row .e {
-    font: 700 24px/1 var(--font-pen);
-    font-variant-ligatures: none;
+    font: 400 20px/1 var(--font-can);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
   }
   .menu-sheet a.row[data-current],
   .menu-sheet a.row[aria-current="page"] {
-    border-bottom-style: solid;
     border-bottom-color: var(--color-rani);
   }
   /* the two things the site is for, one under the other: side by side they do not fit a phone */
@@ -195,7 +193,7 @@
   }
   @media (min-width: 600px) {
     .menu-sheet .sheet-foot {
-      grid-template-columns: repeat(2, minmax(0, 260px));
+      grid-template-columns: repeat(2, minmax(0, 280px));
     }
   }
 
@@ -203,74 +201,52 @@
   .hem {
     position: relative;
     z-index: 2;
-    padding: 56px var(--gutter) calc(40px + env(safe-area-inset-bottom, 0px));
+    padding: clamp(56px, 7vw, 96px) var(--gutter) calc(clamp(48px, 6vw, 80px) + env(safe-area-inset-bottom, 0px));
     background: var(--color-syahi);
     color: var(--color-kagaz);
   }
-  /* a scalloped top edge */
-  .hem::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 100%;
-    height: 14px;
-    background: radial-gradient(circle at 50% 100%, var(--color-syahi) 13px, transparent 13.6px) 50% 0 / 34px 14px repeat-x;
-  }
-  .hem-fish {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    max-width: 1264px;
-    margin: 0 auto 44px;
-    overflow: hidden;
-  }
-  .hem-fish .pic {
-    flex: none;
-    width: 58px;
-  }
-  .hem-fish .pic:nth-child(even) {
-    scale: -1 1;
-  }
+  /* On a phone the three parts stand one under another, with a clear band of air between them. On a wide
+     window the wordmark keeps to the left and the list starts well past it: the gap between the two columns is
+     never under 96 px, and the wordmark is cut to a size that leaves most of its own column empty. */
   .hem-body {
     display: grid;
-    gap: 40px 48px;
-    max-width: 1264px;
+    gap: 56px;
+    max-width: calc(1440px - 2 * var(--gutter));
     margin: 0 auto;
   }
   @media (min-width: 900px) {
     .hem-body {
-      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) auto;
+      column-gap: clamp(96px, 11vw, 176px);
       align-items: start;
     }
   }
   .hem .wm.big {
     display: block;
-    font-size: clamp(54px, 9vw, 116px);
+    font-size: clamp(48px, 6.2vw, 88px);
     line-height: 0.95;
   }
   .hem-line {
-    margin: 18px 0 0;
-    max-width: 22em;
+    margin: 20px 0 0;
+    max-width: 18em;
     font: 400 var(--t-lead) / 1.4 var(--font-book);
   }
   .hem-read {
     display: flex;
     align-items: baseline;
-    gap: 10px;
-    margin: 14px 0 0;
+    gap: 12px;
+    margin: 16px 0 0;
   }
   .hem-read .h {
-    font: 400 28px/1.1 var(--font-fat);
+    font: 400 30px/1.2 var(--font-fat);
     color: var(--color-bhujia);
   }
   .hem-read .e {
-    font: 700 22px/1 var(--font-pen);
-    font-variant-ligatures: none;
+    font: 400 20px/1.2 var(--font-book);
   }
   .hem-nav ul {
     display: grid;
-    gap: 2px;
+    gap: 4px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -284,18 +260,26 @@
     text-decoration: none;
   }
   .hem-nav a .h {
-    font: 400 24px/1.1 var(--font-fat);
+    font: 400 24px/1.2 var(--font-fat);
   }
   .hem-nav a .e {
-    font: 700 19px/1 var(--font-pen);
-    font-variant-ligatures: none;
+    font: 400 17px/1 var(--font-can);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+  }
+  /* the two that leave for WhatsApp stand a little apart from the places on the site */
+  .hem-nav li.apart {
+    margin-top: 18px;
+  }
+  .hem-nav a[data-whatsapp] .h {
+    color: var(--color-bhujia);
   }
   @media (hover: hover) and (pointer: fine) {
     .hem-nav a:hover .e {
       text-decoration: underline;
       text-decoration-color: var(--color-rani);
       text-decoration-thickness: 3px;
-      text-underline-offset: 0.2em;
+      text-underline-offset: 0.24em;
     }
   }
   .hem-stamp .stamp {
@@ -305,13 +289,5 @@
     --top-size: 23px;
     --top-spacing: 2.2px;
     --mid-size: 46px;
-  }
-  .hem-small {
-    max-width: 1264px;
-    margin: 44px auto 0;
-    padding-top: 18px;
-    border-top: 2px dotted rgb(246 227 190 / 0.45);
-    font: 400 var(--t-small) / 1.5 var(--font-book);
-    color: var(--color-halka-kagaz);
   }
 }

@@ -1,50 +1,35 @@
-import type { ButtonHTMLAttributes, Ref } from 'react'
-import type { Both } from '@/content/site'
+import { chrome, type Both } from '@/content/site'
+import { whatsappLink } from '@/content/whatsapp'
+import { Pair } from './Words'
 
 type Common = {
   words: Both
-  /** One main button to a screen: bhujia yellow. Every other button is the second kind: kagaz. */
-  kind?: 'main' | 'second'
+  /**
+   * `main` is bhujia yellow. `ink` is for a yellow ground, where a yellow button would not show: syahi, with
+   * the words in kagaz. `second` is kagaz, for the one place two buttons stand together.
+   */
+  kind?: 'main' | 'ink' | 'second'
   className?: string
 }
 
-function Words({ words }: { words: Both }) {
-  return (
-    <>
-      <span className="h" lang="hi">
-        {words.hi}
-      </span>{' '}
-      <span className="e">{words.en}</span>
-    </>
-  )
-}
-
-/** A button that goes somewhere. When `href` is null the page it leads to is not built yet, and it is drawn disabled. */
-export function LinkButton({ words, href, kind = 'main', className = '' }: Common & { href: string | null }) {
-  if (href === null) {
-    return (
-      <span className={`btn ${kind} disabled ${className}`} role="link" aria-disabled="true">
-        <Words words={words} />
-      </span>
-    )
-  }
+/** A button that goes somewhere on the site. */
+export function LinkButton({ words, href, kind = 'main', className = '' }: Common & { href: string }) {
   return (
     <a className={`btn ${kind} ${className}`} href={href}>
-      <Words words={words} />
+      <Pair {...words} />
     </a>
   )
 }
 
-/** A button that does something on this page. */
-export function ActionButton({
-  words,
-  kind = 'main',
-  className = '',
-  ...rest
-}: Common & ButtonHTMLAttributes<HTMLButtonElement> & { ref?: Ref<HTMLButtonElement> }) {
+/**
+ * A button that leaves the site for WhatsApp, with `message` already written. It opens beside the site, so the
+ * page is still there afterwards. Someone who cannot see the page is told where it goes.
+ */
+export function WhatsAppButton({ words, message, kind = 'main', className = '', onClick }: Common & { message: string; onClick?: () => void }) {
   return (
-    <button type="button" {...rest} className={`btn ${kind} ${className}`}>
-      <Words words={words} />
-    </button>
+    <a className={`btn ${kind} ${className}`} href={whatsappLink(message)} target="_blank" rel="noopener noreferrer" data-whatsapp="" onClick={onClick}>
+      <Pair {...words} />
+      <span className="sr-only"> ({chrome.opens})</span>
+    </a>
   )
 }

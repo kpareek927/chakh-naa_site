@@ -60,12 +60,14 @@ for (const [name, device] of [['a laptop', LAPTOP], ['a phone', PHONE]] as const
         for (const kind of ['next/static/chunks/', 'pictures/', 'fonts/', 'patterns/', 'textures/grain.png']) {
           expect(asked.filter((path) => path.startsWith(FOLDER + kind)).length, kind).toBeGreaterThan(0)
         }
+        // on the homepage, so did the texture the names are made of
+        if (file === 'index.html') expect(asked).toContain(`${FOLDER}textures/bhujia.webp`)
         expect(asked.filter((path) => !path.startsWith(FOLDER))).toEqual([])
         // nothing is asked for under a name some places refuse to serve, and no AVIF picture
         expect(asked.filter((path) => /\/[_.]/.test(path) || path.endsWith('.avif'))).toEqual([])
         // no picture came back broken, and no typeface failed
         expect(await page.evaluate(() => [...document.images].filter((img) => img.complete && img.naturalWidth === 0).map((img) => img.currentSrc))).toEqual([])
-        expect(await page.evaluate(() => [...document.images].filter((img) => img.complete && img.naturalWidth > 0).length)).toBeGreaterThan(10)
+        expect(await page.evaluate(() => [...document.images].filter((img) => img.complete && img.naturalWidth > 0).length)).toBeGreaterThan(6)
         const faces = await page.evaluate(() => [...document.fonts].map((face) => face.status))
         expect(faces.filter((status) => status === 'error')).toEqual([])
         expect(faces.filter((status) => status === 'loaded').length).toBeGreaterThanOrEqual(4)
@@ -85,37 +87,21 @@ for (const [name, device] of [['a laptop', LAPTOP], ['a phone', PHONE]] as const
       await expect(cans).toHaveAttribute('href', './index.html#cans')
       await cans.click()
       await expect(page).toHaveURL(new RegExp(`${FOLDER}index\\.html#cans$`))
-      await expect(page.locator('#cans')).toBeInViewport({ timeout: 5000 })
+      await expect(page.locator('#peri-peri h2')).toBeInViewport({ timeout: 5000 })
       // on the homepage a place on the homepage is a plain #, so going there never reloads the page
       await expect(page.locator('.hem-nav a', { hasText: 'Bikaner' })).toHaveAttribute('href', '#bikaner')
       expect(missing).toEqual([])
       expect(errors).toEqual([])
     })
 
-    test('its slip can be tried, for a table and for a shop, and says that nothing was sent', async ({ page }) => {
-      const { missing, errors } = await open(page)
-      await page.locator('.masthead .cta').click()
-      const ticket = page.locator('#me-first')
-      await expect(ticket.locator('.ticket-title')).toBeInViewport({ timeout: 5000 })
-      expect(new URL(page.url()).pathname).toBe(FOLDER)
-      await ticket.locator('button[type=submit]').click()
-      await expect(ticket.locator('.note-err')).toHaveCount(3)
-      await ticket.getByText('My shop').click()
-      await ticket.locator('input[name=name]').fill('Asha Verma')
-      await ticket.locator('input[name=shop]').fill('Verma Stores')
-      await ticket.locator('input[name=mobile]').fill('98765 43210')
-      await ticket.locator('input[name=pin]').fill('400076')
-      await ticket.locator('button[type=submit]').click()
-      await expect(ticket.locator('.receipt')).toContainText('Test only. Nothing was sent.')
-      expect(missing).toEqual([])
-      expect(errors).toEqual([])
-    })
-
-    test('Stock it on the Founders page arrives at the slip, turned to a shop', async ({ page }) => {
-      await open(page, 'founders.html')
-      await page.locator('main .btn', { hasText: 'Stock it' }).click()
-      await expect(page).toHaveURL(new RegExp(`${FOLDER}index\\.html\\?for=shop#me-first$`))
-      await expect(page.locator('#me-first').getByRole('radio', { name: /My shop/ })).toBeChecked()
+    test('its buttons open WhatsApp on the number, the same as the real site, and it has no form', async ({ page }) => {
+      for (const [, file] of PAGES) {
+        await open(page, file)
+        const links = await page.locator('a[data-whatsapp]').evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href))
+        expect(links.length, file).toBeGreaterThanOrEqual(5)
+        for (const link of links) expect(link, file).toMatch(/^https:\/\/wa\.me\/919251211854\?text=Hi%20Chakh-Naa!/)
+        expect(await page.locator('form, input, textarea, select').count(), file).toBe(0)
+      }
     })
   })
 }

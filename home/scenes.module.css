@@ -1,0 +1,284 @@
+/*
+ * The three scenes. Numbers in a picture are units, and each scene says how long one unit is.
+ * What the three share is at the top. After it each scene is laid out by itself, for a phone first, then for a
+ * wide window, then for a window wide enough that the words can stand inside the painting's empty corner.
+ */
+.scene {
+  position: relative;
+  overflow: clip;
+}
+.words {
+  position: relative;
+  z-index: 3;
+  box-sizing: border-box;
+  padding: clamp(40px, 10vw, 72px) var(--gutter) 0;
+  --name: clamp(48px, 14vw, 76px);
+}
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.3em;
+  margin: 0;
+  font-weight: 400;
+}
+.name [lang="hi"] {
+  font: 400 var(--name) / 1.22 var(--font-fat);
+  white-space: nowrap;
+}
+.en {
+  font: 400 calc(var(--name) * 0.44) / 1.1 var(--font-fat);
+  white-space: nowrap;
+}
+.line {
+  margin-top: 0.3em;
+}
+/* 24 px at every width: kagaz on rani is clear enough for large letters only, and the three scenes are set
+   alike, so all three notes take the size the pink one needs */
+.note {
+  display: grid;
+  margin: 12px 0 0;
+  font: 400 24px / 1.35 var(--font-book);
+}
+.words :global(.btn) {
+  margin-top: 22px;
+}
+/* a can is real, so it stands above the paper grain that lies over the painting */
+.can {
+  z-index: 3;
+  pointer-events: auto;
+}
+
+/* ================================================================ Peri Peri: the moustache */
+/* The painting is a face that fills the width, with two empty corners above the moustache. The cans stand on
+   the moustache itself: the tall one on top of the right curl, the short one on its tip. */
+.peri {
+  background: var(--color-rani) url("/patterns/jeera-rani.svg") 0 0 / 122px 104px;
+  color: var(--color-kagaz);
+}
+/* on a phone: the words, then the two cans, then the face at one and a half times the window's width, so the
+   moustache runs off both edges. 1000 units to the window. */
+.peri .art {
+  --units: 1000;
+  --art-w: 100vw;
+  --art-h: 1505;
+  margin-top: 7vw;
+}
+.peri .painting { --x: -250; --y: 748; --s: 0.789; }
+.peri .big { --x: 349; --y: 806; --s: 1.72; }
+.peri .small { --x: 651; --y: 806; --s: 1.72; }
+@media (min-width: 600px) {
+  .peri .art { --art-h: 1250; margin-top: 4vw; }
+  .peri .painting { --y: 493; }
+  .peri .big { --x: 394; --y: 551; --s: 1.15; }
+  .peri .small { --x: 606; --y: 551; --s: 1.15; }
+}
+
+/* ================================================================ Pudina: the tiger */
+/* The tiger lies along the foot of the scene, its tail running off both sides, under a wide empty sky. */
+.pudina {
+  background: var(--color-pudina) url("/patterns/jeera-pudina.svg") 0 0 / 122px 104px;
+  color: var(--color-syahi);
+}
+/* on a phone the tiger is never under 820 px long, so its body fills the window and its tails leave it. The
+   cans stand under it, on the scene's lower edge. 1360 units to the tiger's length. */
+.pudina .art {
+  --units: 1360;
+  --art-w: max(100vw, 820px);
+  margin-left: calc((100vw - var(--art-w)) / 2);
+  margin-top: calc(-96 * var(--u));
+  /* the tiger, and under it the cans. The tiger is sized by its own length and the cans by the window, as
+     in the other two scenes, so the height of the picture is the sum of the two. */
+  --can-w: 27.2vw;
+  height: calc(540 * var(--u) + var(--can-w) * 2.978);
+}
+.pudina .painting { --x: 0; --y: 0; }
+/* the picture is centred on the window, so the middle of the picture is the middle of the window */
+.pudina .art .can {
+  top: auto;
+  bottom: 0;
+  width: var(--can-w);
+}
+.pudina .art .big { left: calc(50% - var(--can-w) - 1.5vw); }
+.pudina .art .small { left: calc(50% + 1.5vw); }
+@media (min-width: 600px) {
+  .pudina .art { --can-w: 18.2vw; }
+}
+/* the birds and the flowers need a wide window: on a phone the tiger has the scene to itself */
+.crane,
+.flowers {
+  display: none;
+}
+
+/* ================================================================ Classic: the rain */
+/* The one scene built from top to bottom: a cloud that holds the words, the rain, and the city under it. */
+.classic {
+  background: var(--color-barsaat);
+  color: var(--color-syahi);
+}
+/* the cloud lies over the top of the drawn band under it, so the band's upper outline never shows as a line */
+.cloud {
+  position: relative;
+  z-index: 2;
+  background: var(--color-neel);
+  color: var(--color-kagaz);
+  padding-bottom: clamp(18px, 4vw, 30px);
+}
+/* on a phone: 1000 units to the window. Rain and city above, and the cans on the street in front of the
+   city's wall. */
+.classic .art {
+  --units: 1000;
+  --art-w: 100vw;
+  --art-h: 1500;
+}
+.wall {
+  position: absolute;
+  inset: calc(600 * var(--u)) 0 0 0;
+  background: #eb4072;
+}
+.classic .painting { --x: -95; --y: 40; --s: 0.7; }
+.cloudBand { --x: -350; --y: -70; }
+.rain { --x: -350; --y: -80; }
+.boltA { --x: 700; --y: 150; --r: 8deg; }
+.boltB { --x: 880; --y: 132; --r: -10deg; --s: 0.8; }
+.classic .big { --x: 349; --y: 1464; --s: 1.72; }
+.classic .small { --x: 651; --y: 1464; --s: 1.72; }
+@media (min-width: 600px) {
+  .classic .art { --art-h: 1240; }
+  .classic .big { --x: 394; --y: 1204; --s: 1.15; }
+  .classic .small { --x: 606; --y: 1204; --s: 1.15; }
+}
+
+/* ================================================================ from 900 px */
+@media (min-width: 900px) {
+  .words {
+    padding-top: clamp(44px, 5vw, 72px);
+    --name: 6.4vw;
+  }
+
+  /* Peri Peri. 1900 units to the window. The words keep to the left, and the cans stand on the right curl
+     and rise beside them. */
+  .peri .words {
+    max-width: 64vw;
+  }
+  .peri .art {
+    --units: 1900;
+    --art-h: 1260;
+    margin-top: calc(-256 * var(--u));
+  }
+  .peri .painting { --x: 0; --y: 300; --s: 1; }
+  .peri .big { --x: 1575; --y: 767; --s: 1.5; }
+  .peri .small { --x: 1762; --y: 932; --s: 1.5; }
+
+  /* Pudina. The tiger is as long as the window. The cans stand at its feet, with its tail passing behind. */
+  .pudina .words {
+    max-width: 64vw;
+  }
+  .pudina .art {
+    --art-w: 100vw;
+    --art-h: 588;
+    height: calc(var(--art-h) * var(--u));
+    margin-left: 0;
+    margin-top: calc(-140 * var(--u));
+  }
+  /* from here the cans stand in the picture, in its own units, at the tiger's feet */
+  .pudina .art .can {
+    top: calc((var(--y, 0) - var(--oy, 0) * var(--s, 1)) * var(--u));
+    bottom: auto;
+    left: calc((var(--x, 0) - var(--ox, 0) * var(--s, 1)) * var(--u));
+    width: calc(var(--w) * var(--s, 1) * var(--u));
+  }
+  .pudina .big { --x: 1082; --y: 548; --s: 1.08; }
+  .pudina .small { --x: 1246; --y: 548; --s: 1.08; }
+  .crane,
+  .flowers {
+    display: block;
+  }
+  .craneA { --x: 900; --y: 96; --r: -6deg; }
+  .craneB { --x: 1010; --y: 150; --r: 5deg; --s: 0.8; }
+  .flowers { --x: 150; --y: 566; }
+
+  /* Classic. 1700 units to the window. The name and the line on the left of the cloud, the rest on its
+     right, and the cans on the city wall beside the man. */
+  .classic .words {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: clamp(32px, 5vw, 80px);
+    align-items: end;
+  }
+  .classic .name { grid-area: 1 / 1; }
+  .classic .line { grid-area: 2 / 1; }
+  .classic .note {
+    grid-area: 1 / 2;
+    justify-self: end;
+    margin: 0;
+    text-align: right;
+  }
+  .classic .words :global(.btn) {
+    grid-area: 2 / 2;
+    justify-self: end;
+    margin-top: 14px;
+  }
+  .classic .art {
+    --units: 1700;
+    --art-h: 870;
+  }
+  .wall { display: none; }
+  .classic .painting { --x: 0; --y: 46; --s: 1; }
+  .cloudBand { --x: 0; --y: -70; }
+  .rain { --x: 0; --y: -70; }
+  .boltA { --x: 1180; --y: 150; }
+  .boltB { --x: 1560; --y: 132; }
+  .classic .big { --x: 250; --y: 764; --s: 1.35; }
+  .classic .small { --x: 478; --y: 764; --s: 1.35; }
+}
+
+/* ================================================================ from 1180 px */
+/* The window is now wide enough for the words to stand inside the painting's own empty corner, so a scene is
+   the painting and nothing above it. */
+@media (min-width: 1180px) {
+  .peri .words,
+  .pudina .words {
+    position: absolute;
+    left: 0;
+    top: 0;
+    max-width: none;
+    padding-right: 0;
+    padding-top: clamp(36px, 3.2vw, 56px);
+  }
+  .words {
+    --name: 5vw;
+  }
+  .words :global(.sub) {
+    font-size: 2.3vw;
+  }
+
+  /* the corner above the left curl: a little over a quarter of the window wide */
+  .peri .words {
+    width: 27.3vw;
+  }
+  .peri .art {
+    --art-h: 1130;
+    margin-top: 0;
+  }
+  .peri .painting { --y: 170; }
+  .peri .big { --x: 1575; --y: 637; --s: 1.3; }
+  .peri .small { --x: 1786; --y: 800; --s: 1.3; }
+
+  /* the sky above the tiger's left tail */
+  .pudina .words {
+    width: 30.5vw;
+  }
+  .pudina .art {
+    --art-h: 818;
+    margin-top: 0;
+  }
+  .pudina .painting { --y: 230; }
+  .pudina .big { --x: 1100; --y: 778; --s: 0.94; }
+  .pudina .small { --x: 1252; --y: 778; --s: 0.94; }
+  .classic .big { --s: 1.18; }
+  .classic .small { --x: 452; --s: 1.18; }
+  .craneA { --x: 740; --y: 132; }
+  .craneB { --x: 892; --y: 196; }
+  .flowers { --y: 796; }
+}

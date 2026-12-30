@@ -150,46 +150,16 @@ def cloud_band(width=1700):
             + M.cloud_band(-20, width + 20, 132, fill=NEEL, sw=5, lobe=120, depth=44, seed=5))
 
 
-def shelf():
-    return (f'<path d="M 24,0 L 572,0 L 596,32 L 0,32 Z" fill="{KAGAZ}" stroke="{SYAHI}" stroke-width="5" stroke-linejoin="round"/>'
-            f'<path d="M 0,32 L 596,32 L 596,62 L 0,62 Z" fill="{PURANA}" stroke="{SYAHI}" stroke-width="5" stroke-linejoin="round"/>')
-
-
-def arrow():
-    rnd = random.Random(5)
-    (x0, y0), (x1, y1) = (0, 0), (66, -38)
-    mx, my, dx, dy = (x0 + x1) / 2, (y0 + y1) / 2, x1 - x0, y1 - y0
-    cx, cy = mx + dy * .28, my - dx * .28
-    pts = []
-    for i in range(7):
-        t = i / 6
-        pts.append(((1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t * t * x1 + rnd.uniform(-1.6, 1.6),
-                    (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t * t * y1 + rnd.uniform(-1.6, 1.6)))
-    a = math.atan2(y1 - cy, x1 - cx)
-    h1 = (x1 - 21 * math.cos(a - .5), y1 - 21 * math.sin(a - .5))
-    h2 = (x1 - 21 * math.cos(a + .55), y1 - 21 * math.sin(a + .55))
-    cap = f'fill="none" stroke="{SYAHI}" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"'
-    return (f'<path d="{smooth(pts)}" {cap}/>'
-            f'<path d="M {h1[0]:.1f},{h1[1]:.1f} L {x1},{y1} L {h2[0]:.1f},{h2[1]:.1f}" {cap}/>')
-
-
-def banner_cloth(spec):
-    return M.ribbon_hi('', w=spec['w'], h=spec['h'], bow=spec['bow'], fs=spec['fs'], tail=spec['tail'], sw=5.6)
-
-
 # ------------------------------------------------------------------ the pieces
 # name: (svg in scene units, drawn around the piece's origin; box to render: x0, y0, x1, y1)
 def drawn_pieces():
-    banners = json.loads((ROOT / 'carriers' / 'banners.json').read_text())
     ridge = ('M -10,792 C 260,742 520,836 820,790 C 1100,748 1280,700 1560,752 C 1800,796 2000,728 2210,772 '
              'L 2210,1010 L -10,1010 Z')
     front = 'M -10,936 C 300,886 700,966 1100,916 C 1500,870 1900,952 2210,902 L 2210,1010 L -10,1010 Z'
     line = f'stroke="{SYAHI}" stroke-width="5" stroke-linejoin="round"'
     pieces = {
-        'cloud-big': (place(M.cloud(sw=4.6), 0, 0, 1.25), (-160, -110, 160, 110)),
         'cloud-small': (place(M.cloud_small(fill=KAGAZ, sw=4.4), 0, 0, 1.2), (-120, -90, 120, 90)),
         'crane': (place(M.crane(sw=4.0), 0, 0, .95), (-100, -90, 110, 60)),
-        'flowers-three': (flowers(((0, 84, 'marigold'), (66, 64, 'lotus'), (128, 92, 'marigold'))), (-70, -190, 200, 14)),
         'flowers-two': (flowers(((0, 62, 'lotus'), (60, 90, 'marigold'))), (-70, -190, 130, 14)),
         'sun': (place(M.sun_mooch(sw=1.15), 0, 0, 6.4), (-360, -360, 360, 360)),
         'camel': (place(camel_with_cans(), 0, 0, 1.7), (-120, -130, 140, 90)),
@@ -197,20 +167,13 @@ def drawn_pieces():
         'dune-ridge': (f'<path d="{ridge}" fill="{RET}" {line}/>', (-20, 680, 2220, 1016)),
         'dune-front': (f'<path d="{front}" fill="{SAND}" {line}/>', (-20, 860, 2220, 1016)),
         'buti': (place(M.buti(fill=RANI, sw=3.2), 0, 0, 1.2), (-70, -110, 70, 40)),
-        'kite-yellow': (place(M.kite(c1=BHUJIA, c2=KAGAZ, sw=4.4), 0, 0, 1.5), (-70, -80, 70, 200)),
-        'kite-green': (place(M.kite(c1=PUDINA, c2=KAGAZ, sw=4.4), 0, 0, 1.3), (-70, -80, 70, 180)),
         'cloud-band': (cloud_band(), (-20, -20, 1720, 200)),
         'bolt': (place(M.bolt(sw=4.4), 0, 0, 1.5), (-50, -80, 50, 80)),
         'rain': (rain(), (0, 110, 1700, 460)),
-        'shelf': (shelf(), (-10, -10, 606, 72)),
         'thali': (thali(), (-520, -520, 520, 520)),
         'falling': (falling(), (-60, -80, 680, 660)),
-        'arrow': (arrow(), (-14, -60, 84, 14)),
         'fish': (M.fish(body=BHUJIA, head=RANI, fin=PUDINA, sw=4.8), (-110, -70, 110, 70)),
     }
-    for name, spec in banners.items():
-        half = spec['w'] / 2 + spec['tail'] + 20
-        pieces[f'banner-{name}'] = (banner_cloth(spec), (-half, -spec['h'], half, spec['h'] + 40))
     return pieces
 
 

@@ -1,226 +1,105 @@
-/* The first screen. Numbers in the picture are units: 1360 to the length of the tiger. */
+/* The first screen: words on the left, the three cans on the right, on the colour of bhujia. */
 .hero {
-  background: var(--color-pudina) url("/patterns/jeera-pudina.svg") 0 0 / 122px 104px;
+  background: var(--color-bhujia);
+  color: var(--color-syahi);
   overflow: clip;
+  /* How tall the cans stand. On a phone they follow the window's width, and on a wide window its height, so
+     the whole of a can is on the first screen of a laptop. */
+  --can-h: min(92vw, 560px);
 }
-
-.words {
+.grid {
   display: grid;
-  gap: 22px;
-  padding-top: clamp(28px, 3.6vw, 52px);
+  gap: clamp(28px, 6vw, 40px);
 }
-/* The title is sized so that it sets in two lines beside the pitch, never three: the screen it is on has to
-   leave room for the tiger. */
+.words {
+  padding-top: clamp(36px, 9vw, 64px);
+}
+/* the title is sized to set in two lines in its column: "Bhujia", then "that pours." */
 .words :global(.display) {
-  font-size: clamp(52px, 7.2vw, 112px);
+  font-size: clamp(54px, 8.3vw, 120px);
 }
-.cloth {
-  --r: -3deg;
-  margin-bottom: 14px;
-}
-.pitch {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  max-width: 30em;
-}
-/* The slip: a cutting from a dictionary, pinned beside the title a little out of true. One word, set large the
-   way a dictionary sets its headword, and its meanings numbered under it, a dotted rule between each. */
-.entry {
-  position: relative;
-  box-sizing: border-box;
-  width: fit-content;
-  max-width: min(100%, 21em);
-  padding: 16px 22px 12px 20px;
-  background: var(--color-kagaz);
-  border: var(--line) solid var(--color-syahi);
-  border-radius: 6px;
-  box-shadow: 4px 5px 0 rgb(110 24 32 / 0.28);
-  rotate: 1.2deg;
-}
-.word {
+.order {
+  --order: clamp(30px, calc(22px + 2.1vw), 52px);
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 2px 12px;
-  margin: 0;
+  gap: 0 14px;
+  margin-bottom: 6px;
 }
-.head {
-  font: 400 clamp(36px, calc(31px + 1.2vw), 48px) / 1.1 var(--font-fat);
+.gloss {
+  font: 400 var(--t-lead) / 1.2 var(--font-book);
 }
-.said {
-  font: 700 clamp(19px, calc(18px + 0.3vw), 22px) / 1 var(--font-pen);
-  font-variant-ligatures: none;
-}
-.senses {
-  margin: 8px 0 0;
-  padding: 0;
-  list-style: none;
-  counter-reset: sense;
-  font: 400 var(--t-body) / 1.35 var(--font-book);
-}
-.senses li {
-  display: grid;
-  grid-template-columns: 1.5em minmax(0, 1fr);
-  align-items: baseline;
-  padding: 7px 0 4px;
-  border-top: 2px dotted var(--color-halki-syahi);
-  counter-increment: sense;
-}
-.senses li::before {
-  content: counter(sense);
-  font: 400 1.1em/1 var(--font-fat);
-}
-.senses [lang="hi"] {
-  font-family: var(--font-fat);
-  font-size: 1.08em;
-  white-space: nowrap;
+.body {
+  margin-top: clamp(18px, 2vw, 28px);
+  max-width: 25em;
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 14px 16px;
-  margin-top: 26px;
-}
-/* On the smallest phones the slip runs to more lines, and the bar has no room for its own main button. So the
-   two buttons come before the slip there, and the main one is on the first screen at every size. */
-@media (max-width: 359px) {
-  .actions {
-    order: -1;
-    margin: 0 0 24px;
-  }
-}
-/* from 900 px the title stands on the left and the pitch beside it, both resting on the same line */
-@media (min-width: 900px) {
-  .words {
-    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
-    align-items: end;
-    gap: clamp(32px, 5vw, 80px);
-  }
-  .pitch {
-    padding-bottom: 8px;
-  }
-}
-
-/* The tiger: as wide as the window and never under 820 px, so on a phone its tails still run off both sides
-   and its body fills the screen. The empty top of the picture tucks up under the words. */
-.art {
-  --units: 1360;
-  --art-h: 600;
-  --art-w: max(100vw, 820px);
-  margin-left: calc((100vw - var(--art-w)) / 2);
-  /* The top 170 units of the picture are empty but for the paw that holds the can, which rises between the
-     title and the pitch. Tucking that much of it under the words brings the tiger up onto the first screen. */
-  margin-top: calc(-150 * var(--u));
-}
-.tiger { --x: 0; --y: 12; }
-.cloudA { --x: 1262; --y: 262; }
-.cloudB { --x: 120; --y: 262; }
-.craneA { display: none; }
-.craneB { --x: 300; --y: 226; --r: 7deg; --s: 0.9; }
-.flowersA { --x: 236; --y: 604; }
-.flowersB { --x: 1204; --y: 604; }
-/* the can is real, so it stands above the paper grain that lies over the drawing */
-.can {
-  --x: 1096;
-  --y: 592;
-  --s: 0.93;
-  z-index: 3;
-}
-/* on a phone the window shows the middle of the picture: the far clouds and flowers fall outside it, and the
-   can comes in beside the tiger's feet */
-@media (max-width: 899px) {
-  .art {
-    margin-top: calc(-70 * var(--u));
-  }
-  .can { --x: 914; --y: 596; --s: 0.82; }
-  .cloudA { --x: 916; --y: 120; --s: 0.8; }
-  .cloudB { --x: 430; --y: 150; --s: 0.9; }
-  .craneA { display: block; --x: 770; --y: 206; --r: -6deg; }
-  .craneB { display: none; }
-  .flowersA { --x: 380; --y: 604; --s: 0.7; }
-  .flowersB { display: none; }
-}
-
-/* ---------------------------------------------------------------- the board at the foot */
-.board {
-  position: relative;
-  z-index: 4;
-  display: flex;
   align-items: center;
-  gap: 14px;
-  box-sizing: border-box;
-  min-height: 60px;
-  padding: 8px var(--gutter);
-  background: var(--color-syahi);
-  color: var(--color-kagaz);
+  gap: 16px 28px;
+  margin-top: clamp(24px, 2.6vw, 36px);
 }
-/* On a phone the label stands over the flap. Side by side they fit for a short word and not for a long one,
-   and a board that changed height every two seconds would shake the page under it. */
-@media (max-width: 599px) {
-  .board {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 7px;
-    padding-block: 11px 13px;
-  }
+.hint {
+  margin: 14px 0 0;
+  font: 400 var(--t-small) / 1.4 var(--font-book);
 }
-.label {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 9px;
-  white-space: nowrap;
+
+/* The three cans stand in a group, the middle one a step in front. Each is drawn at its own true shape, and
+   the two at the back are a little smaller and tucked behind the one in front. */
+.cans {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: var(--can-h);
 }
-.label :global(.h) {
-  font: 400 24px/1 var(--font-fat);
+.can {
+  position: relative;
+  display: block;
+  flex: none;
+  height: 100%;
+  aspect-ratio: 157.81 / 470;
 }
-.label :global(.e) {
-  font: 700 19px/1 var(--font-pen);
-  font-variant-ligatures: none;
+.can :global(.pic),
+.can img {
+  width: 100%;
+  height: 100%;
 }
-/* the flap that turns: one thing at a time */
-.flap {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 9px;
-  padding: 7px 14px 4px;
-  background: var(--color-bhujia);
-  color: var(--color-syahi);
-  border-radius: 5px;
-  white-space: nowrap;
-  transform-origin: 50% 0;
-  animation: turn var(--beat) steps(3);
+.can0,
+.can2 {
+  height: 91%;
 }
-.flap :global(.h) {
-  font: 400 24px/1 var(--font-fat);
+.can0 {
+  margin-right: -2.2%;
 }
-.flap :global(.e) {
-  font: 700 19px/1 var(--font-pen);
-  font-variant-ligatures: none;
+.can1 {
+  z-index: 2;
 }
-@keyframes turn {
-  0% { scale: 1 0.1; }
-  50% { scale: 1 0.6; }
-  100% { scale: 1 1; }
+.can2 {
+  margin-left: -2.2%;
 }
-/* everything else it goes on, written small along the rest of the board where there is room */
-.rest {
-  display: none;
-}
+
+/* from 900 px the words and the cans stand side by side, and the cans are as tall as the window lets them be */
 @media (min-width: 900px) {
-  .rest {
-    display: flex;
-    gap: 22px;
-    margin: 0 0 0 auto;
-    padding: 0;
-    list-style: none;
-    font: 400 18px/1 var(--font-pen);
-    font-variant-ligatures: none;
-    color: var(--color-halka-kagaz);
-    white-space: nowrap;
-    overflow: hidden;
+  .hero {
+    --can-h: clamp(380px, min(calc(100svh - var(--header-h) - var(--seam-h) - 96px), 46vw), 690px);
   }
-  .rest li[data-now] {
-    color: var(--color-bhujia);
+  .grid {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    align-items: end;
+    gap: clamp(24px, 4vw, 72px);
+    min-height: min(calc(100svh - var(--header-h) - var(--seam-h)), 860px);
+  }
+  /* On a short window the title follows the window's height as well as its width, and the room above and
+     below the words draws in, so the words are never taller than the screen and the cans stay whole on it. */
+  .words {
+    align-self: center;
+    padding-block: clamp(20px, 4.5svh, 72px);
+  }
+  .words :global(.display) {
+    font-size: clamp(54px, min(8.3vw, 14.6svh), 120px);
+  }
+  .cans {
+    justify-content: flex-end;
   }
 }
