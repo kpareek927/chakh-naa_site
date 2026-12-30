@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { coverReach, fitTo } from '../film/cover.ts'
-import { FOCUS, focusAt, focusRest, focusScreens } from '../film/focus.ts'
+import { FOCUS, focusAt, focusRest, focusScreens, standAside } from '../film/focus.ts'
 import { dishAt, tossAt } from '../film/sprinkle-time.ts'
-import { AT, LEAD, LEN, TAIL, screens } from '../film/timeline.ts'
+import { AT, LEAD, LEN, TAIL, lerp, screens } from '../film/timeline.ts'
 
 test('a film with something after its last pour is that much longer', () => {
   assert.equal(screens(1), LEAD + LEN + TAIL)
@@ -86,4 +86,35 @@ test('a can held so steeply that the dish is not far enough below it still lands
   const at = tossAt({ x: 0, y: 0 }, { x: 100, y: 20 }, 0.6, 1)
   assert.deepEqual(at, { x: 100, y: 20 })
   for (let i = 1; i <= 20; i += 1) assert.ok(tossAt({ x: 0, y: 0 }, { x: 100, y: 20 }, 0.6, i / 20).y >= 0, 'it never rises out of the can')
+})
+
+test('as one flavour gives way to the next, a can is always in view and none lies under the new words', () => {
+  // three pairs in a row, 100 wide and 20 apart, each brought forward to stand about `middle`
+  const pairs = [0, 120, 240].map((x) => ({ x, w: 100 }))
+  for (const [W, middle, scale] of [[375, 0.5, 2.6], [1024, 0.7, 3.8], [1920, 0.7, 5]] as const) {
+    // where every pair stands while flavour k is forward
+    const stand = (k: number) => {
+      const x = W * middle - scale * (k * 120 + 50)
+      const aside = standAside(pairs, k, { scale, x }, W)
+      return pairs.map((pair, i) => {
+        const l = x + scale * (pair.x + (i === k ? 0 : i < k ? aside.before : aside.after))
+        return { l, r: l + scale * pair.w }
+      })
+    }
+    for (const k of [0, 1, 2]) {
+      stand(k).forEach(({ l, r }, i) => assert.ok(i === k || r <= 0 || l >= W, 'the others wait off the stage'))
+    }
+    for (const k of [0, 1]) {
+      const to = stand(k + 1)
+      for (let n = 0; n <= 100; n += 1) {
+        const mix = n / 100
+        const now = stand(k).map((box, i) => {
+          const end = to[i] ?? box
+          return { l: lerp(box.l, end.l, mix), r: lerp(box.r, end.r, mix) }
+        })
+        assert.ok(now.some(({ l, r }) => r > 0 && l < W), `an empty stage ${W} wide, ${n}% from ${k}`)
+        if (mix > FOCUS.words) assert.ok((now[k]?.r ?? 0) <= 0, `the last can is still there at ${n}% on ${W}`)
+      }
+    }
+  }
 })

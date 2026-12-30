@@ -8,7 +8,7 @@ import { theCans } from '@/content/pages'
 import { buttons } from '@/content/site'
 import { messages } from '@/content/whatsapp'
 import { fitTo, type Box } from '@/film/cover'
-import { FOCUS, focusAt, focusRest, focusScreens } from '@/film/focus'
+import { FOCUS, focusAt, focusRest, focusScreens, standAside } from '@/film/focus'
 import { PourLayer } from '@/film/parts'
 import { SHAPES } from '@/film/shapes'
 import { startTake } from '@/film/take'
@@ -38,7 +38,7 @@ export function CansFilm() {
     type Move = { scale: number; x: number; y: number }
     const STILL: Move = { scale: 1, x: 0, y: 0 }
     let forward: Move[] = []
-    let stageWidth = 0
+    let asides: { before: number; after: number }[] = []
 
     return startTake(root, {
       acts: [{ id: 'line-up', label: 0, power: 2 }],
@@ -49,7 +49,6 @@ export function CansFilm() {
       },
       measured: ({ W, H, rel }) => {
         const wide = W >= 900
-        stageWidth = W
         const at = rel(row)
         forward = pairs.map((pair) => {
           const tall = pair.querySelector<HTMLElement>('[data-shot="can-200g"]')
@@ -60,6 +59,8 @@ export function CansFilm() {
           const to = fitTo(box, wide ? { middle: W * 0.7, foot: H * 0.965, h: H * 0.8 } : { middle: W * 0.5, foot: H * 0.975, h: H * 0.5 })
           return { scale: to.scale, x: to.x - at.x, y: to.y - at.y }
         })
+        const boxes = pairs.map((pair) => ({ x: rel(pair).x - at.x, w: rel(pair).w }))
+        asides = forward.map((move, k) => standAside(boxes, k, { scale: move.scale, x: at.x + move.x }, W))
       },
       extra: ({ t }) => {
         const { from, to, mix } = focusAt(t - LEAD, cans.length)
@@ -67,15 +68,15 @@ export function CansFilm() {
         const b = forward[to] ?? STILL
         const scale = lerp(a.scale, b.scale, mix)
         row.style.transform = from === to && to < 0 ? '' : `translate(${lerp(a.x, b.x, mix).toFixed(1)}px, ${lerp(a.y, b.y, mix).toFixed(1)}px) scale(${scale.toFixed(4)})`
-        // the flavours that are not forward stand aside, off both edges of the stage
-        const aside = (state: number, i: number) => (state < 0 || i === state ? 0 : ((i < state ? -1.15 : 1.15) * stageWidth) / (forward[state]?.scale ?? 1))
+        // the flavours that are not forward stand aside, just off both edges of the stage
+        const aside = (state: number, i: number) => (state < 0 || i === state ? 0 : (asides[state]?.[i < state ? 'before' : 'after'] ?? 0))
         pairs.forEach((pair, i) => {
           const x = lerp(aside(from, i), aside(to, i), mix)
           pair.style.transform = Math.abs(x) < 0.5 ? '' : `translateX(${x.toFixed(1)}px)`
         })
         // the ground changes at the middle of the move, and the words are there once the cans have arrived
         scene.dataset.ground = String(mix < 0.5 ? from : to)
-        scene.dataset.said = mix > 0.82 ? String(to) : 'none'
+        scene.dataset.said = mix > FOCUS.words ? String(to) : 'none'
       },
       seenAt: (target) => {
         const entry = target.closest<HTMLElement>('[data-entry]')
