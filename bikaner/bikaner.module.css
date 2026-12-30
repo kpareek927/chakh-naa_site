@@ -1,0 +1,77 @@
+/*
+ * Bikaner. The year is the picture: it runs from the margin as wide as the stage allows, the two sentences sit
+ * under its left edge, and the stamp is struck in the empty corner.
+ */
+.year {
+  background: var(--color-barsaat);
+  color: var(--color-syahi);
+}
+.number {
+  position: absolute;
+  z-index: 0;
+  left: calc(var(--gutter) - 1.6cqw);
+  top: 6cqh;
+  width: min(100cqw - 2 * var(--gutter) + 3.2cqw, 96cqh);
+  margin: 0;
+}
+.number :global(.pic),
+.number img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.told {
+  position: absolute;
+  z-index: 2;
+  left: var(--gutter);
+  top: calc(6cqh + min(100cqw - 2 * var(--gutter) + 3.2cqw, 96cqh) * 0.516 + 2.5cqh);
+  width: min(100cqw - 2 * var(--gutter), 21em);
+}
+.line {
+  margin: 0 0 0.45em;
+  font: 400 clamp(22px, 5.7cqw, 28px) / 1.34 var(--font-book);
+  text-wrap: pretty;
+}
+.stamp {
+  position: absolute;
+  z-index: 2;
+  right: calc(var(--gutter) - 6px);
+  bottom: 4cqh;
+  width: clamp(112px, 30cqw, 150px);
+  rotate: -9deg;
+}
+.stamp :global(.stamp) {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* struck, not faded in: two blows and it is there */
+:global([data-film]) .year[data-rest] .stamp {
+  animation: strike var(--beat) steps(2, end) both;
+}
+@keyframes strike {
+  from {
+    opacity: 0;
+    scale: 1.18;
+  }
+}
+
+@media (min-width: 900px) {
+  .number {
+    top: 7cqh;
+    width: min(74cqw, 112cqh);
+  }
+  .told {
+    top: auto;
+    bottom: 7cqh;
+    width: min(46cqw, 25em);
+  }
+  .line {
+    font-size: clamp(24px, 2.05cqw, 36px);
+  }
+  .stamp {
+    right: calc(var(--gutter) + 2cqw);
+    bottom: 9cqh;
+    width: clamp(170px, 17cqw, 280px);
+  }
+}

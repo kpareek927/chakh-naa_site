@@ -12,9 +12,9 @@
 //     names that start with an underscore.
 // Never put a review build where the real site goes. `npm run build` makes that one, in out/.
 //
-//   - Its pages are files side by side at the top of the folder (index.html, founders.html), and they name each
-//     other that way. So on every page "./" is the same folder, and one set of paths serves them all. The real
-//     build keeps each page in a folder of its own.
+//   - Its pages are files side by side at the top of the folder (index.html, cans.html, founders.html and the
+//     rest), and they name each other that way. So on every page "./" is the same folder, and one set of paths
+//     serves them all. The real build keeps each page in a folder of its own.
 import { spawnSync } from 'node:child_process'
 import { readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -55,7 +55,7 @@ const built = spawnSync(process.execPath, [next, 'build'], {
 })
 if (built.status !== 0) process.exit(built.status ?? 1)
 
-// 2. Leave out what a one-page review copy never asks for: the AVIF pictures (its pages name the WebP ones), the
+// 2. Leave out what a review copy never asks for: the AVIF pictures (its pages name the WebP ones), the
 //    files Next.js writes for moving from page to page and for its older router (their names start with an
 //    underscore or end in .txt), and the page for an address that is not there.
 const unused = (file) => /\.(avif|txt)$/.test(file) || /^404\.html$/.test(file) || file.split('/').some((part) => part !== '_next' && part.startsWith('_'))

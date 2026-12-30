@@ -9,6 +9,10 @@ Writes
                                    of the label's fat weave. The label's own outline round it is kept.
                                    Diksha, 30 December 2026: "Change the moustache to the fine texture."
 
+  art/drawings/made-1877.png       the year Bikaner says it fried the first bhujia, set in the can's own face
+                                   (Anton) and made of strands, for the Bikaner page
+  film/baked.generated.json        the outlines of what is made here, for a pour to settle into
+
 The label art as it came is in art/sources/ and is never written to.
 """
 import pathlib, sys
@@ -100,5 +104,47 @@ def moustache():
     return fill
 
 
+def outlines(mask, eps, w, h):
+    """The edges of a mask, holes and all, biggest first, each as x, y, x, y, ... in fractions of the picture."""
+    cnts, _ = cv2.findContours(mask.astype(np.uint8), cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+    out = []
+    for c in sorted(cnts, key=cv2.contourArea, reverse=True):
+        pts = cv2.approxPolyDP(c, eps, True)[:, 0, :]
+        if len(pts) >= 3:
+            out.append([v for x, y in pts for v in (round(float(x) / w, 5), round(float(y) / h, 5))])
+    return out
+
+
+def written(name, text, face, across, thick, seed, margin=70):
+    """Words set in a face and made of bhujia, on nothing. Returns the outline record for film/baked.generated.json."""
+    from PIL import ImageDraw, ImageFont
+    probe = ImageFont.truetype(str(ROOT / 'art/fonts' / face), 400, layout_engine=ImageFont.Layout.RAQM)
+    x0, y0, x1, y1 = probe.getbbox(text)
+    size = round(400 * (across - 2 * margin) / (x1 - x0))
+    font = ImageFont.truetype(str(ROOT / 'art/fonts' / face), size, layout_engine=ImageFont.Layout.RAQM)
+    x0, y0, x1, y1 = font.getbbox(text)
+    W, H = across, (y1 - y0) + 2 * margin
+    sheet = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(sheet).text((margin - x0, margin - y0), text, font=font, fill=255)
+    mask = (np.array(sheet) > 127).astype(np.uint8) * 255
+
+    rgb, alpha = bhujia.tangle(mask, thick, seed)
+    out = np.zeros((H, W, 4), np.uint8)
+    out = bhujia.lay(out, rgb, alpha)
+    # it is bhujia, not paint: a few strands lie across its edge
+    edge = cv2.dilate(mask, ring(int(thick * 5) | 1)) & ~cv2.erode(mask, ring(int(thick * 3) | 1))
+    rgb, alpha = bhujia.loose((H, W), edge, thick, seed + 1, cover=0.22)
+    out = bhujia.lay(out, rgb, alpha)
+    Image.fromarray(out).save(ROOT / 'art/drawings' / f'{name}.png', optimize=True)
+    print(f'{name}: "{text}" in {face} at {size} px, {W} by {H}, strands {thick} px thick')
+    return {'size': [W, H], 'lead': 0, 'strand': thick, 'fine': outlines(mask, 2.0, W, H), 'coarse': outlines(mask, 9.0, W, H),
+            'lines': {'width': 0, 'paths': []}}
+
+
 if __name__ == '__main__':
+    import json
     moustache()
+    baked = {'made-1877': written('made-1877', '1877', 'Anton-Regular.ttf', 2400, 8, seed=1877)}
+    (ROOT / 'film/baked.generated.json').write_text(json.dumps({'shapes': baked}, separators=(',', ':')) + '\n')
+    for name, sh in baked.items():
+        print(name, 'fine', len(sh['fine']), 'outlines', sum(len(q) // 2 for q in sh['fine']), 'points; coarse', sum(len(q) // 2 for q in sh['coarse']), 'points')

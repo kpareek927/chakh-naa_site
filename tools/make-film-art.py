@@ -99,6 +99,7 @@ lower = [i for i in range(1, n) if stats[i][1] + stats[i][3] > H * 0.8]
 halves = sorted(lower, key=lambda i: -stats[i][4])[:2]
 moustache = np.isin(lab, halves)
 shapes = {'moustache-man': shape(moustache, 3.2, W, H)}
+shapes['moustache-man']['strand'] = 6.5      # tools/make-bhujia-art.py fills it with strands this thick
 
 # ------------------------------------------------------------------ what the tiger is drinking
 rgb, a, h, s, v = load('tiger.png')
@@ -130,6 +131,12 @@ yellow[y0:y1, x0:x1][bird > 0] = 0
 n, lab, stats, _ = cv2.connectedComponentsWithStats(yellow, 8)
 keep = [i for i in range(1, n) if stats[i][4] >= 60]
 shapes['rain-scene'] = shape(np.isin(lab, keep), 1.5, W, H, lead=40)
+
+# ------------------------------------------------------------------ a can, for the pages where the bhujia turns into cans
+for weight in ('200g', '100g'):
+    im = np.array(Image.open(ROOT / 'art' / 'cut-outs' / f'chakh-naa-peri-peri-{weight}.png').convert('RGBA'))
+    H, W = im.shape[:2]
+    shapes[f'can-{weight}'] = shape(im[..., 3] > 128, 2.0, W, H)
 
 (ROOT / 'film').mkdir(exist_ok=True)
 (ROOT / 'film' / 'shapes.generated.json').write_text(json.dumps({'shapes': shapes}, separators=(',', ':')) + '\n')

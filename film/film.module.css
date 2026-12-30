@@ -1,6 +1,7 @@
 /*
- * The film: the homepage as one take. This file lays every scene out AT REST, for a phone and for a wide
- * window, and says where the camera starts. Film.tsx reads what it finds here and does the moving.
+ * The films: every page opens with a take (see take.ts). This file holds what all of them share, and then the
+ * homepage's own three worlds. A page lays its scenes out AT REST here or in its own stylesheet, for a phone
+ * and for a wide window, and take.ts reads what it finds and does the moving.
  *
  * Lengths inside a scene are in container units: 1cqw is a hundredth of the stage's width and 1cqh a hundredth
  * of its height. The stage is the window less the menu's bar.
@@ -55,7 +56,7 @@
 }
 /* A scene that is not up is unseen and untouchable, but it is still read out and can still be tabbed into:
    Film.tsx brings the film to a scene when something in it takes the focus. */
-.film[data-film] .scene[data-world],
+.film[data-film] .scene[data-act],
 .film[data-film] .scene[data-out] {
   opacity: 0;
   pointer-events: none;
@@ -64,10 +65,11 @@
   opacity: 1;
   pointer-events: auto;
 }
-.film[data-film] .words {
+/* what is written in a scene is there once the scene is clear of what was poured */
+.film[data-film] [data-act] [data-words] {
   opacity: 0;
 }
-.film[data-film] .scene[data-rest]:not([data-out]) .words {
+.film[data-film] .scene[data-rest]:not([data-out]) [data-words] {
   opacity: 1;
 }
 /* the can on the first screen is the one that gets picked up: the pouring can stands in its place */
@@ -108,6 +110,12 @@
   font: 400 clamp(48px, min(14.4cqw, 11.5cqh), 112px) / 0.96 var(--font-fat);
   letter-spacing: -0.02em;
   text-wrap: balance;
+}
+/* a page's own title is a sentence, not three words: it is set smaller than the homepage's */
+.long {
+  font-size: clamp(38px, min(10.4cqw, 8cqh), 60px);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
 }
 .body {
   margin: 16px 0 0;
@@ -325,6 +333,10 @@
     margin-top: 4px;
     font-size: clamp(64px, min(8.6cqw, 17cqh), 168px);
     line-height: 0.94;
+  }
+  .long {
+    font-size: clamp(48px, min(5.4cqw, 11cqh), 104px);
+    line-height: 1;
   }
   .body {
     margin-top: 24px;

@@ -102,5 +102,9 @@
   "rain-scene": {
     "kind": "drawing",
     "standIn": "The whole of the current Classic label painting: the cloud, the rain, the man, the peacock and the city in one flat picture. The artist is reworking the drawings. The cloud still carries the old lettering."
+  },
+  "made-1877": {
+    "kind": "drawing",
+    "standIn": "The year set in Anton and made of strands by tools/make-bhujia-art.py. Not a stand-in for anything of the artist\\u2019s: it is drawn the way the site pours."
   }
 }

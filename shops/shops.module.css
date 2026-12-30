@@ -1,0 +1,83 @@
+/*
+ * For shops. The stack stands on the foot of the stage, to the right; what is said stands to its left on a wide
+ * window and above it on a phone. One can is a hundredth of --can tall for every unit: a short can is 54 units
+ * of the 100 a tall one is, and both are the same girth.
+ */
+.shop {
+  background: var(--color-pudina);
+  color: var(--color-syahi);
+  --can: 21cqh;
+}
+.stack {
+  position: absolute;
+  z-index: 0;
+  right: calc(var(--gutter) + 1cqw);
+  bottom: 2.5cqh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.row {
+  display: flex;
+  align-items: flex-end;
+  /* cans in a row touch; a row sits a little into the lids of the row under it, as stacked cans do */
+  margin-bottom: calc(var(--can) * -0.012);
+}
+.can {
+  display: block;
+  width: calc(var(--can) * 733 / 2183);
+}
+.big {
+  height: var(--can);
+}
+.small {
+  height: calc(var(--can) * 1176 / 2183);
+}
+.can :global(.pic),
+.can img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.pitch {
+  position: absolute;
+  z-index: 2;
+  left: var(--gutter);
+  top: 4cqh;
+  width: min(100cqw - 2 * var(--gutter), 20em);
+}
+.claim {
+  margin: 0;
+  font: 400 clamp(26px, 6.9cqw, 34px) / 1.14 var(--font-fat);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.terms {
+  margin: 10px 0 16px;
+  max-width: 17em;
+  font: 400 clamp(19px, 5cqw, 22px) / 1.4 var(--font-book);
+  text-wrap: pretty;
+}
+
+@media (min-width: 900px) {
+  .shop {
+    --can: 31cqh;
+  }
+  .stack {
+    right: calc(var(--gutter) + 7cqw);
+    bottom: 4cqh;
+  }
+  .pitch {
+    top: 12cqh;
+    width: min(46cqw, 30em);
+  }
+  .claim {
+    font-size: clamp(38px, 3.7cqw, 68px);
+    line-height: 1.08;
+  }
+  .terms {
+    margin: 18px 0 26px;
+    max-width: 20em;
+    font-size: clamp(22px, 1.75cqw, 30px);
+  }
+}

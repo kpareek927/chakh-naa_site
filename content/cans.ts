@@ -3,12 +3,12 @@ import type { Both } from './site'
 
 /**
  * The three flavours. Each can is one scene from its own label, and in each scene something ordinary has turned
- * out to be bhujia. That is the whole world of the site: nobody says "everything here is bhujia", the three
- * scenes say it one after another.
+ * out to be bhujia. That is the whole world of the site, and the site never says so: the pour settles into each
+ * scene and the visitor sees it for themselves. No line says what a picture shows.
  *
- * `scene` is what the label shows, said flat. `note` is what the flavour's name promises and nothing more exact:
- * nobody has tasted from a can yet. Rewrite the notes from the first real batch. Prices, ingredients and
- * nutrition are not set.
+ * `lore` is one thing that happened to the figure on the label. `note` is what the flavour's name promises and
+ * nothing more exact: nobody has tasted from a can yet. Rewrite the notes from the first real batch. Prices,
+ * ingredients and nutrition are not set. `picture` is only for someone who cannot see the picture.
  */
 export const cans = [
   {
@@ -16,7 +16,6 @@ export const cans = [
     name: { hi: 'पेरी पेरी', en: 'Peri Peri' },
     big: 'can-peri-peri-200g',
     small: 'can-peri-peri-100g',
-    scene: 'The moustache is bhujia.',
     lore: 'He was asked to trim it once.',
     note: 'The hot one.',
     picture: 'A man in a striped turban looks sideways over a moustache made of bhujia. It curls far past both of his ears.',
@@ -26,7 +25,6 @@ export const cans = [
     name: { hi: 'पुदीना', en: 'Pudina' },
     big: 'can-pudina-200g',
     small: 'can-pudina-100g',
-    scene: 'The tiger drinks bhujia.',
     lore: 'He was offered a spoon once.',
     note: 'Mint, with a cool edge.',
     picture: 'A tiger in a pink turban lies back on a bolster and pours bhujia from a can straight into its open mouth.',
@@ -36,7 +34,6 @@ export const cans = [
     name: { hi: 'क्लासिक', en: 'Classic' },
     big: 'can-classic-200g',
     small: 'can-classic-100g',
-    scene: 'The rain is bhujia.',
     lore: 'He was told it never rains in Bikaner.',
     note: 'The way Bikaner fries it.',
     picture:
@@ -47,7 +44,6 @@ export const cans = [
   name: Both
   big: PieceName
   small: PieceName
-  scene: string
   /** One thing that happened to the figure on the label, which the picture does not show. Diksha chose this voice on 30 December 2026. */
   lore: string
   note: string

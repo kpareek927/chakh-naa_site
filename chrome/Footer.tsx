@@ -1,6 +1,5 @@
 import { Stamp } from '@/carriers/Stamp'
-import { bikaner } from '@/content/home'
-import { buttons, chrome, menu, pages, place, site, type Where } from '@/content/site'
+import { buttons, chrome, menu, pages, site, type Where } from '@/content/site'
 import { messages, whatsappLink } from '@/content/whatsapp'
 
 /**
@@ -10,7 +9,7 @@ import { messages, whatsappLink } from '@/content/whatsapp'
  * exist. Nothing is written there until then.
  */
 export function Footer({ page }: { page: Where }) {
-  const rows = menu.map((row) => ({ id: row.id, hi: row.hi, en: row.en, href: 'page' in row ? pages[row.page] : place(row.place, page) }))
+  const rows = menu.map((row) => ({ id: row.id, hi: row.hi, en: row.en, href: pages[row.page], here: row.page === page }))
   const out = [
     { id: 'get', ...buttons.getIt, href: whatsappLink(messages.getIt) },
     { id: 'stock', ...buttons.stockIt, href: whatsappLink(messages.stockIt) },
@@ -32,7 +31,7 @@ export function Footer({ page }: { page: Where }) {
           <ul>
             {rows.map((link) => (
               <li key={link.id}>
-                <a href={link.href}>
+                <a href={link.href} aria-current={link.here ? 'page' : undefined}>
                   <span className="h" lang="hi">
                     {link.hi}
                   </span>{' '}
@@ -54,7 +53,7 @@ export function Footer({ page }: { page: Where }) {
           </ul>
         </nav>
         <div className="hem-stamp">
-          <Stamp top={bikaner.stamp.top} mid={bikaner.stamp.mid} ink="kagaz" />
+          <Stamp top={site.stamp.top} mid={site.stamp.mid} ink="kagaz" />
         </div>
       </div>
     </footer>

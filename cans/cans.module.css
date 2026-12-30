@@ -1,0 +1,175 @@
+/*
+ * The cans. At rest the six stand in a row on the foot of the stage: each flavour tall and short. CansFilm.tsx
+ * then brings each pair forward in turn by moving the whole row, so this file only says where the row stands
+ * and where each flavour's words are set.
+ *
+ * A tall can is --can tall. A short one is the same girth and 54 hundredths of the height.
+ */
+.lineUp {
+  background: var(--color-kagaz);
+  color: var(--color-syahi);
+  /* six cans and the gaps between them, inside the gutters */
+  --can: min(24cqh, 40cqw);
+}
+.lineUp[data-ground="0"] {
+  background: var(--color-rani);
+  color: var(--color-kagaz);
+}
+.lineUp[data-ground="1"] {
+  background: var(--color-pudina);
+}
+.lineUp[data-ground="2"] {
+  background: var(--color-barsaat);
+}
+.row {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  right: 0;
+  bottom: 4cqh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 3cqw;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.pair {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6cqw;
+}
+.can {
+  display: block;
+  width: calc(var(--can) * 733 / 2183);
+}
+.big {
+  height: var(--can);
+}
+.small {
+  height: calc(var(--can) * 1176 / 2183);
+}
+.can :global(.pic),
+.can img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* what is said: the line-up's own line, then one entry for each flavour, all set in the same place */
+.entry {
+  position: absolute;
+  z-index: 2;
+  left: var(--gutter);
+  top: 4cqh;
+  width: min(100cqw - 2 * var(--gutter), 20em);
+}
+/* one is shown at a time. The others are unseen and untouchable, but can still be tabbed into: CansFilm.tsx
+   brings the film to an entry when something in it takes the focus */
+:global([data-film]) :global([data-stage]) .lineUp[data-act] .entry[data-words][data-entry] {
+  opacity: 0;
+  pointer-events: none;
+}
+:global([data-film]) :global([data-stage]) .lineUp[data-rest]:not([data-out])[data-said="-1"] .entry[data-words][data-entry="-1"],
+:global([data-film]) :global([data-stage]) .lineUp[data-rest]:not([data-out])[data-said="0"] .entry[data-words][data-entry="0"],
+:global([data-film]) :global([data-stage]) .lineUp[data-rest]:not([data-out])[data-said="1"] .entry[data-words][data-entry="1"],
+:global([data-film]) :global([data-stage]) .lineUp[data-rest]:not([data-out])[data-said="2"] .entry[data-words][data-entry="2"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+/* on a phone the line that counts the cans sits just over them, and the stage above is left open */
+.lead {
+  top: auto;
+  bottom: calc(4cqh + var(--can) + 3cqh);
+}
+.lineUp:not(:global([data-film]) *) .lead {
+  bottom: auto;
+}
+.count,
+.name {
+  margin: 0;
+  font: 400 clamp(40px, 11cqw, 60px) / 1.12 var(--font-fat);
+  letter-spacing: -0.01em;
+}
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.3em;
+  font-size: clamp(48px, 13.5cqw, 84px);
+  line-height: 1.3;
+}
+.note {
+  margin: 2px 0 0;
+  font: 400 clamp(24px, 6.4cqw, 32px) / 1.3 var(--font-book);
+}
+.weights {
+  margin: 4px 0 16px;
+  font: 400 clamp(19px, 5cqw, 22px) / 1.4 var(--font-book);
+}
+
+/* with the film off: the row, and the three entries under it, each on its own ground */
+.lineUp:not(:global([data-film]) *) {
+  /* as tall as what is in it: a scene is otherwise measured without its contents */
+  container-type: inline-size;
+  height: auto;
+  min-height: 0;
+  padding: 40px 0 0;
+}
+.lineUp:not(:global([data-film]) *) .row {
+  position: static;
+  padding: 0 var(--gutter) 28px;
+  --can: min(30svh, 38cqw);
+}
+.lineUp:not(:global([data-film]) *) .entry {
+  position: static;
+  width: auto;
+  padding: 28px var(--gutter) 34px;
+}
+.lineUp:not(:global([data-film]) *) .entry[data-entry="0"] {
+  background: var(--color-rani);
+  color: var(--color-kagaz);
+}
+.lineUp:not(:global([data-film]) *) .entry[data-entry="1"] {
+  background: var(--color-pudina);
+}
+.lineUp:not(:global([data-film]) *) .entry[data-entry="2"] {
+  background: var(--color-barsaat);
+}
+
+@media (min-width: 900px) {
+  /* the cans stand under the line that counts them, as tall as the stage and the row's width let them be */
+  .lineUp {
+    --can: min(52cqh, 38cqw);
+  }
+  .row {
+    bottom: 5cqh;
+    gap: 4.4cqw;
+    justify-content: flex-end;
+    padding-right: var(--gutter);
+  }
+  .pair {
+    gap: 0.5cqw;
+  }
+  .entry {
+    top: 13cqh;
+    bottom: auto;
+    width: min(40cqw, 26em);
+  }
+  .count {
+    font-size: clamp(54px, 5cqw, 96px);
+    line-height: 1.04;
+  }
+  .name {
+    font-size: clamp(64px, 6.6cqw, 128px);
+    line-height: 1.25;
+  }
+  .note {
+    margin-top: 4px;
+    font-size: clamp(28px, 2.5cqw, 44px);
+  }
+  .weights {
+    margin: 8px 0 26px;
+    font-size: clamp(21px, 1.6cqw, 28px);
+  }
+}

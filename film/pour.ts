@@ -6,10 +6,13 @@
  * falling one by one. A heap is filled with a tile of tangled strands, and its edge is never a line: a second
  * tile of loose strands is laid over the edge and a little beyond it, so the heap ends in strands.
  */
+import { tossAt } from './sprinkle-time'
 import { curl, draw as strand, seeded, tile, type Curl } from './strands'
 
+import type { Box } from './cover'
+
+export type { Box }
 export type Point = { x: number; y: number }
-export type Box = { x: number; y: number; w: number; h: number }
 
 export type Frame = {
   /** where the stream leaves the can, or null when nothing is pouring */
@@ -26,8 +29,25 @@ export type Frame = {
   lay: { scale: number; x: number; y: number }
   /** the screen is all bhujia */
   full: boolean
-  /** the poured mass settling into a painting: the painting's own bhujia, where the painting is, how far off */
-  mass: null | { shape: Shape; box: Box; off: number }
+  /**
+   * the poured mass settling into pictures: each picture's own bhujia and where the picture stands. Pictures
+   * that are seen through a panel of their own are listed apart, with the panel
+   */
+  masses: readonly Mass[]
+  /** how far the mass still stands off from the pictures' bhujia */
+  off: number
+}
+export type Mass = { parts: readonly { shape: Shape; box: Box }[]; clip: Box | null }
+/** On everything: bhujia shaken out of the can onto one dish, and the toppings that have landed so far. */
+export type Sprinkle = {
+  /** where it leaves the can, or null when nothing is coming out */
+  lip: Point | null
+  /** where it comes down */
+  onto: Point
+  /** how far down the can points for each step across */
+  slope: number
+  flow: number
+  mounds: readonly { x: number; y: number; w: number; h: number }[]
 }
 /**
  * A painting's own bhujia as outlines, x, y, x, y, ... in shares of the painting. `fine` follows the paint.
@@ -40,6 +60,8 @@ export type Shape = {
   lead: number
   /** thin marks, such as drops of rain, as the lines down their middles and the width they share (a share of the painting's width) */
   lines: { width: number; paths: readonly Float32Array[] }
+  /** where the picture's bhujia is itself drawn as strands: how thick one is, as a share of the picture's width */
+  strand?: number
 }
 
 /** The falling strands. Each keeps its own place across the stream, its own shape and its own slow turn. */
@@ -97,14 +119,16 @@ export function createPour(canvas: HTMLCanvasElement) {
   /** How far to either side the strands fall: close together at the lip, spreading as they go. */
   const spread = (lip: Point, y: number) => thick * (3.2 + 9 * Math.min(1, Math.max(0, (y - lip.y) / (H * 0.7))))
 
-  /** The stream: strands falling one by one, turning as they go. */
-  function stream(f: Frame, floor: number) {
+  /** The stream: strands falling one by one, turning as they go. `few` thins it for a short pour. */
+  function stream(f: { lip: Point | null; fall: number; flow: number }, floor: number, few = 1) {
     const lip = f.lip
     if (!lip || f.fall <= 0) return
     const start = lip.y - thick * 3 // they come from inside the can, behind its rim
     const length = floor - start
     const head = start + length * f.fall
-    for (const one of FALLERS) {
+    for (let i = 0; i < FALLERS.length; i += few) {
+      const one = FALLERS[i]
+      if (!one) continue
       const s = (((one.phase + f.flow * one.speed) % 1) + 1) % 1
       const y = start + length * s ** 1.12
       if (y > head) continue
@@ -157,45 +181,67 @@ export function createPour(canvas: HTMLCanvasElement) {
     return path
   }
 
-  /** The mass, standing off from the painting's own bhujia by `off` and `more`. */
-  function mass(m: NonNullable<Frame['mass']>, more: number) {
-    const lead = m.shape.lead * m.box.w
-    const far = lead > 0 ? m.off >= lead : m.off > 110
-    const path = new Path2D()
-    for (const pts of far ? m.shape.coarse : m.shape.fine) {
+  /** One picture's bhujia as a path, and whether the mass is still far from it. */
+  function trace(path: Path2D, part: { shape: Shape; box: Box }, off: number) {
+    const lead = part.shape.lead * part.box.w
+    const far = lead > 0 ? off >= lead : off > 110
+    for (const pts of far ? part.shape.coarse : part.shape.fine) {
       for (let i = 0; i < pts.length; i += 2) {
-        const x = m.box.x + (pts[i] ?? 0) * m.box.w
-        const y = m.box.y + (pts[i + 1] ?? 0) * m.box.h
+        const x = part.box.x + (pts[i] ?? 0) * part.box.w
+        const y = part.box.y + (pts[i + 1] ?? 0) * part.box.h
         if (i === 0) path.moveTo(x, y)
         else path.lineTo(x, y)
       }
       path.closePath()
     }
+    return { lead, far }
+  }
+
+  /** The mass, standing off from the pictures' own bhujia by `off` and `more`. */
+  function mass(m: Mass, off: number, more: number) {
     // standing off by a distance is drawing the outline with a line twice that wide, and filling it in
-    const width = 2 * ((far ? m.off - lead : m.off) + more)
-    if (width > 0.5) {
-      ctx.lineWidth = width
-      ctx.stroke(path)
-    }
-    ctx.fill(path, far && lead > 0 ? 'evenodd' : 'nonzero')
-    // a thin mark is its middle line, drawn as wide as the mark and wider by the same distance
-    if (!far && m.shape.lines.paths.length) {
-      const marks = new Path2D()
-      for (const pts of m.shape.lines.paths) {
-        for (let i = 0; i < pts.length; i += 2) {
-          const x = m.box.x + (pts[i] ?? 0) * m.box.w
-          const y = m.box.y + (pts[i + 1] ?? 0) * m.box.h
-          if (i === 0) marks.moveTo(x, y)
-          else marks.lineTo(x, y)
-        }
+    const plain = m.parts.every((part) => part.shape.lead === 0 && part.shape.lines.paths.length === 0)
+    if (plain) {
+      // pictures with nothing fine in them go down as one path, so where they overlap is filled once
+      const path = new Path2D()
+      for (const part of m.parts) trace(path, part, off)
+      const width = 2 * (off + more)
+      if (width > 0.5) {
+        ctx.lineWidth = width
+        ctx.stroke(path)
       }
-      ctx.lineWidth = m.shape.lines.width * m.box.w + width
-      ctx.stroke(marks)
+      ctx.fill(path)
+      return
+    }
+    for (const part of m.parts) {
+      const path = new Path2D()
+      const { lead, far } = trace(path, part, off)
+      const width = 2 * ((far ? off - lead : off) + more)
+      if (width > 0.5) {
+        ctx.lineWidth = width
+        ctx.stroke(path)
+      }
+      ctx.fill(path, far && lead > 0 ? 'evenodd' : 'nonzero')
+      // a thin mark is its middle line, drawn as wide as the mark and wider by the same distance
+      if (!far && part.shape.lines.paths.length) {
+        const marks = new Path2D()
+        for (const pts of part.shape.lines.paths) {
+          for (let i = 0; i < pts.length; i += 2) {
+            const x = part.box.x + (pts[i] ?? 0) * part.box.w
+            const y = part.box.y + (pts[i + 1] ?? 0) * part.box.h
+            if (i === 0) marks.moveTo(x, y)
+            else marks.lineTo(x, y)
+          }
+        }
+        ctx.lineWidth = part.shape.lines.width * part.box.w + width
+        ctx.stroke(marks)
+      }
     }
   }
 
   function draw(f: Frame) {
-    const busy = f.full || f.mass !== null || f.heap > 0 || (f.lip !== null && f.fall > 0)
+    const settling = f.masses.length > 0
+    const busy = f.full || settling || f.heap > 0 || (f.lip !== null && f.fall > 0)
     if (!busy) {
       if (!blank) ctx.clearRect(0, 0, W, H)
       blank = true
@@ -205,7 +251,7 @@ export function createPour(canvas: HTMLCanvasElement) {
     const floor = H + 30
     ctx.clearRect(0, 0, W, H)
     stream(f, floor)
-    if (!f.full && !f.mass && f.heap <= 0) return
+    if (!f.full && !settling && f.heap <= 0) return
     const lay = tangle()
     if (!lay) return
     const k = f.lay.scale / lay.scale
@@ -219,24 +265,99 @@ export function createPour(canvas: HTMLCanvasElement) {
     }
     // the heap or the mass twice over: packed, then loose strands across its edge and a little beyond it.
     // As the mass closes on the paint the loose strands draw in with it, so it arrives with the paint's own edge.
-    const size = thick * f.lay.scale * (f.mass ? Math.min(1, f.mass.off / (thick * 9)) : 1)
+    const size = thick * f.lay.scale * (settling ? Math.min(1, f.off / (thick * 9)) : 1)
     const layers: [CanvasPattern, number][] = [
       [lay.packed, 0],
       [lay.loose, size * 6.5],
     ]
-    // many small marks that have come apart from one another are each too small to fray
-    const apart = f.mass !== null && f.mass.shape.lead > 0 && f.mass.off < f.mass.shape.lead * f.mass.box.w
     for (const [pattern, more] of layers) {
-      if (pattern === lay.loose && (apart || more < 1.5)) continue
+      if (pattern === lay.loose && more < 1.5) continue
       ctx.fillStyle = ctx.strokeStyle = pattern
-      if (f.mass) mass(f.mass, more)
-      else ctx.fill(hillPath(f.heap, floor, f.mid, more))
+      if (!settling) {
+        ctx.fill(hillPath(f.heap, floor, f.mid, more))
+        continue
+      }
+      for (const one of f.masses) {
+        // many small marks that have come apart from one another are each too small to fray
+        const apart = one.parts.some((part) => part.shape.lead > 0 && f.off < part.shape.lead * part.box.w)
+        if (pattern === lay.loose && apart) continue
+        if (one.clip) {
+          ctx.save()
+          ctx.beginPath()
+          ctx.rect(one.clip.x, one.clip.y, one.clip.w, one.clip.h)
+          ctx.clip()
+        }
+        mass(one, f.off, more)
+        if (one.clip) ctx.restore()
+      }
+    }
+  }
+
+  /** A small heap sitting on a line, such as the top of a word: uneven along its top, and frayed. */
+  function moundPath(x: number, y: number, w: number, h: number, more: number) {
+    const path = new Path2D()
+    // no wider than the heap is tall anywhere: a foot with no height would be drawn as a hairline
+    const half = w / 2 + more * 0.6
+    path.moveTo(x - half, y + 1)
+    const n = 28
+    for (let i = 0; i <= n; i += 1) {
+      const px = x - half + (2 * half * i) / n
+      const u = (px - x) / half
+      const up = Math.max(0, (h + more) * Math.exp(-(u * u) * 2.4) - (h + more) * 0.09)
+      path.lineTo(px, y - up + noise(px / (thick * 2.6), 5) * Math.min(thick, up * 0.25))
+    }
+    path.lineTo(x + half, y + 1)
+    path.closePath()
+    return path
+  }
+
+  /** What is shaken out: strands leaving along the can and coming down on the dish in an arc. */
+  function toss(f: Sprinkle, few: number) {
+    const lip = f.lip
+    if (!lip) return
+    // they come from inside the can, behind its rim
+    const way = Math.sign(f.onto.x - lip.x) || 1
+    const back = (thick * 3) / Math.hypot(1, f.slope)
+    const from = { x: lip.x - way * back, y: lip.y - back * f.slope }
+    for (let i = 0; i < FALLERS.length; i += few) {
+      const one = FALLERS[i]
+      if (!one) continue
+      const u = (((one.phase + f.flow * one.speed) % 1) + 1) % 1
+      const at = tossAt(from, f.onto, f.slope, u)
+      const next = tossAt(from, f.onto, f.slope, u + 0.02)
+      const along = Math.hypot(next.x - at.x, next.y - at.y) || 1
+      // close together in the mouth of the can, scattering as they go
+      const wide = (thick * (1.5 + 4.5 * u) * one.side) / along
+      strand(ctx, at.x - (next.y - at.y) * wide, at.y + (next.x - at.x) * wide, { len: one.k.len * thick, turn: one.k.turn + one.spin * u * Math.PI, bow: one.k.bow, snake: one.k.snake }, thick, one.tone)
+    }
+  }
+
+  /** On everything: what is being shaken out, and the toppings. */
+  function sprinkle(f: Sprinkle) {
+    ctx.clearRect(0, 0, W, H)
+    blank = false
+    toss(f, 4)
+    const lay = tangle()
+    if (!lay) return
+    const still = new DOMMatrix()
+    still.a = still.d = 1 / lay.scale
+    lay.packed.setTransform(still)
+    lay.loose.setTransform(still)
+    for (const [pattern, more] of [[lay.packed, 0], [lay.loose, thick * 4]] as const) {
+      ctx.fillStyle = pattern
+      for (const one of f.mounds) {
+        if (one.h < 1) continue
+        ctx.fill(moundPath(one.x, one.y, one.w, one.h, Math.min(more, one.h * 0.5)))
+      }
     }
   }
 
   return {
     resize,
     draw,
+    sprinkle,
+    /** how thick a strand is drawn, in px */
+    strand: () => thick,
     /** where a stream that leaves this lip lands */
     landing: (lip: Point) => lean(lip, H + 30),
     /** how high the top of the heap stands, as a y on the stage */

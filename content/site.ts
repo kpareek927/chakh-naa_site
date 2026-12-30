@@ -12,6 +12,8 @@ export const site = {
   /** The name, read as an order. Diksha has not confirmed this reading: see the README. */
   nameRead: { hi: 'चख ना', en: 'go on, taste' },
   madeIn: 'Made in Bikaner',
+  /** The rubber stamp: capitals round the top, Hindi across the middle. Diksha: "Use made in bikaner". */
+  stamp: { top: 'MADE IN BIKANER', mid: 'बीकानेर' },
 
   /** The site's own address, such as https://example.in, once it has one. While this is empty the pages ask
       search engines not to list them, so a preview address never ends up in search results. */
@@ -45,52 +47,54 @@ export function titled(title: string): string {
 }
 
 /**
- * The pages. The real site names a page from the root of its address. A review build may sit in any folder,
- * so there every page is a file beside the others and they name each other's files.
+ * The pages. Every row of the menu is a page of its own: Diksha chose that on 30 December 2026, after a site
+ * where one row was a page and the rest were places on the homepage. The real site names a page from the root
+ * of its address. A review build may sit in any folder, so there every page is a file beside the others and
+ * they name each other's files.
  */
+const at = (name: string) => (REVIEW ? `./${name}.html` : `/${name}/`)
 export const pages = {
   home: REVIEW ? './index.html' : '/',
-  founders: REVIEW ? './founders.html' : '/founders/',
+  cans: at('cans'),
+  everything: at('on-everything'),
+  bikaner: at('bikaner'),
+  founders: at('founders'),
+  shops: at('shops'),
 } as const
 export type PageId = keyof typeof pages
 /** Where a link is drawn: on one of the pages, or on the page shown for an address that is not there. */
 export type Where = PageId | 'lost'
 
-/** The places on the homepage that a link can go to. */
-export const places = {
-  top: 'top',
-  theCan: 'the-can',
-  cans: 'cans',
-  everything: 'on-everything',
-  bikaner: 'bikaner',
-  shops: 'shops',
-  getIt: 'get-it',
-} as const
-export type PlaceId = (typeof places)[keyof typeof places]
-
-/** The address of a place on the homepage: a plain #id from the homepage itself, the homepage and the id from any other page. */
-export function place(id: PlaceId, from: Where): string {
-  return from === 'home' ? `#${id}` : `${pages.home}#${id}`
-}
+/** The two places on a page that a link can go to: its top, and the last order at its foot. */
+export const places = { top: 'top', getIt: 'get-it' } as const
 
 /** Every button on the site says one of these. They are the can's own orders, so each is a short command. */
 export const buttons = {
   getIt: { hi: 'मँगाओ', en: 'Get it' },
   stockIt: { hi: 'दुकान में रखो', en: 'Stock it' },
-  seeCans: { hi: 'डिब्बे देखो', en: 'See the cans' },
   menu: { hi: 'मेन्यू', en: 'Menu' },
   close: { hi: 'बंद करो', en: 'Close' },
   home: { hi: 'घर', en: 'Home' },
 } as const satisfies Record<string, Both>
 
-/** The menu at the top of every page, in order. A row goes to a place on the homepage or to a page of its own. */
+/** The menu at the top of every page, in order. Each row is a page. */
 export const menu = [
-  { id: 'cans', hi: 'डिब्बे', en: 'The cans', place: places.cans },
-  { id: 'everything', hi: 'सब पर', en: 'On everything', place: places.everything },
-  { id: 'bikaner', hi: 'बीकानेर', en: 'Bikaner', place: places.bikaner },
+  { id: 'cans', hi: 'डिब्बे', en: 'The cans', page: 'cans' },
+  { id: 'everything', hi: 'सब पर', en: 'On everything', page: 'everything' },
+  { id: 'bikaner', hi: 'बीकानेर', en: 'Bikaner', page: 'bikaner' },
   { id: 'founders', hi: 'हम तीन', en: 'Founders', page: 'founders' },
-  { id: 'shops', hi: 'दुकान', en: 'For shops', place: places.shops },
-] as const satisfies readonly ({ id: string } & Both & ({ place: PlaceId } | { page: PageId }))[]
+  { id: 'shops', hi: 'दुकान', en: 'For shops', page: 'shops' },
+] as const satisfies readonly ({ id: string; page: PageId } & Both)[]
+
+/** What each page is called in the tab. */
+export const titles: Record<PageId, string> = {
+  home: 'Chakh-Naa: bhujia that pours',
+  cans: 'The cans: Chakh-Naa',
+  everything: 'On everything: Chakh-Naa',
+  bikaner: 'Bikaner: Chakh-Naa',
+  founders: 'Founders: Chakh-Naa',
+  shops: 'For shops: Chakh-Naa',
+}
 
 /** The page shown for an address that is not there. */
 export const lost = {

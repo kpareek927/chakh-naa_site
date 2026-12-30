@@ -1,99 +1,75 @@
-// Take screenshots of the site at set window sizes, into tests/browser/shots/.
+// Photograph a page's film at chosen moments, into tests/browser/shots/.
 //
-//   node tests/browser/shoot.mjs [base url] [size ...] [--states] [--review]
+//   node tests/browser/shoot.mjs <url> <name> <WxH> [--phone] [--each] <t> [<t> ...]
 //
-// For each size it shoots both pages whole, from the menu to the hem, and the first screen on its own.
-// With --states it also shoots the one thing a visitor can open, the phone's menu, and each section of the
-// homepage on its own, brought to just under the menu.
-// With --review the Founders page is asked for as founders.html, which is how a review build keeps it.
+// `t` is how far the page is scrolled, in screens: the height of the stage that stays on the screen. The
+// pictures are laid on one sheet, <name>.jpg, each marked with its moment. With --each every moment is also
+// kept at full size, as <name>-<t>.jpg. With --phone the window is a phone's: touch, and two pixels to the point.
+//
+//   node tests/browser/shoot.mjs http://localhost:3000/ home 1440x900 0 1 2.3 5 7.8
+//   node tests/browser/shoot.mjs http://localhost:3000/on-everything/ dishes 390x760 --phone 0 2 4.3
+//
+// Needs Google Chrome on the machine.
 import { mkdir } from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { chromium } from '@playwright/test'
+import sharp from 'sharp'
 
 const args = process.argv.slice(2)
-const states = args.includes('--states')
-const review = args.includes('--review')
-const [given = 'http://localhost:3000/', ...wanted] = args.filter((a) => !a.startsWith('--'))
-const base = given.endsWith('/') ? given : `${given}/`
-const phone = { deviceScaleFactor: 2, isMobile: true, hasTouch: true }
-const SIZES = {
-  'laptop-1440x900': { width: 1440, height: 900 },
-  'laptop-1366x650': { width: 1366, height: 650 }, // a 1366 x 768 laptop, less the browser's own bars
-  'laptop-1280x720': { width: 1280, height: 720 },
-  'screen-1920x1080': { width: 1920, height: 1080 },
-  'window-1024x768': { width: 1024, height: 768 }, // the menu is folded from here down
-  'tablet-768x1024': { width: 768, height: 1024, ...phone },
-  'phone-390x844': { width: 390, height: 844, ...phone },
-  'phone-320x640': { width: 320, height: 640, ...phone },
-  'reduced-1440x900': { width: 1440, height: 900, reducedMotion: 'reduce' },
-  'noscript-390x844': { width: 390, height: 844, ...phone, javaScriptEnabled: false },
+const phone = args.includes('--phone')
+const each = args.includes('--each')
+const [url, name, size, ...ts] = args.filter((a) => !a.startsWith('--'))
+if (!url || !name || !/^\d+x\d+$/.test(size ?? '') || ts.length === 0) {
+  console.error('usage: node tests/browser/shoot.mjs <url> <name> <WxH> [--phone] [--each] <t> [<t> ...]')
+  process.exit(1)
 }
-const PAGES = { home: '', founders: review ? 'founders.html' : 'founders/' }
-const dir = 'tests/browser/shots'
-await mkdir(dir, { recursive: true })
+const [width, height] = size.split('x').map(Number)
+const shotsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), 'shots')
+await mkdir(shotsDir, { recursive: true })
+
 const browser = await chromium.launch({ channel: 'chrome' })
+const context = await browser.newContext({ viewport: { width, height }, ...(phone ? { deviceScaleFactor: 2, isMobile: true, hasTouch: true } : {}) })
+const page = await context.newPage()
+const errors = []
+page.on('pageerror', (e) => errors.push(String(e)))
+page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+await page.goto(url, { waitUntil: 'load', timeout: 30000 })
+await page.waitForTimeout(1200)
+// the development server's own badge is not part of the page
+await page.addStyleTag({ content: 'nextjs-portal{display:none!important} html{scroll-behavior:auto!important}' })
+await page.evaluate(() => document.fonts.ready)
 
-for (const [name, size] of Object.entries(SIZES)) {
-  if (wanted.length && !wanted.some((w) => name.includes(w))) continue
-  const { width, height, ...rest } = size
-  const context = await browser.newContext({ viewport: { width, height }, ...rest })
-  const scripted = rest.javaScriptEnabled !== false
-  const errors = []
-
-  /** Opens a page, and walks down it once so every picture that waits until it is near has loaded. */
-  async function open(path) {
-    const page = await context.newPage()
-    page.on('pageerror', (e) => errors.push(String(e)))
-    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
-    page.on('response', (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`))
-    await page.goto(base + path, { waitUntil: scripted ? 'networkidle' : 'load' })
-    if (scripted) {
-      // the development badge is not part of the site, and a picture should not be taken half way through a
-      // glide. (With script off there is neither, and a style cannot be added to a page that runs no script.)
-      await page.addStyleTag({ content: 'nextjs-portal{display:none!important} html{scroll-behavior:auto!important}' })
-      await page.evaluate(() => document.fonts.ready)
-      const total = await page.evaluate(() => document.documentElement.scrollHeight)
-      for (let y = 0; y < total; y += Math.round(height * 0.8)) {
-        await page.evaluate((to) => window.scrollTo(0, to), y)
-        await page.waitForTimeout(150)
-      }
-      await page.evaluate(() => window.scrollTo(0, 0))
-    }
-    await page.waitForTimeout(scripted ? 2200 : 1500)
-    return page
-  }
-  const shot = (page, label, options = {}) => page.screenshot({ path: `${dir}/${name}-${label}.png`, ...options })
-  /** Brings a place to just under the menu. */
-  const goTo = async (page, selector) => {
-    await page.evaluate((sel) => {
-      const menu = document.querySelector('.masthead')?.getBoundingClientRect().height ?? 0
-      window.scrollTo(0, document.querySelector(sel).getBoundingClientRect().top + window.scrollY - menu)
-    }, selector)
-    await page.waitForTimeout(1900)
-  }
-
-  for (const [pageName, path] of Object.entries(PAGES)) {
-    const page = await open(path)
-    await shot(page, `${pageName}-first-screen`)
-    await shot(page, pageName, { fullPage: true })
-    await page.close()
-  }
-
-  if (states && scripted) {
-    const page = await open('')
-    if (await page.locator('.menu-toggle').isVisible()) {
-      await page.locator('.menu-toggle').click()
-      await page.waitForTimeout(300)
-      await shot(page, 'state-menu')
-      await page.keyboard.press('Escape')
-    }
-    for (const place of ['the-can', 'peri-peri', 'pudina', 'classic', 'on-everything', 'bikaner', 'shops', 'get-it']) {
-      await goTo(page, `#${place}`)
-      await shot(page, `state-${place}`)
-    }
-    await page.close()
-  }
-
-  console.log(`${name}${errors.length ? `\n  ERRORS:\n  ${[...new Set(errors)].join('\n  ')}` : ': no errors'}`)
-  await context.close()
+const shots = []
+for (const t of ts.map(Number)) {
+  await page.evaluate(async (to) => {
+    const stage = document.querySelector('[data-stage]')
+    const film = stage.parentElement
+    const top = film.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(stage).top) || 0)
+    scrollTo({ top: top + to * stage.clientHeight, behavior: 'instant' })
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
+    // only pictures that have begun to load: decode() on a picture far down the page never settles
+    const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+    await Promise.race([wait(4000), Promise.all([...document.images].filter((i) => i.currentSrc && i.getBoundingClientRect().width > 0).map((i) => i.decode().catch(() => {})))])
+  }, t)
+  await page.waitForTimeout(250)
+  shots.push({ t, png: await page.screenshot({ animations: 'disabled' }) })
 }
 await browser.close()
+
+if (each) for (const { t, png } of shots) await sharp(png).jpeg({ quality: 86 }).toFile(path.join(shotsDir, `${name}-${String(t).replace('.', '_')}.jpg`))
+const cols = Math.min(phone ? 6 : 3, shots.length)
+const cellW = phone ? 250 : 620
+const cellH = Math.round((cellW * height) / width)
+const rows = Math.ceil(shots.length / cols)
+const mark = (t) => Buffer.from(`<svg width="${cellW}" height="26"><rect width="76" height="26" fill="#000"/><text x="6" y="19" font-size="16" fill="#fff" font-family="monospace">t=${t}</text></svg>`)
+const tiles = await Promise.all(
+  shots.map(async ({ t, png }, i) => ({
+    input: await sharp(png).resize(cellW, cellH).composite([{ input: mark(t), left: 0, top: 0 }]).jpeg().toBuffer(),
+    left: (i % cols) * (cellW + 6),
+    top: Math.floor(i / cols) * (cellH + 6),
+  })),
+)
+const sheet = path.join(shotsDir, `${name}.jpg`)
+await sharp({ create: { width: cols * (cellW + 6), height: rows * (cellH + 6), channels: 3, background: '#888' } }).composite(tiles).jpeg({ quality: 80 }).toFile(sheet)
+console.log(sheet, errors.length ? `errors on the page: ${errors.slice(0, 5).join(' | ')}` : 'no errors on the page')

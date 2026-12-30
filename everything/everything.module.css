@@ -1,0 +1,209 @@
+/*
+ * On everything: a list on a night ground. The dishes are set in one column, flush left, with room over each
+ * word for what lands on it, and the can works down the empty ground to the left of the column. sprinkle.ts
+ * reads where each word stands and does the pouring.
+ *
+ * --side says which side of the list the can is on, --at how far along a word its topping sits (in ems from the
+ * word's start), and --head how far down a word's box its top line is (in ems): the bhujia sits on that line.
+ * The can is as long as [data-pourer] is tall.
+ */
+.film {
+  --side: -1;
+  --at: 0.6;
+  --head: 0.17;
+  --list: 42cqw;
+}
+.film :global([data-pourer]) {
+  height: min(26cqh, 47cqw);
+}
+.night {
+  background: var(--color-neel);
+  color: var(--color-kagaz);
+  --size: min(4.6cqh, 8.8cqw);
+  --pitch: 6.9cqh;
+}
+/* on a phone everything that is read stands on one edge, and the ground to the left of it is the can's */
+.head {
+  position: absolute;
+  z-index: 2;
+  left: var(--list);
+  top: 2.2cqh;
+  width: calc(100cqw - var(--list) - var(--gutter));
+}
+.head :global(h1) {
+  font-size: clamp(26px, 7.6cqw, 34px);
+  text-wrap: wrap;
+}
+.hint {
+  margin: 6px 0 0;
+}
+.dishes {
+  position: absolute;
+  z-index: 1;
+  left: var(--list);
+  top: 24cqh;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dish {
+  display: flex;
+  align-items: baseline;
+  gap: 0.34em;
+  height: var(--pitch);
+  font: 400 var(--size) / 1 var(--font-fat);
+  white-space: nowrap;
+}
+.word {
+  display: inline-block;
+  line-height: 1;
+  /* the letters stand in front of what lands on them, edged in the ground's colour: a vowel sign above the top
+     line stays readable against the bhujia behind it */
+  -webkit-text-stroke: 0.1em var(--color-neel);
+  paint-order: stroke fill;
+}
+/* what has landed, under the letters */
+.heaps {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.film:global([data-film]) .heaps,
+.film:global([data-still]) .heaps {
+  display: block;
+}
+.en {
+  font: 400 clamp(16px, calc(var(--size) * 0.4), 26px) / 1 var(--font-book);
+  opacity: 0.86;
+}
+/* what comes after the list is set under it, on the same edge */
+.last {
+  position: absolute;
+  z-index: 2;
+  left: var(--list);
+  bottom: 2.4cqh;
+  width: calc(100cqw - var(--list) - var(--gutter));
+}
+.mouth {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 0.34em;
+  margin: 0 0 12px;
+  font: 400 var(--size) / 1.25 var(--font-fat);
+}
+/* the can stands on the ground it works along */
+.own {
+  position: absolute;
+  z-index: 1;
+  left: 4cqw;
+  bottom: -5cqh;
+  height: 30cqh;
+  aspect-ratio: 733 / 2183;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+}
+.own :global(.pic),
+.own img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* while the can is still on its way down the list, what comes after the list is unseen and untouchable. It can
+   still be tabbed into: sprinkle.ts takes the page to the end when something in it takes the focus */
+.film:global([data-film]) .last {
+  opacity: 0;
+  pointer-events: none;
+}
+.film:global([data-film][data-done]) .last {
+  opacity: 1;
+  pointer-events: auto;
+}
+.film:global([data-film]) .hint {
+  display: block;
+}
+/* once the can is in hand there is nothing left to be told */
+.film:global([data-film][data-begun]) .hint {
+  visibility: hidden;
+}
+/* the can that is carried stands in for this one until it is put back */
+.film:global([data-film]) .own {
+  visibility: hidden;
+}
+/* with the film off there is no stage to fit: the list runs as long as it is */
+.night:not(:global([data-film]) *) {
+  /* as tall as what is in it: a scene is otherwise measured without its contents */
+  container-type: inline-size;
+  height: auto;
+  min-height: 0;
+  padding: 28px var(--gutter) 34px;
+  --size: clamp(40px, 11vw, 72px);
+  --pitch: calc(var(--size) * 1.42);
+}
+.night:not(:global([data-film]) *) :is(.head, .dishes, .last) {
+  position: static;
+  width: auto;
+}
+/* the list still stands in front of what has landed on it */
+.night:not(:global([data-film]) *) .dishes {
+  position: relative;
+  left: auto;
+  top: auto;
+  z-index: 1;
+  margin: 26px 0 8px;
+}
+/* the can stands at the foot of the list, beside what comes after it */
+.night:not(:global([data-film]) *) .own {
+  left: auto;
+  right: var(--gutter);
+  bottom: -28px;
+  height: min(36svh, 260px);
+}
+
+@media (min-width: 900px) {
+  .film {
+    --list: 64cqw;
+  }
+  .film :global([data-pourer]) {
+    height: min(46cqh, 27cqw);
+  }
+  .night {
+    --size: min(7.2cqh, 4.2cqw);
+    --pitch: 10cqh;
+  }
+  .head {
+    left: var(--gutter);
+    top: 9cqh;
+    width: min(30cqw, 30em);
+  }
+  .head :global(h1) {
+    font-size: clamp(40px, min(4.3cqw, 9.5cqh), 84px);
+  }
+  .dishes {
+    top: 13cqh;
+  }
+  /* the title has the top of the left, and what comes after the list has the foot of it */
+  .last {
+    left: var(--gutter);
+    bottom: 8cqh;
+    width: min(34cqw, 30em);
+  }
+  .mouth {
+    font-size: clamp(34px, 3.3cqw, 60px);
+    margin-bottom: 18px;
+  }
+  .film:global([data-film]) .own {
+    left: calc(var(--list) - 5cqw - 53cqh * 733 / 2183);
+    bottom: -7cqh;
+    height: 53cqh;
+  }
+  .night:not(:global([data-film]) *) .own {
+    right: 9cqw;
+    bottom: -44px;
+    height: min(70svh, 620px);
+  }
+}

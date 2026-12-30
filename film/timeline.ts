@@ -35,8 +35,8 @@ export const seg = (x: number, [a, b]: readonly [number, number]) => clamp01((x 
 export const smooth = (x: number) => x * x * (3 - 2 * x)
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t
 
-/** How long the film is, in screens, for a number of worlds. */
-export const screens = (worlds: number) => LEAD + worlds * LEN + TAIL
+/** How long the film is, in screens, for a number of pours, and for whatever a page does after its last one. */
+export const screens = (pours: number, after = 0) => LEAD + pours * LEN + TAIL + after
 
 /** A world's own clock: screens since its pour began. Negative before. */
 export const clock = (t: number, world: number) => t - LEAD - world * LEN
