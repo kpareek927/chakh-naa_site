@@ -1,0 +1,379 @@
+/*
+ * The film: the homepage as one take. This file lays every scene out AT REST, for a phone and for a wide
+ * window, and says where the camera starts. Film.tsx reads what it finds here and does the moving.
+ *
+ * Lengths inside a scene are in container units: 1cqw is a hundredth of the stage's width and 1cqh a hundredth
+ * of its height. The stage is the window less the menu's bar.
+ */
+.film {
+  position: relative;
+  --stage-h: calc(100svh - var(--header-h) - var(--seam-h));
+  /* the pouring can: where its low lid corner is as shares of the stage, and how tall it is against the stage */
+  --lip-x: 0.56;
+  --lip-y: 0.31;
+  --tip-h: 0.66;
+}
+.scene {
+  position: relative;
+  container-type: size;
+  height: var(--stage-h);
+  min-height: 540px;
+  overflow: hidden;
+  isolation: isolate;
+}
+/* paper grain over every ground and painting, under the words */
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: url("/textures/grain.png") 0 0 / 128px 128px;
+  pointer-events: none;
+}
+.pour,
+.pourer {
+  display: none;
+}
+
+/* ------------------------------------------------------------------ with the film running */
+.film[data-film] {
+  height: calc((var(--screens) + 1) * var(--stage-h));
+}
+.film[data-film] .stage {
+  position: sticky;
+  top: calc(var(--header-h) + var(--seam-h));
+  height: var(--stage-h);
+  overflow: hidden;
+  container-type: size;
+  background: var(--color-kagaz);
+}
+.film[data-film] .scene {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  min-height: 0;
+}
+/* A scene that is not up is unseen and untouchable, but it is still read out and can still be tabbed into:
+   Film.tsx brings the film to a scene when something in it takes the focus. */
+.film[data-film] .scene[data-world],
+.film[data-film] .scene[data-out] {
+  opacity: 0;
+  pointer-events: none;
+}
+.film[data-film] .scene[data-in]:not([data-out]) {
+  opacity: 1;
+  pointer-events: auto;
+}
+.film[data-film] .words {
+  opacity: 0;
+}
+.film[data-film] .scene[data-rest]:not([data-out]) .words {
+  opacity: 1;
+}
+/* the can on the first screen is the one that gets picked up: the pouring can stands in its place */
+.film[data-film] .top .ownCan {
+  visibility: hidden;
+}
+.film[data-film] .pour,
+.film[data-film] .pourer {
+  display: block;
+}
+
+/* ------------------------------------------------------------------ the first screen */
+.top {
+  background: var(--color-kagaz);
+  color: var(--color-syahi);
+}
+.opening {
+  position: absolute;
+  z-index: 2;
+  left: var(--gutter);
+  top: 5cqh;
+  width: min(100cqw - 2 * var(--gutter), 30em);
+}
+.order,
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.3em;
+  margin: 0;
+  font: 400 clamp(30px, 8.4cqw, 52px) / 1.3 var(--font-fat);
+}
+.gloss {
+  font: 400 clamp(18px, 4.8cqw, 24px) / 1.2 var(--font-book);
+}
+.title {
+  margin: 2px 0 0;
+  font: 400 clamp(48px, min(14.4cqw, 11.5cqh), 112px) / 0.96 var(--font-fat);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.body {
+  margin: 16px 0 0;
+  max-width: 17em;
+  font: 400 var(--t-lead) / 1.45 var(--font-book);
+  text-wrap: pretty;
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 22px;
+}
+/* said only while there is something to pour */
+.hint {
+  display: none;
+  font: 400 var(--t-small) / 1.2 var(--font-book);
+}
+.film[data-film] .hint {
+  display: inline;
+}
+.top .ownCan {
+  right: 5cqw;
+  bottom: -8cqh;
+  height: 54cqh;
+}
+
+/* ------------------------------------------------------------------ a world at rest */
+.cam {
+  position: absolute;
+  z-index: 0;
+  left: var(--l);
+  bottom: var(--b);
+  width: var(--pw);
+}
+.cam > :global(.pic),
+.cam > :global(.pic) img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* the world's own can: its base stands at a point of the painting, and it is a share of the painting tall */
+.perch {
+  position: absolute;
+  z-index: 1;
+  left: calc(var(--can-x) * 1%);
+  bottom: calc(100% - var(--can-y) * 1%);
+  height: calc(var(--can-h) * 1%);
+  aspect-ratio: 733 / 2183;
+  translate: -50% 0;
+  pointer-events: none;
+}
+.words {
+  position: absolute;
+  z-index: 2;
+  left: var(--gutter);
+  top: var(--words-top, 3cqh);
+  width: min(100cqw - 2 * var(--gutter), 19em);
+}
+.name {
+  font-size: clamp(44px, 12.4cqw, 84px);
+}
+.lore {
+  margin: 4px 0 18px;
+  max-width: 12em;
+  font: 400 clamp(24px, 3.7cqw, 32px) / 1.3 var(--font-book);
+  text-wrap: balance;
+}
+.ownCan {
+  position: absolute;
+  z-index: 2;
+  aspect-ratio: 733 / 2183;
+  pointer-events: none;
+}
+.ownCan :global(.pic),
+.perch :global(.pic),
+.lab :global(.pic) {
+  width: 100%;
+  height: 100%;
+}
+
+.peri {
+  background: var(--color-rani);
+  color: var(--color-kagaz);
+  /* the painting at rest: on a phone his face is at the left, and the right half of the moustache runs across */
+  --pw: 178cqw;
+  --l: -58cqw;
+  --b: -2cqh;
+  /* the camera: the point it holds in the painting, how many times closer it starts, and where on the stage */
+  --fx: 50;
+  --fy: 76;
+  --macro: 1.5;
+  --cx: 0.5;
+  --cy: 0.56;
+  /* the can stands on the curl of his moustache */
+  --can-x: 83.2;
+  --can-y: 50.4;
+  --can-h: 58;
+}
+.pudina {
+  background: var(--color-pudina);
+  color: var(--color-syahi);
+  --pw: 300cqw;
+  --l: -93cqw;
+  --b: -6cqh;
+  --fx: 41.6;
+  --fy: 51;
+  --macro: 1.4;
+  --cx: 0.45;
+  --cy: 0.55;
+  /* the can stands on his belly */
+  --can-x: 55.3;
+  --can-y: 56;
+  --can-h: 38;
+}
+.classic {
+  background: var(--color-barsaat);
+  color: var(--color-syahi);
+  /* the painting is half as tall again as the stage: it rests on its city, with the cloud and its lettering
+     above the top edge */
+  --pw: max(150cqh, 104cqw);
+  --l: clamp(100cqw - var(--pw), 50cqw - var(--pw) * 0.55, 0px);
+  --b: 0px;
+  /* the camera starts on the cloud and comes down with the rain */
+  --fx: 55;
+  --fy: 0;
+  --macro: 1.1;
+  --cx: 0.5;
+  --cy: 0;
+  /* the can stands on the city wall, under the umbrella */
+  --can-x: 53.3;
+  --can-y: 89.7;
+  --can-h: 23;
+}
+/* The rain runs behind these words. Each letter is given an edge in the painting's own green, as a map
+   letters a name that crosses a river, so no drop touches it. */
+.classic .hi,
+.classic .gloss,
+.classic .lore {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.36em #90ba89;
+}
+.classic .hi {
+  -webkit-text-stroke-width: 0.2em;
+}
+
+/* ------------------------------------------------------------------ what is poured, and the can that pours */
+.pour {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pourer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 6;
+  aspect-ratio: 733 / 2183;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.tilt {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+/* before the first scroll, the can nods now and then: it wants to be tipped */
+.film[data-film]:not([data-begun]) .tilt {
+  animation: nod 3.6s steps(1, end) 1.8s infinite;
+}
+@keyframes nod {
+  0%,
+  18%,
+  100% {
+    rotate: 0deg;
+  }
+  4%,
+  12% {
+    rotate: -1.2deg;
+  }
+  8% {
+    rotate: -2.6deg;
+  }
+}
+.lab {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.pourer[data-label="0"] .lab:nth-child(1),
+.pourer[data-label="1"] .lab:nth-child(2),
+.pourer[data-label="2"] .lab:nth-child(3) {
+  visibility: inherit;
+}
+
+/* ------------------------------------------------------------------ a wide window */
+@media (min-width: 900px) {
+  .film {
+    --lip-x: 0.6;
+    --lip-y: 0.3;
+    --tip-h: 1.04;
+  }
+  .opening {
+    top: 13cqh;
+    width: min(54cqw, 760px);
+  }
+  .order {
+    font-size: clamp(34px, 3.3cqw, 60px);
+  }
+  .gloss {
+    font-size: clamp(19px, 1.6cqw, 28px);
+  }
+  .title {
+    margin-top: 4px;
+    font-size: clamp(64px, min(8.6cqw, 17cqh), 168px);
+    line-height: 0.94;
+  }
+  .body {
+    margin-top: 24px;
+    max-width: 24em;
+  }
+  .actions {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px 24px;
+    margin-top: 30px;
+  }
+  .top .ownCan {
+    right: 11cqw;
+    bottom: -9cqh;
+    height: 92cqh;
+  }
+  .words {
+    top: var(--words-top, 8cqh);
+    width: min(27cqw, 22em);
+  }
+  .name {
+    font-size: clamp(54px, 5.2cqw, 104px);
+  }
+  .lore {
+    margin: 6px 0 22px;
+    font-size: clamp(24px, 1.95cqw, 36px);
+  }
+  .peri {
+    --pw: min(108cqw, 188cqh);
+    --l: calc(50cqw - var(--pw) / 2);
+    --b: -5cqh;
+    --macro: 1.55;
+    --can-h: 44;
+  }
+  .pudina {
+    --pw: min(150cqw, 262cqh);
+    --l: calc(46cqw - var(--pw) * 0.46);
+    --b: calc(4cqh - var(--pw) * 0.026);
+    --macro: 1.6;
+    --cx: 0.46;
+    --cy: 0.54;
+  }
+  .classic {
+    --pw: max(100cqw, 150cqh);
+    --l: calc(50cqw - var(--pw) / 2);
+    --fx: 50;
+    --macro: 1.12;
+  }
+}

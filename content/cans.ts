@@ -17,6 +17,7 @@ export const cans = [
     big: 'can-peri-peri-200g',
     small: 'can-peri-peri-100g',
     scene: 'The moustache is bhujia.',
+    lore: 'He was asked to trim it once.',
     note: 'The hot one.',
     picture: 'A man in a striped turban looks sideways over a moustache made of bhujia. It curls far past both of his ears.',
   },
@@ -26,6 +27,7 @@ export const cans = [
     big: 'can-pudina-200g',
     small: 'can-pudina-100g',
     scene: 'The tiger drinks bhujia.',
+    lore: 'He was offered a spoon once.',
     note: 'Mint, with a cool edge.',
     picture: 'A tiger in a pink turban lies back on a bolster and pours bhujia from a can straight into its open mouth.',
   },
@@ -35,6 +37,7 @@ export const cans = [
     big: 'can-classic-200g',
     small: 'can-classic-100g',
     scene: 'The rain is bhujia.',
+    lore: 'He was told it never rains in Bikaner.',
     note: 'The way Bikaner fries it.',
     picture:
       'Bhujia falls like rain from a dark cloud over a pink city. A man holds his umbrella upside down to catch it, and a peacock watches.',
@@ -45,6 +48,8 @@ export const cans = [
   big: PieceName
   small: PieceName
   scene: string
+  /** One thing that happened to the figure on the label, which the picture does not show. Diksha chose this voice on 30 December 2026. */
+  lore: string
   note: string
   picture: string
 }[]

@@ -19,6 +19,21 @@ The site has been through four versions, and the three earlier ones are kept as 
 
 What changed each time, and why, is at the head of the design system.
 
+## This branch: the pour (a working stretch, 30 December 2026)
+
+This branch, `v5-pour`, is not the site. It is a first stretch of a fifth version, built for Diksha to scroll before the rest is rebuilt. The fourth version was reviewed on 30 December 2026: its flow was off (posters stacked like a slide deck, and Founders on a separate page while everything else scrolled), each picture carried a line saying what the picture already showed, and the three lines "The moustache is bhujia." and its two fellows were juvenile. Diksha then chose three things: a pour that reveals each world, every menu item as a page of its own, and one small incident for each character in place of a caption.
+
+What is built here is the homepage as one take (`film/`). The rest of the tree is the fourth version, unchanged, and most of it is no longer used by the homepage. The header shows no menu on this branch, and the Founders page is still the fourth version's.
+
+- Scrolling tips a can and pours it. The heap rises until the screen is all bhujia. Then the bhujia settles into the bhujia that is already painted in the next flavour's picture: it turns out to be the man's moustache, what the tiger is tipping into his mouth, and the rain over the pink city with the heap in the umbrella. No line on the page says so.
+- Each world then rests: its name in Hindi with the English beside it, one line (`lore` in `content/cans.ts`), a Get it button, and its can standing on something in the painting (the curl of the moustache, the tiger's belly, the city wall).
+- Everything that moves is a function of how far the page is scrolled (`film/timeline.ts`), so it runs backwards and stops when the finger stops. `film/Film.tsx` reads the resting layout from `film/film.module.css` and moves the camera and the cans. `film/pour.ts` draws the stream, the heap and the settling mass on one canvas.
+- What is poured is the label's own paint: `tools/make-film-art.py` quilts the weave tile from the painted moustache and traces each painting's bhujia (`public/film/weave.webp`, `film/shapes.generated.json`). Run it again if a painting changes.
+- With script off, or for a visitor who has asked for less motion, the same scenes stand one under another at rest.
+- A scene that is not up is unseen but is still read out and can be tabbed into. The film goes to a scene when something in it takes the focus.
+
+Checked on this branch: types, lint, the unit tests (`tests/film.test.ts` covers the timeline), the build, and the film by screenshot at laptop, tablet and phone sizes. The browser checks in `tests/browser/` were written for the fourth version's sections and have not been rewritten: they will fail here. Not yet looked at on a real phone, in Safari or Firefox, or with a screen reader.
+
 ## Running it
 
 Needs Node 22.

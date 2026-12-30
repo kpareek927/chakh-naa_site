@@ -1,17 +1,12 @@
-import { Footer } from '@/chrome/Footer'
 import { Header } from '@/chrome/Header'
 import { chrome } from '@/content/site'
-import { Bikaner } from '@/home/Bikaner'
+import { Film } from '@/film/Film'
 import { GetIt } from '@/home/GetIt'
-import { Hero } from '@/home/Hero'
-import { OnEverything } from '@/home/OnEverything'
-import { Scenes } from '@/home/Scenes'
-import { Shops } from '@/home/Shops'
-import { TheCan } from '@/home/TheCan'
 
 /**
- * The homepage. Each section is one order from the can, or one scene from a label:
- * pour it straight, do not take it out, the three scenes, put it on everything, Bikaner, stock it, get it.
+ * The homepage: one take. A can stays on the screen and scrolling pours it, and each pour turns out to be the
+ * next flavour's world. This is the first stretch of it, built for Diksha to try before the rest of the site
+ * is rebuilt the same way; the menu's rows and the other pages come with that.
  */
 export default function Home() {
   return (
@@ -19,17 +14,11 @@ export default function Home() {
       <a className="skip" href="#main">
         {chrome.skip}
       </a>
-      <Header page="home" />
+      <Header page="home" bare />
       <main id="main" tabIndex={-1}>
-        <Hero />
-        <TheCan />
-        <Scenes />
-        <OnEverything />
-        <Bikaner />
-        <Shops />
+        <Film />
         <GetIt />
       </main>
-      <Footer page="home" />
     </>
   )
 }

@@ -19,7 +19,7 @@ function hrefOf(row: Row, from: Where): string {
  * sheet. It marks the place you are at, and the fish on the seam under it keeps pace with the page. Its one
  * button is the site's main one: Get it, which opens WhatsApp.
  */
-export function Header({ page }: { page: Where }) {
+export function Header({ page, bare = false }: { page: Where; bare?: boolean }) {
   const [open, setOpen] = useState(false)
   const [current, setCurrent] = useState('')
   const bar = useRef<HTMLElement>(null)
@@ -107,6 +107,7 @@ export function Header({ page }: { page: Where }) {
         <a className="wm" href={page === 'home' ? `#${places.top}` : pages.home} aria-label={`${site.name}, ${buttons.home.en}`}>
           {site.wordmark}
         </a>
+        {bare ? null : (
         <nav className="menu" aria-label={chrome.menuLabel}>
           {menu.map((row) => (
             <a key={row.id} {...rowProps(row)}>
@@ -114,10 +115,12 @@ export function Header({ page }: { page: Where }) {
             </a>
           ))}
         </nav>
+        )}
         <WhatsAppButton words={buttons.getIt} message={messages.getIt} className="cta" />
         <button
           ref={toggle}
           type="button"
+          style={bare ? { display: 'none' } : undefined}
           className="btn second menu-toggle needs-script"
           aria-expanded={open}
           aria-controls="menu-sheet"

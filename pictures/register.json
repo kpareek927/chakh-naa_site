@@ -98,5 +98,9 @@
   "can-classic-100g": {
     "kind": "real",
     "standIn": "A render of the can. A photograph replaces it once real cans exist."
+  },
+  "rain-scene": {
+    "kind": "drawing",
+    "standIn": "The whole of the current Classic label painting: the cloud, the rain, the man, the peacock and the city in one flat picture. The artist is reworking the drawings. The cloud still carries the old lettering."
   }
 }
