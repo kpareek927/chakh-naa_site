@@ -242,6 +242,8 @@
   --can-x: 53.3;
   --can-y: 89.7;
   --can-h: 23;
+  /* on a phone the foot of the cloud shows along the top: the words start clear of it */
+  --words-top: 6cqh;
 }
 /* The rain runs behind these words. Each letter is given an edge in the painting's own green, as a map
    letters a name that crosses a river, so no drop touches it. */
@@ -375,5 +377,6 @@
     --l: calc(50cqw - var(--pw) / 2);
     --fx: 50;
     --macro: 1.12;
+    --words-top: 8cqh;
   }
 }

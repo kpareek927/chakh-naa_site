@@ -32,6 +32,8 @@ What is built here is the homepage as one take (`film/`). The rest of the tree i
 - With script off, or for a visitor who has asked for less motion, the same scenes stand one under another at rest.
 - A scene that is not up is unseen but is still read out and can be tabbed into. The film goes to a scene when something in it takes the focus.
 
+The stretch can be scrolled on a private Claude page: https://claude.ai/artifact/M3yqD1A8BkvMmsXHDsEDz8. It is not on the public address.
+
 Checked on this branch: types, lint, the unit tests (`tests/film.test.ts` covers the timeline), the build, and the film by screenshot at laptop, tablet and phone sizes. The browser checks in `tests/browser/` were written for the fourth version's sections and have not been rewritten: they will fail here. Not yet looked at on a real phone, in Safari or Firefox, or with a screen reader.
 
 ## Running it
