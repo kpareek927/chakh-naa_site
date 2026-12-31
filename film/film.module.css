@@ -10,7 +10,7 @@
   position: relative;
   --stage-h: calc(100svh - var(--header-h) - var(--seam-h));
   /* the pouring can: where its low lid corner is as shares of the stage, and how tall it is against the stage */
-  --lip-x: 0.56;
+  --lip-x: 0.66;
   --lip-y: 0.31;
   --tip-h: 0.66;
 }
@@ -145,6 +145,19 @@
 }
 
 /* ------------------------------------------------------------------ a world at rest */
+/* The words never lie on a figure, in a window of any shape. An upright window has them over the painting, which is
+   then as big as the room they leave. A window that is wider than it is tall has them beside it: that is the last
+   block in this file, and it goes by the window's shape and not its width, because a desktop window made small, or
+   zoomed, is as narrow as a tablet and still lies on its side. */
+.peri,
+.pudina,
+.classic {
+  --name: clamp(44px, min(12.4cqw, 9.6cqh), 112px);
+  --english: clamp(19px, 4.8cqw, 36px);
+  --lore: clamp(24px, 4cqw, 44px);
+  /* the name, its English, two lines and the button, from top to bottom */
+  --said: calc(var(--name) * 1.3 + var(--english) * 1.2 + var(--lore) * 2.6 + 84px);
+}
 .cam {
   position: absolute;
   z-index: 0;
@@ -172,7 +185,7 @@
 }
 .stand {
   flex: none;
-  height: clamp(150px, 25cqh, 210px);
+  height: clamp(150px, 25cqh, 300px);
   aspect-ratio: 733 / 2183;
   margin-top: 0.5cqh;
   transform-origin: 50% 100%;
@@ -180,16 +193,17 @@
 }
 .said {
   min-width: 0;
-  width: 15.5em;
-  max-width: 100%;
 }
-.name {
-  font-size: clamp(44px, 12.4cqw, 84px);
+.said .name {
+  font-size: var(--name);
+}
+.said .gloss {
+  font-size: var(--english);
 }
 .lore {
   margin: 4px 0 18px;
   max-width: 12em;
-  font: 400 clamp(24px, 3.7cqw, 32px) / 1.3 var(--font-book);
+  font: 400 var(--lore) / 1.3 var(--font-book);
   text-wrap: balance;
 }
 .ownCan {
@@ -209,8 +223,8 @@
   background: var(--color-rani);
   color: var(--color-kagaz);
   /* the painting at rest: on a phone his face is at the left, and the right half of the moustache runs across */
-  --pw: 178cqw;
-  --l: -58cqw;
+  --pw: min(178cqw, (99cqh - var(--said)) / 0.505);
+  --l: calc(34.5cqw - var(--pw) * 0.52);
   --b: -2cqh;
   /* the camera: the point it holds in the painting, how many times closer it starts, and where on the stage */
   --fx: 50;
@@ -222,8 +236,8 @@
 .pudina {
   background: var(--color-pudina);
   color: var(--color-syahi);
-  --pw: 300cqw;
-  --l: -93cqw;
+  --pw: min(300cqw, (103cqh - var(--said)) / 0.4);
+  --l: calc(41cqw - var(--pw) * 0.447);
   --b: -6cqh;
   --fx: 41.6;
   --fy: 51;
@@ -235,10 +249,10 @@
   background: var(--color-barsaat);
   color: var(--color-syahi);
   /* the painting is half as tall again as the stage: it rests on its city, with the cloud and its lettering
-     above the top edge */
-  --pw: max(150cqh, 104cqw);
+     above the top edge. The words go between the cloud and the umbrella, so it grows until there is room */
+  --pw: max(104cqw, clamp(150cqh, var(--said) / 0.212, 166cqh));
   --l: clamp(100cqw - var(--pw), 50cqw - var(--pw) * 0.55, 0px);
-  --b: 0px;
+  --b: min(0px, 95.4cqh - var(--pw) * 0.636);
   /* the camera starts on the cloud and comes down with the rain */
   --fx: 55;
   --fy: 0;
@@ -264,7 +278,7 @@
 .pour {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 6;
   width: 100%;
   height: 100%;
   pointer-events: none;
@@ -273,7 +287,7 @@
   position: absolute;
   left: 0;
   top: 0;
-  z-index: 6;
+  z-index: 5;
   aspect-ratio: 733 / 2183;
   transform-origin: 0 0;
   pointer-events: none;
@@ -306,6 +320,17 @@
   inset: 0;
   visibility: hidden;
 }
+/* the opening in the lid, over the shut one in the picture: only there once the flap has begun to lift */
+.lid {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pourer[data-lid="0.00"] .lid {
+  display: none;
+}
 .pourer[data-label="0"] .lab:nth-child(1),
 .pourer[data-label="1"] .lab:nth-child(2),
 .pourer[data-label="2"] .lab:nth-child(3) {
@@ -315,7 +340,7 @@
 /* ------------------------------------------------------------------ a wide window */
 @media (min-width: 900px) {
   .film {
-    --lip-x: 0.6;
+    --lip-x: 0.64;
     --lip-y: 0.3;
     --tip-h: 1.04;
   }
@@ -351,46 +376,83 @@
   .top .ownCan {
     right: 11cqw;
     bottom: -9cqh;
-    height: 92cqh;
+    /* in a tall window the width decides, so it stands clear of the words */
+    height: min(92cqh, 84cqw);
+  }
+}
+
+/* a small window that lies on its side has not the height for a phone's line over the title */
+@media (min-width: 560px) and (max-width: 899.98px) and (min-aspect-ratio: 1/1) {
+  .order {
+    font-size: clamp(28px, min(5cqw, 10cqh), 44px);
+  }
+}
+
+/* ------------------------------------------------------------------ a world, in a window that lies on its side */
+@media (min-width: 560px) and (min-aspect-ratio: 1/1) {
+  .film {
+    --lip-x: 0.64;
+    --lip-y: 0.3;
+    --tip-h: 1.04;
+  }
+  /* The painting is as wide as the window here, and words of a phone's size were lost beside it. So the name is a
+     poster's, its English stands under it, and the sentence is in the fat face of the page's title. */
+  .peri,
+  .pudina,
+  .classic {
+    --name: clamp(42px, min(7.8cqw, 15cqh), 150px);
+    --english: clamp(20px, min(2.9cqw, 5.4cqh), 52px);
+    --lore: clamp(23px, min(3.15cqw, 6cqh), 58px);
+    --stand: clamp(130px, 43cqh, 480px);
+    --between: clamp(14px, 1.7cqw, 28px);
+    /* a short window has no height to spare over them */
+    --words-top: clamp(6px, 21cqh - 92px, 8cqh);
+    /* how far across the words reach */
+    --reach: calc(var(--gutter) + var(--stand) * 0.336 + var(--between) + var(--lore) * 7);
   }
   .words {
-    top: var(--words-top, 8cqh);
-    gap: clamp(18px, 1.7cqw, 28px);
+    gap: var(--between);
   }
   .stand {
-    height: clamp(230px, 36cqh, 340px);
+    height: var(--stand);
     margin-top: 0.8cqh;
   }
-  .said {
-    width: min(27cqw, 22em);
+  .said .name {
+    line-height: 1.08;
   }
-  .name {
-    font-size: clamp(54px, 5.2cqw, 104px);
+  .said .gloss {
+    flex: 0 0 100%;
+    line-height: 1.15;
   }
   .lore {
-    margin: 6px 0 22px;
-    font-size: clamp(24px, 1.95cqw, 36px);
+    margin: 1.6cqh 0 2.8cqh;
+    max-width: 7.6em;
+    font: 400 var(--lore) / 1.16 var(--font-fat);
   }
   .peri {
-    --pw: min(108cqw, 188cqh);
-    /* a little right of the middle, so the name has room beside the turban */
-    --l: calc(52.5cqw - var(--pw) / 2);
+    --pw: min(104cqw, 181cqh);
+    /* right of the middle, and as far as it takes to clear the turban of the sentence */
+    --l: max(59.5cqw - var(--pw) / 2, var(--reach) - var(--pw) * 0.28);
     --b: -5cqh;
     --macro: 1.55;
   }
   .pudina {
-    --pw: min(150cqw, 262cqh);
-    --l: calc(46cqw - var(--pw) * 0.46);
-    --b: calc(4cqh - var(--pw) * 0.026);
+    --pw: min(150cqw, max(262cqh, min(var(--reach) / 0.285, 325cqh)));
+    /* the same, but never so far that the cut end of his tail comes into the window; and a little low */
+    --l: min(0px, max(57cqw - var(--pw) * 0.46, var(--reach) - var(--pw) * 0.285));
+    --b: calc(1cqh - var(--pw) * 0.026);
     --macro: 1.6;
     --cx: 0.46;
     --cy: 0.54;
   }
   .classic {
-    --pw: max(100cqw, 150cqh);
-    --l: calc(50cqw - var(--pw) / 2);
+    /* wider than the window, from its left edge, so the sentence is clear of him; but no wider than leaves the
+       umbrella whole */
+    --pw: max(100cqw, 150cqh, min(112cqw, 205cqh), var(--reach) / 0.335);
+    --l: min(0px, max((112cqw - var(--pw)) / 2, var(--reach) - var(--pw) * 0.335));
+    /* low enough that the can does not stand on a tower */
+    --b: clamp(var(--pw) * -0.05, 44cqh - var(--pw) * 0.234, 0px);
     --fx: 50;
     --macro: 1.12;
-    --words-top: 8cqh;
   }
 }

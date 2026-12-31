@@ -56,22 +56,27 @@
   }
 }
 
-@media (min-width: 900px) {
+/* a wide window, or a smaller one that lies on its side */
+@media (min-width: 900px), (min-width: 560px) and (min-aspect-ratio: 1/1) {
+  .year {
+    --line: clamp(20px, 2.1cqw, 36px);
+  }
   .number {
     top: 7cqh;
-    width: min(74cqw, 112cqh);
+    /* as big as the sentences under it leave room for */
+    width: min(74cqw, 112cqh, (83cqh - var(--line) * 6.2) / 0.516);
   }
   .told {
     top: auto;
     bottom: 7cqh;
-    width: min(46cqw, 25em);
+    width: min(62cqw, 25em);
   }
   .line {
-    font-size: clamp(24px, 2.05cqw, 36px);
+    font-size: var(--line);
   }
   .stamp {
     right: calc(var(--gutter) + 2cqw);
     bottom: 9cqh;
-    width: clamp(170px, 17cqw, 280px);
+    width: clamp(110px, 17cqw, 280px);
   }
 }

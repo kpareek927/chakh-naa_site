@@ -22,9 +22,10 @@
  * along a word its topping sits (--at, in ems from the word's start), how far down a word's box its top line is
  * (--head, in ems) and how long the can is (the height of [data-pourer]).
  */
+import { mouthOf, openLid, type Pose } from './lid'
 import { createPour } from './pour'
 import { dishAt } from './sprinkle-time'
-import { CAN, placed, strandFor, type Pose } from './take'
+import { CAN, placed, strandFor } from './take'
 import { clamp01, lerp, smooth } from './timeline'
 
 /** In screens: the can comes in, spends this long on each dish, goes, and the page rests. */
@@ -110,7 +111,7 @@ export function startSprinkle(root: HTMLElement): () => void {
   /** the can where it stands */
   let stand: Pose | null = null
   let side = -1
-  /** how far to the side of a topping the can's lip is held, and how far above the word's top line */
+  /** how far to the side of a topping the opening in the lid is held, and how far above the word's top line */
   let reach = 0
   /** each word: where on its top line the topping sits, and its letters' size */
   let spots: { x: number; y: number; em: number }[] = []
@@ -138,7 +139,7 @@ export function startSprinkle(root: HTMLElement): () => void {
     const em = spots[0]?.em ?? 40
     const strandThick = Math.max(1.1, Math.min(strandFor(canH * CAN), em / 27))
     // the high corner of the lid is the part of the can nearest the list: it stays clear of a topping's loose edge
-    reach = (HEAP.w / 2) * em + strandThick * 4 + 8 + 0.88 * canH * CAN * Math.sin(LEVEL * RAD)
+    reach = (HEAP.w / 2) * em + strandThick * 4 + 8 + 0.5 * canH * CAN * Math.sin(LEVEL * RAD)
     if (own) {
       const r = own.getBoundingClientRect()
       stand = { x: r.left - origin.left, y: r.top - origin.top, turn: 0, h: r.height }
@@ -161,19 +162,16 @@ export function startSprinkle(root: HTMLElement): () => void {
     const t = (where.bar - where.top) / H
     const at = dishAt((t - from) / length, n)
     const begun = t >= from
-    /** where the can's lip is held for a dish: to the side of its topping, and a little above the word */
+    /** where the opening in the lid is held for a dish: to the side of its topping, and a little above the word */
     const beside = (i: number) => {
       const spot = spots[i] ?? { x: W / 2, y: H / 2, em: 40 }
       return { x: spot.x + side * reach, y: spot.y - spot.em }
     }
-    // the image of the can stands upright with its lid at the top: turned this far, its lid end is the low end,
-    // and the bhujia leaves just inside the low corner of the lid
-    const held = (lip: { x: number; y: number }, lift: number): Pose => {
+    // the image of the can stands upright with its lid at the top: turned this far, its lid end is the low end
+    const held = (at: { x: number; y: number }, lift: number): Pose => {
       const turn = -side * (90 + LEVEL - lift)
-      const a = turn * RAD
-      const lx = (side > 0 ? 0.12 : 0.88) * CAN * canH
-      const ly = 0.026 * canH
-      return { x: lip.x - (lx * Math.cos(a) - ly * Math.sin(a)), y: lip.y - (lx * Math.sin(a) + ly * Math.cos(a)), turn, h: canH }
+      const mouth = mouthOf({ x: 0, y: 0, turn, h: canH })
+      return { x: at.x - mouth.x, y: at.y - mouth.y, turn, h: canH }
     }
     // picked up from where it stands, or put back there: it comes up off the ground as it turns
     const carried = (a: Pose, b: Pose, e: number): Pose => ({
@@ -182,25 +180,29 @@ export function startSprinkle(root: HTMLElement): () => void {
       turn: lerp(a.turn, b.turn, e),
       h: lerp(a.h, b.h, e),
     })
-    let lip = beside(0)
+    let opening = beside(0)
     let pose: Pose
     if (!begun) {
-      const first = held(lip, 0)
+      const first = held(opening, 0)
       pose = carried(stand ?? first, first, smooth(clamp01(t / from)))
     } else if (t <= from + length) {
       const here = beside(at.dish)
       const before = at.dish > 0 ? beside(at.dish - 1) : here
       const e = smooth(at.travel)
-      lip = { x: lerp(before.x, here.x, e), y: lerp(before.y, here.y, e) }
+      opening = { x: lerp(before.x, here.x, e), y: lerp(before.y, here.y, e) }
       // between one dish and the next the lid end comes up, and nothing falls out
-      pose = held(lip, at.dish > 0 ? Math.sin(Math.PI * e) * 10 : 0)
+      pose = held(opening, at.dish > 0 ? Math.sin(Math.PI * e) * 10 : 0)
     } else {
       const last = held(beside(n - 1), 0)
       pose = carried(last, stand ?? last, smooth(clamp01((t - from - length) / SPRINKLE.out)))
     }
     const shown = t < back
     pourer.style.visibility = shown ? 'visible' : 'hidden'
-    if (shown) pourer.style.transform = placed(pose, canH)
+    if (shown) {
+      pourer.style.transform = placed(pose, canH)
+      // the flap opens as the can is carried to the list, and shuts as it is carried back
+      openLid(pourer, clamp01((t - from * 0.6) / (from * 0.4)) * (1 - clamp01((t - from - length) / (SPRINKLE.out * 0.4))))
+    }
     if (own) own.style.visibility = shown ? 'hidden' : 'visible'
 
     const mounds = spots.map((spot, i) => {
@@ -213,7 +215,7 @@ export function startSprinkle(root: HTMLElement): () => void {
     const landing = mounds[at.dish] ?? { x: W / 2, y: H / 2, w: 0, h: 0 }
     const onto = { x: landing.x, y: landing.y - landing.h * 0.7 }
     // what is in the air is drawn over everything; what has landed lies under the letters
-    pour?.sprinkle({ lip: shaking ? lip : null, onto, slope: SLOPE, flow: t * 9, mounds: heaps ? [] : mounds })
+    pour?.sprinkle({ lip: shaking ? mouthOf(pose) : null, onto, slope: SLOPE, flow: t * 9, mounds: heaps ? [] : mounds })
     heaps?.sprinkle({ lip: null, onto, slope: SLOPE, flow: 0, mounds })
 
     flag(root, 'begun', t > 0.004)

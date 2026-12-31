@@ -34,6 +34,7 @@ export function CansFilm() {
     const scene = root.querySelector<HTMLElement>('[data-scene="line-up"]')
     const row = root.querySelector<HTMLElement>('[data-row]')
     const pairs = [...root.querySelectorAll<HTMLElement>('[data-pair]')]
+    const entries = [...root.querySelectorAll<HTMLElement>('[data-entry]:not([data-entry="-1"])')]
     if (!scene || !row || pairs.length !== cans.length) return
     type Move = { scale: number; x: number; y: number }
     const STILL: Move = { scale: 1, x: 0, y: 0 }
@@ -48,7 +49,11 @@ export function CansFilm() {
         for (const pair of pairs) pair.style.transform = ''
       },
       measured: ({ W, H, rel }) => {
-        const wide = W >= 900
+        // the stylesheet says whether the words are beside the cans or over them; the cans get the room that is left
+        const beside = getComputedStyle(scene).getPropertyValue('--beside').trim() === '1'
+        const words = entries.map(rel)
+        const clearOf = Math.max(...words.map((box) => box.x + box.w)) + W * 0.02
+        const under = Math.max(...words.map((box) => box.y + box.h)) + H * 0.02
         const at = rel(row)
         forward = pairs.map((pair) => {
           const tall = pair.querySelector<HTMLElement>('[data-shot="can-200g"]')
@@ -56,7 +61,10 @@ export function CansFilm() {
           const one = tall ? rel(tall) : both
           // where the pair stands in the row, measured from the row's own corner: the row is scaled about it
           const box: Box = { x: both.x - at.x, y: one.y - at.y, w: both.w, h: one.h }
-          const to = fitTo(box, wide ? { middle: W * 0.7, foot: H * 0.965, h: H * 0.8 } : { middle: W * 0.5, foot: H * 0.975, h: H * 0.5 })
+          const [foot, girth] = [H * (beside ? 0.965 : 0.975), box.w / box.h]
+          const h = beside ? Math.min(H * 0.8, (W * 0.98 - clearOf) / girth) : Math.min(H * 0.5, foot - under)
+          const middle = beside ? Math.min(W * 0.98 - (h * girth) / 2, Math.max(W * 0.7, clearOf + (h * girth) / 2)) : W * 0.5
+          const to = fitTo(box, { middle, foot, h })
           return { scale: to.scale, x: to.x - at.x, y: to.y - at.y }
         })
         const boxes = pairs.map((pair) => ({ x: rel(pair).x - at.x, w: rel(pair).w }))

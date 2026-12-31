@@ -16,7 +16,9 @@ export const TAIL = 0.3
 export const AT = {
   /** the can lifts and tips (the first), or comes in tipped (the others) */
   arrive: [0, 0.2],
-  /** the first of the stream falls from the can's lip to the floor */
+  /** the flap in the lid opens */
+  open: [0.05, 0.15],
+  /** the first of the stream falls from the can to the floor */
   fall: [0.14, 0.36],
   /** the heap grows, until at the end of this the screen is covered */
   heap: [0.3, 1],

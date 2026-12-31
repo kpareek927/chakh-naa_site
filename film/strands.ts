@@ -24,7 +24,7 @@ export function seeded(seed: number) {
 
 /** What shows between the strands, and round the edge of each one. */
 export const GAP = '#bd8614'
-const EDGE = '#b0760e'
+export const EDGE = '#b0760e'
 /** From the strands lying deepest to the ones on top. */
 export const TONES = ['#d7a42b', '#e2b238', '#ebbf47', '#f1ca57', '#f6d569'] as const
 
@@ -41,19 +41,27 @@ export function curl(rand: () => number, thick: number, turn = rand() * Math.PI)
   }
 }
 
-/** Traces one strand, its middle at x, y. */
-export function trace(c: CanvasRenderingContext2D, x: number, y: number, k: Curl) {
+/** One strand, its middle at x, y: its two ends, and the two points it bends towards on the way. */
+function bend(x: number, y: number, k: Curl) {
   const cos = Math.cos(k.turn)
   const sin = Math.sin(k.turn)
   const h = k.len / 2
   const at = (lx: number, ly: number) => [x + lx * cos - ly * sin, y + lx * sin + ly * cos] as const
-  const [ax, ay] = at(-h, 0)
-  const [bx, by] = at(h, 0)
-  const [px, py] = at(-h / 3, (k.bow + k.snake) * k.len)
-  const [qx, qy] = at(h / 3, (k.bow - k.snake) * k.len)
+  return [at(-h, 0), at(-h / 3, (k.bow + k.snake) * k.len), at(h / 3, (k.bow - k.snake) * k.len), at(h, 0)] as const
+}
+
+/** Traces one strand on a canvas. */
+export function trace(c: CanvasRenderingContext2D, x: number, y: number, k: Curl) {
+  const [[ax, ay], [px, py], [qx, qy], [bx, by]] = bend(x, y, k)
   c.beginPath()
   c.moveTo(ax, ay)
   c.bezierCurveTo(px, py, qx, qy, bx, by)
+}
+
+/** One strand as the line of an SVG path. */
+export function line(x: number, y: number, k: Curl): string {
+  const [a, p, q, b] = bend(x, y, k).map((point) => point.map((v) => v.toFixed(1)).join(' '))
+  return `M${a}C${p} ${q} ${b}`
 }
 
 /** Draws one strand: a darker edge, then the strand itself. `tone` is 0 for the deepest to 1 for the top. */

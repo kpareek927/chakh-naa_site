@@ -19,6 +19,7 @@
  *   [data-pourer]             the can that pours, holding one label for each flavour that pours on the page
  */
 import { coverReach, type Box } from './cover'
+import { RENDER, mouthOf, openLid, type Pose } from './lid'
 import { createPour, type Frame, type Mass, type Point, type Shape } from './pour'
 import { AT, clamp01, clock, heapShare, lerp, restAt, seg, smooth, standOff } from './timeline'
 
@@ -48,26 +49,11 @@ export type Take = {
 /** A tipped can: the angle it pours at, and which way its body then points on the stage. */
 export const TIP = -125
 export const BODY = { x: Math.sin((-TIP * Math.PI) / 180), y: Math.cos((-TIP * Math.PI) / 180) }
-/** The can render is 733 by 2183. The stream leaves just inside the low end of its lid. */
-export const CAN = 733 / 2183
-const LIP = { x: 0.12 * CAN, y: 0.026 }
+/** How wide a can is, against its height. */
+export const CAN = RENDER.w / RENDER.h
 /** A strand of fine bhujia against the can it pours from: about a seventieth of the can's width. */
 export const strandFor = (canWidth: number) => Math.max(2.2, Math.min(5, canWidth / 70))
 
-/** A can on the stage: where the low corner of its lid is, how far it has turned, how tall it is. */
-export type Pose = { x: number; y: number; turn: number; h: number }
-/** Where the stream leaves a can. */
-export const lipOf = (pose: Pose): Point => {
-  const a = (pose.turn * Math.PI) / 180
-  const x = LIP.x * pose.h
-  const y = LIP.y * pose.h
-  return { x: pose.x + x * Math.cos(a) - y * Math.sin(a), y: pose.y + x * Math.sin(a) + y * Math.cos(a) }
-}
-/** The can whose stream leaves from `lip`. */
-export const poseAt = (lip: Point, turn: number, h: number): Pose => {
-  const at = lipOf({ x: 0, y: 0, turn, h })
-  return { x: lip.x - at.x, y: lip.y - at.y, turn, h }
-}
 /** How a can is placed: the pourer is turned and scaled about the low corner of its lid. */
 export const placed = (pose: Pose, drawnAt: number) =>
   `translate(${pose.x.toFixed(1)}px, ${pose.y.toFixed(1)}px) rotate(${pose.turn.toFixed(2)}deg) scale(${(pose.h / drawnAt).toFixed(4)})`
@@ -252,9 +238,9 @@ export function startTake(root: HTMLElement, take: Take): () => void {
     const act = k >= 0 ? take.acts[k] : null
     const tau = k >= 0 ? (taus[k] ?? 0) : 0
     const share = heapShare(seg(tau, AT.heap))
-    const mid = pour ? pour.landing(lipOf(tipped)) : W * 0.6
-    // the can draws back as the heap comes up to its lip
-    const gap = pour && k >= 0 ? pour.heapTop(mid, share) - lipOf(tipped).y : H
+    const mid = pour ? pour.landing(mouthOf(tipped)) : W * 0.6
+    // the can draws back as the heap comes up to the low corner of its lid
+    const gap = pour && k >= 0 ? pour.heapTop(mid, share) - tipped.y : H
     const leave = k >= 0 ? smooth(clamp01(1 - gap / (H * 0.24))) : 0
     const pouring = k >= 0 && tau < AT.heap[1] && leave < 1
     const pose = k >= 0 ? poseOf(k, tau, leave) : poseOf(0, 0, 0)
@@ -263,6 +249,8 @@ export function startTake(root: HTMLElement, take: Take): () => void {
     if (shown) {
       pourer.style.transform = placed(pose, tipped.h)
       pourer.dataset.label = String(act?.label ?? take.acts[0]?.label ?? 0)
+      // the first can opens as it tips; the others come in open
+      openLid(pourer, k < 0 ? 0 : k === 0 && stand ? seg(tau, AT.open) : 1)
     }
 
     if (pour) {
@@ -285,7 +273,7 @@ export function startTake(root: HTMLElement, take: Take): () => void {
         for (const shot of set.shots) if (shot.clip) masses.push({ parts: [{ shape: shot.shape, box: boxNow(shot) }], clip: shot.clip })
       }
       const f: Frame = {
-        lip: pouring ? lipOf(pose) : null,
+        lip: pouring ? mouthOf(pose) : null,
         fall: seg(tau, AT.fall),
         flow: tau * 7,
         heap: k >= 0 && tau < AT.heap[1] ? share : 0,

@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { share, site } from '../../content/site.ts'
 
 /**
@@ -253,12 +253,17 @@ for (const [size, device] of BOTH) {
         const stage = document.querySelector<HTMLElement>('[data-stage]')!.getBoundingClientRect()
         const cans = [...document.querySelectorAll<HTMLElement>('[data-row] [data-shot]')].map((el) => el.getBoundingClientRect())
         const said = document.querySelector<HTMLElement>('[data-entry="-1"]')!
-        const words = said.getBoundingClientRect()
+        // the lettering itself: its box is as wide as it may be, and wider than what is written in it
+        const lines = [...said.querySelectorAll('h2, p')].flatMap((node) => {
+          const range = document.createRange()
+          range.selectNodeContents(node)
+          return [...range.getClientRects()]
+        })
         return {
           count: cans.length,
           whole: cans.every((box) => box.left >= stage.left && box.right <= stage.right && box.bottom <= stage.bottom && box.top >= stage.top),
           loaded: [...document.querySelectorAll<HTMLImageElement>('[data-row] img')].every((img) => img.naturalWidth > 0),
-          clear: cans.every((box) => box.right <= words.left || box.left >= words.right || box.top >= words.bottom || box.bottom <= words.top),
+          clear: cans.every((box) => lines.every((line) => box.right <= line.left || box.left >= line.right || box.top >= line.bottom || box.bottom <= line.top)),
           said: said.innerText.replace(/\s+/g, ' ').trim(),
         }
       })
@@ -298,6 +303,40 @@ for (const [size, device] of BOTH) {
         expect(stageNow.offStage).toEqual(FLAVOURS.map((_, i) => i !== k))
         expect(stageNow.overWords).toEqual([false, false, false])
         expect(stageNow.seen).toEqual([String(k)])
+      }
+    })
+
+    test('what is poured comes out of the opening in the lid, on every page, and never lies on the lid that is shut', async ({ page }) => {
+      for (const where of PAGES) {
+        await open(page, where.path)
+        await filmTo(page, 0)
+        // a can that is standing is shut
+        expect(await page.locator('[data-lid] > div > svg').evaluate((el) => getComputedStyle(el).display), where.name).toBe('none')
+        await filmTo(page, 0.5)
+        const seen = await page.evaluate(() => {
+          const can = document.querySelector<HTMLElement>('[data-pourer]')!
+          const canvas = document.querySelector<HTMLCanvasElement>('[data-pour]')!
+          const m = new DOMMatrix(getComputedStyle(can).transform)
+          const back = m.inverse()
+          const unit = 733 / can.offsetWidth
+          const dpr = canvas.width / canvas.clientWidth
+          const data = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data
+          let through = 0
+          let astray = 0
+          // each drawn pixel, as a place on the picture of the can: the lid is its top 110 px, the opening 254 to 479 across
+          for (let y = 0; y < canvas.height; y += 2) {
+            for (let x = 0; x < canvas.width; x += 2) {
+              if (!data[(y * canvas.width + x) * 4 + 3]) continue
+              const p = back.transformPoint(new DOMPoint(x / dpr, y / dpr))
+              const [cx, cy] = [p.x * unit, p.y * unit]
+              if (cx < 0 || cx > 733 || cy < 0) continue
+              if (cx > 240 && cx < 493 && cy > 50 && cy < 100) through += 1
+              if (cy > 100) astray += 1
+            }
+          }
+          return { open: can.dataset.lid, through: through > 20, astray }
+        })
+        expect(seen, where.name).toEqual({ open: '1.00', through: true, astray: 0 })
       }
     })
 
@@ -477,6 +516,117 @@ for (const [size, device] of BOTH) {
 }
 
 // ------------------------------------------------------------------------------------------- what Diksha asked for
+
+// Koustubh, 30 December 2026, of a flavour's name and sentence on a desktop: "not very legible". They were small beside
+// the painting in a wide window, and lay on it in a small or zoomed one that is wider than it is tall. So: windows
+// of every shape, from a phone, upright and on its side, to a desktop zoomed to twice its size.
+const WINDOWS = [
+  [360, 640], [390, 760], [600, 800], [768, 1024], [1024, 1366],
+  [740, 360], [720, 450], [600, 500], [768, 432], [820, 700], [899, 700],
+  [900, 700], [1024, 768], [1280, 600], [1366, 650], [1536, 730], [1440, 900], [1920, 1080], [2560, 1300],
+] as const
+
+/** How much of a painting that is cut out of its ground there is behind the lines of some words. */
+const drawnBehind = (words: Locator, picture: string) =>
+  words.evaluate(async (el, which) => {
+    const img = document.querySelector<HTMLImageElement>(which)!
+    await img.decode()
+    const box = img.getBoundingClientRect()
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.round(box.width / 2)
+    canvas.height = Math.round(box.height / 2)
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+    let behind = 0
+    for (const node of el.querySelectorAll('h2 > span, h2:not(:has(span)), p')) {
+      const range = document.createRange()
+      range.selectNodeContents(node)
+      for (const line of range.getClientRects()) {
+        // the letters, without the empty space over and under them
+        const [x, y, w, h] = [(line.x - box.x) / 2, (line.y + line.height * 0.12 - box.y) / 2, line.width / 2, (line.height * 0.76) / 2].map(Math.round) as [number, number, number, number]
+        const { data } = ctx.getImageData(x, y, Math.max(1, w), Math.max(1, h))
+        for (let i = 3; i < data.length; i += 4) if (data[i]! > 60) behind += 1
+      }
+    }
+    return behind
+  }, picture)
+
+test.describe('the words can be read beside the paintings', () => {
+  for (const [width, height] of WINDOWS) {
+    test(`at ${width} by ${height}`, async ({ browser }) => {
+      const page = await browser.newPage({ viewport: { width, height } })
+      await open(page, '/')
+      const desktop = width >= 900 && width > height
+      for (const [k, rest] of (await rests(page)).entries()) {
+        await filmTo(page, rest)
+        const flavour = FLAVOURS[k]!
+        const words = page.locator(`#${flavour.id} [data-words]`)
+        const seen = await words.evaluate((el, least) => {
+          const size = (node: Element) => Number.parseFloat(getComputedStyle(node).fontSize)
+          const [hindi, english] = [...el.querySelectorAll('h2 > span')]
+          const lines = [...el.querySelectorAll('h2 > span, p')].flatMap((node) => {
+            const range = document.createRange()
+            range.selectNodeContents(node)
+            return [...range.getClientRects()]
+          })
+          const stage = document.querySelector('[data-stage]')!.getBoundingClientRect()
+          // the painting of the rain goes to its edges, so its figures are given here, in hundredths: the cloud, the heap,
+          // the umbrella, the man and the peacock
+          const rain = el.closest('#classic')?.querySelector('[data-cam] img')?.getBoundingClientRect()
+          const figures = rain
+            ? [[0, 0, 100, 26], [42, 51, 55, 56], [39, 56, 58, 64], [34, 59, 51, 90], [58, 66, 80, 95]].map(([l, t, r, b]) => ({ left: rain.x + (rain.width * l!) / 100, top: rain.y + (rain.height * t!) / 100, right: rain.x + (rain.width * r!) / 100, bottom: rain.y + (rain.height * b!) / 100 }))
+            : []
+          const room = (line: DOMRect) => line.height * 0.12
+          return {
+            sizes: [size(hindi!) >= least[0]!, size(english!) >= least[1]!, size(el.querySelector('p')!) >= least[2]!],
+            onStage: lines.every((line) => line.left >= stage.left && line.right <= stage.right && line.top >= stage.top - room(line) && line.bottom <= stage.bottom),
+            onFigure: figures.filter((f) => lines.some((line) => line.left < f.right && line.right > f.left && line.top + room(line) < f.bottom && line.bottom - room(line) > f.top)).length,
+          }
+        }, desktop ? [60, 26, 28] : [42, 19, 23])
+        const behind = flavour.en === 'Classic' ? 0 : await drawnBehind(words, `#${flavour.id} [data-cam] img`)
+        expect({ ...seen, behind }, flavour.en).toEqual({ sizes: [true, true, true], onStage: true, onFigure: 0, behind: 0 })
+      }
+
+      // The cans: each pair stands clear of the words, and whole
+      await open(page, '/cans/')
+      const [first] = await rests(page)
+      for (let k = 0; k < FLAVOURS.length; k += 1) {
+        let t = first! + 0.2
+        while (t < first! + 6 && (await page.locator('[data-scene="line-up"]').getAttribute('data-said')) !== String(k)) await filmTo(page, (t += 0.1))
+        await filmTo(page, t + 0.2)
+        const stands = await page.evaluate((which) => {
+          const stage = document.querySelector('[data-stage]')!.getBoundingClientRect()
+          const cans = [...document.querySelectorAll('[data-pair]')[which]!.querySelectorAll('[data-shot]')].map((el) => el.getBoundingClientRect())
+          const words = [...document.querySelectorAll(`[data-entry="${which}"] :is(span, p, a)`)].map((el) => el.getBoundingClientRect())
+          return {
+            whole: cans.every((box) => box.left >= stage.left && box.right <= stage.right && box.top >= stage.top && box.bottom <= stage.bottom),
+            clear: cans.every((box) => words.every((word) => box.right <= word.left || box.left >= word.right || box.top >= word.bottom || box.bottom <= word.top)),
+          }
+        }, k)
+        expect(stands, `The cans, ${FLAVOURS[k]!.en}`).toEqual({ whole: true, clear: true })
+      }
+
+      // Founders, and the list on On everything. An upright phone's bands are cut so that the figure stands beside its name
+      if (width > height) {
+        await open(page, '/founders/')
+        await filmTo(page, (await rests(page))[0]!)
+        for (const n of [1, 2]) {
+          const panel = `[data-founder="${FOUNDERS[n - 1]![0]}"]`
+          expect(await drawnBehind(page.locator(panel), `${panel} img`), FOUNDERS[n - 1]![0]).toBe(0)
+        }
+        await open(page, '/on-everything/')
+        const list = await page.evaluate(() => {
+          const title = document.querySelector('h1')!.getBoundingClientRect()
+          const dishes = document.querySelector('[data-stage] ol')!.getBoundingClientRect()
+          const stage = document.querySelector('[data-stage]')!.getBoundingClientRect()
+          return { clear: title.bottom <= dishes.top || title.right <= dishes.left, onStage: dishes.bottom <= stage.bottom }
+        })
+        expect(list, 'On everything').toEqual({ clear: true, onStage: true })
+      }
+      await page.close()
+    })
+  }
+})
 
 test.describe('what was asked for on 30 December', () => {
   test.use(LAPTOP)
